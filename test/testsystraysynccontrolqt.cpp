@@ -15,6 +15,7 @@
 #include <QIcon>
 #include <QImage>
 #include <QMenu>
+#include <QPainter>
 #include <QPalette>
 #include <QSize>
 
@@ -41,9 +42,9 @@ class TestSystraySyncControlQt : public QObject
         return menu.findChild<QAction *>(QStringLiteral("trayResumeSyncAction"));
     }
 
-    static QByteArray iconAlphaMask(const QIcon &icon)
+    static QByteArray iconAlphaMask(const QImage &sourceImage)
     {
-        const auto image = icon.pixmap(QSize(16, 16), QIcon::Normal, QIcon::Off).toImage().convertToFormat(QImage::Format_ARGB32);
+        const auto image = sourceImage.convertToFormat(QImage::Format_ARGB32);
         auto alphaMask = QByteArray{};
         alphaMask.reserve(image.width() * image.height());
         for (auto y = 0; y < image.height(); ++y) {
@@ -54,14 +55,32 @@ class TestSystraySyncControlQt : public QObject
         return alphaMask;
     }
 
-    static void verifyIconShape(const QAction *action, const QString &expectedIconPath)
+    static QByteArray iconAlphaMask(const QIcon &icon)
+    {
+        return iconAlphaMask(icon.pixmap(QSize(16, 16), QIcon::Normal, QIcon::Off).toImage());
+    }
+
+    static QImage tintIconImage(const QImage &image, const QColor &color)
+    {
+        auto tinted = QImage(image.size(), QImage::Format_ARGB32_Premultiplied);
+        tinted.fill(color);
+        auto painter = QPainter(&tinted);
+        painter.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+        painter.drawImage(0, 0, image.convertToFormat(QImage::Format_ARGB32_Premultiplied));
+        painter.end();
+        return tinted;
+    }
+
+    static void verifyIconShape(const QAction *action, const QString &expectedIconPath, const QMenu &menu)
     {
         QVERIFY(action);
         QVERIFY(!action->icon().isNull());
 
         const auto expectedIcon = QIcon{expectedIconPath};
         QVERIFY(!expectedIcon.isNull());
-        QCOMPARE(iconAlphaMask(action->icon()), iconAlphaMask(expectedIcon));
+        const auto expectedTextColor = nativeMenuIconPalette(&menu).color(QPalette::Active, QPalette::Text);
+        const auto expectedImage = tintIconImage(expectedIcon.pixmap(QSize(16, 16), QIcon::Normal, QIcon::Off).toImage(), expectedTextColor);
+        QCOMPARE(iconAlphaMask(action->icon()), iconAlphaMask(expectedImage));
     }
 
 private Q_SLOTS:
@@ -145,7 +164,7 @@ private Q_SLOTS:
         auto pauseMenu = QMenu{};
         const auto pauseAction = pauseSyncAction(pauseMenu, systray);
         QVERIFY(pauseAction);
-        verifyIconShape(pauseAction, QStringLiteral(":/client/theme/pause.svg"));
+        verifyIconShape(pauseAction, QStringLiteral(":/client/theme/pause.svg"), pauseMenu);
         pauseAction->trigger();
 
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Resume);
@@ -154,7 +173,7 @@ private Q_SLOTS:
         QVERIFY(!resumeMenu.findChild<QAction *>(QStringLiteral("trayPauseSyncAction")));
         const auto actualResumeAction = resumeSyncAction(resumeMenu);
         QVERIFY(actualResumeAction);
-        verifyIconShape(actualResumeAction, QStringLiteral(":/client/theme/play.svg"));
+        verifyIconShape(actualResumeAction, QStringLiteral(":/client/theme/play.svg"), resumeMenu);
         actualResumeAction->trigger();
 
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Pause);
