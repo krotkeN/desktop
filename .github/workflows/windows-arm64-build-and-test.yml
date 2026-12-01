@@ -509,7 +509,9 @@ jobs:
               }
               $bad = $files | ForEach-Object {
                   $hdr = & dumpbin /headers $_.FullName | Select-String "machine \("
-                  if ($hdr -notmatch "AA64") { "$($_.FullName): $hdr" }
+                  # Accept pure AA64 and Microsoft ARM64X universal binaries (e.g. MSVC vcruntime140_1.dll);
+                  # pure x64 ("8664 machine (x64)" without "(ARM64X)") and x86 still fail.
+                  if ($hdr -notmatch "AA64|ARM64X") { "$($_.FullName): $hdr" }
               }
               if ($bad) {
                   $bad
