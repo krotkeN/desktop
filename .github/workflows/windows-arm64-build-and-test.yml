@@ -17,6 +17,10 @@ on:
         description: 'Optional override for APPLICATION_UPDATE_URL'
         required: false
         default: ''
+      test_filter:
+        description: 'Optional ctest -R regex (leave empty to run all tests)'
+        required: false
+        default: ''
   push:
     branches:
       - 'arm64-*'
@@ -417,6 +421,7 @@ jobs:
               "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
               "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW",
               "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded",
+              "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=/DEBUG:FASTLINK",
               "-DCMAKE_C_COMPILER_LAUNCHER=$env:SCCACHE_EXE",
               "-DCMAKE_CXX_COMPILER_LAUNCHER=$env:SCCACHE_EXE",
               "-DCMAKE_INSTALL_PREFIX=$env:STAGE_DIR",
@@ -434,17 +439,24 @@ jobs:
           }
 
           & $env:SCCACHE_EXE --zero-stats
+          $t0 = Get-Date
           & cmake @cmakeArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $t1 = Get-Date
+          Write-Host "Timing: configure = $([int]($t1 - $t0).TotalSeconds)s"
 
           & cmake --build "$env:GITHUB_WORKSPACE\build" --parallel
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $t2 = Get-Date
+          Write-Host "Timing: build = $([int]($t2 - $t1).TotalSeconds)s"
 
           & $env:SCCACHE_EXE --show-stats
 
           if (Test-Path $env:STAGE_DIR) { Remove-Item -Recurse -Force $env:STAGE_DIR }
           & cmake --install "$env:GITHUB_WORKSPACE\build"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $t3 = Get-Date
+          Write-Host "Timing: install = $([int]($t3 - $t2).TotalSeconds)s"
 
           # Stage runtime ARM64 dependencies alongside installed binaries for PE verification
           $stageBin = "$env:STAGE_DIR\bin"
@@ -538,11 +550,40 @@ jobs:
           $buildBin = "$env:GITHUB_WORKSPACE\build\bin"
 
           $env:PATH = "$buildBin;$qtDir\bin;$prefixDir\bin;$vcpkgDir\bin;$env:SystemRoot\System32;$env:SystemRoot"
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+
+          $ctestArgs = @("--parallel", "4", "--output-on-failure", "--timeout", "300")
+          $testFilter = "${{ github.event.inputs.test_filter }}"
+          if (-not [string]::IsNullOrWhiteSpace($testFilter)) {
+              $ctestArgs += @("-R", $testFilter)
+          }
 
           Push-Location "$env:GITHUB_WORKSPACE\build"
           try {
-              & $ctestExe --output-on-failure --timeout 300
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & $ctestExe @ctestArgs
+              $ctestExit = $LASTEXITCODE
+              if ($ctestExit -ne 0) {
+                  Write-Host "=== Re-running failed tests verbosely (serial) ==="
+                  & $ctestExe --rerun-failed --output-on-failure -V --timeout 300
+                  $rerunExit = $LASTEXITCODE
+                  if ($rerunExit -ne 0) {
+                      $failedLog = "$env:GITHUB_WORKSPACE\build\Testing\Temporary\LastTestsFailed.log"
+                      if (Test-Path $failedLog) {
+                          foreach ($line in Get-Content $failedLog) {
+                              if ($line -match '^\d+:(.+)$') {
+                                  $testName = $matches[1].Trim()
+                                  $testExe = "$buildBin\$testName.exe"
+                                  if (Test-Path $testExe) {
+                                      Write-Host "=== Direct run: $testName (-o -,txt) ==="
+                                      & $testExe -o -,txt
+                                      Write-Host ("Exit code: {0} (0x{0:X8})" -f $LASTEXITCODE)
+                                  }
+                              }
+                          }
+                      }
+                      exit $rerunExit
+                  }
+              }
           } finally {
               Pop-Location
           }
