@@ -30,6 +30,8 @@ concurrency:
 env:
   DEPS_ROOT: C:\nc-arm64-deps
   STAGE_DIR: C:\nc-arm64-stage
+  SCCACHE_DIR: C:\sccache
+  SCCACHE_VERSION: 'v0.20.1'
   QT_VERSION: '6.11.2'
   QT_ARCH: win64_msvc2022_arm64
   ECM_VERSION: 'v6.32.0'
@@ -48,11 +50,11 @@ jobs:
         shell: pwsh
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
-      - name: Verify native ARM64 runner and MSVC ARM64 toolchain
+      - name: Verify native ARM64 runner, MSVC ARM64 toolchain, and Defender exclusions
         run: |
           Write-Host "PROCESSOR_ARCHITECTURE = $env:PROCESSOR_ARCHITECTURE"
           if ($env:PROCESSOR_ARCHITECTURE -ne 'ARM64') {
@@ -66,14 +68,21 @@ jobs:
           Write-Host "Found Visual Studio at: $vsPath"
           "VS_PATH=$vsPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+          try {
+              Add-MpPreference -ExclusionPath $env:DEPS_ROOT, $env:STAGE_DIR, $env:SCCACHE_DIR, $env:GITHUB_WORKSPACE -ErrorAction Stop
+              Write-Host "Added Windows Defender exclusions for build and dependency directories."
+          } catch {
+              Write-Host "Could not add Windows Defender exclusions (continuing): $($_.Exception.Message)"
+          }
+
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
-      - name: Cache Qt ARM64
+      - name: Restore Qt ARM64 cache
         id: cache-qt
-        uses: actions/cache@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.DEPS_ROOT }}\qt
           key: win-arm64-qt-${{ env.QT_VERSION }}-${{ env.QT_ARCH }}-v1
@@ -86,6 +95,13 @@ jobs:
           python -m aqt install-qt windows_arm64 desktop $env:QT_VERSION $env:QT_ARCH `
             -m qt5compat qtwebsockets qtshadertools qtimageformats qthttpserver `
             -O "$env:DEPS_ROOT\qt"
+
+      - name: Save Qt ARM64 cache
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\qt
+          key: win-arm64-qt-${{ env.QT_VERSION }}-${{ env.QT_ARCH }}-v1
 
       - name: Resolve vcpkg root
         run: |
@@ -103,9 +119,9 @@ jobs:
           "VCPKG_ROOT=$vcpkgRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "VCPKG_COMMIT=$vcpkgCommit" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Cache vcpkg ARM64 dependencies
+      - name: Restore vcpkg ARM64 cache
         id: cache-vcpkg
-        uses: actions/cache@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.DEPS_ROOT }}\vcpkg_installed
           key: win-arm64-vcpkg-${{ env.VCPKG_COMMIT }}-openssl-zlib-sqlite3-pkgconf-cmocka-v1
@@ -121,9 +137,16 @@ jobs:
             --x-install-root=$vcpkgInstalled
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Cache source-built ARM64 dependencies
+      - name: Save vcpkg ARM64 cache
+        if: steps.cache-vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\vcpkg_installed
+          key: win-arm64-vcpkg-${{ env.VCPKG_COMMIT }}-openssl-zlib-sqlite3-pkgconf-cmocka-v1
+
+      - name: Restore source-built ARM64 deps cache
         id: cache-prefix
-        uses: actions/cache@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.DEPS_ROOT }}\prefix
           key: win-arm64-prefix-${{ env.QT_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ env.ECM_VERSION }}-${{ env.KARCHIVE_VERSION }}-${{ env.QTKEYCHAIN_VERSION }}-${{ env.KDSINGLEAPP_VERSION }}-${{ env.LIBP11_VERSION }}-v1
@@ -133,7 +156,6 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
-          # Helper to initialize native ARM64 MSVC tools and scrub x64 paths from PATH
           function Enter-Arm64MsvcEnv {
               $vcvars = "$env:VS_PATH\VC\Auxiliary\Build\vcvarsall.bat"
               $envDump = cmd /c "`"$vcvars`" arm64 >nul && set"
@@ -270,12 +292,28 @@ jobs:
           }
           Remove-Item -Recurse -Force $srcDir
 
+      - name: Save source-built ARM64 deps cache
+        if: steps.cache-prefix.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\prefix
+          key: win-arm64-prefix-${{ env.QT_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ env.ECM_VERSION }}-${{ env.KARCHIVE_VERSION }}-${{ env.QTKEYCHAIN_VERSION }}-${{ env.KDSINGLEAPP_VERSION }}-${{ env.LIBP11_VERSION }}-v1
+
+      - name: Restore Inkscape cache
+        id: cache-inkscape
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\Program Files\Inkscape
+          key: win-arm64-inkscape-v1
+
       - name: Install Inkscape (build-time SVG converter)
         run: |
-          if (Get-Command choco -ErrorAction SilentlyContinue) {
-              choco install inkscape -y --no-progress
-          } else {
-              winget install --id Inkscape.Inkscape -e --silent --accept-package-agreements --accept-source-agreements
+          if (-not (Test-Path "C:\Program Files\Inkscape\bin\inkscape.exe")) {
+              if (Get-Command choco -ErrorAction SilentlyContinue) {
+                  choco install inkscape -y --no-progress
+              } else {
+                  winget install --id Inkscape.Inkscape -e --silent --accept-package-agreements --accept-source-agreements
+              }
           }
           $inkscape = Get-Command inkscape.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
           if (-not $inkscape -and (Test-Path "C:\Program Files\Inkscape\bin\inkscape.exe")) {
@@ -286,6 +324,39 @@ jobs:
           }
           Write-Host "Inkscape path: $inkscape"
           "INKSCAPE_EXE=$inkscape" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Save Inkscape cache
+        if: steps.cache-inkscape.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\Program Files\Inkscape
+          key: win-arm64-inkscape-v1
+
+      - name: Install native ARM64 sccache and restore compiler cache
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:SCCACHE_DIR | Out-Null
+          $sccacheBin = "$env:DEPS_ROOT\tools\sccache"
+          if (-not (Test-Path "$sccacheBin\sccache.exe")) {
+              New-Item -ItemType Directory -Force -Path $sccacheBin | Out-Null
+              $zip = "$sccacheBin\sccache.zip"
+              $url = "https://github.com/mozilla/sccache/releases/download/$env:SCCACHE_VERSION/sccache-$env:SCCACHE_VERSION-aarch64-pc-windows-msvc.zip"
+              curl.exe -fsSL $url -o $zip
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download sccache" }
+              Expand-Archive -Path $zip -DestinationPath $sccacheBin -Force
+              $exe = Get-ChildItem -Path $sccacheBin -Recurse -Filter "sccache.exe" | Select-Object -First 1 -ExpandProperty FullName
+              Copy-Item $exe "$sccacheBin\sccache.exe" -Force
+              Remove-Item $zip -Force
+          }
+          "SCCACHE_EXE=$sccacheBin\sccache.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SCCACHE_CACHE_SIZE=4G" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Restore sccache object cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: win-arm64-sccache-${{ env.QT_VERSION }}-${{ github.sha }}
+          restore-keys: |
+            win-arm64-sccache-${{ env.QT_VERSION }}-
 
       - name: Configure, build, and stage Nextcloud Desktop (ARM64)
         run: |
@@ -344,6 +415,10 @@ jobs:
               "-B", "$env:GITHUB_WORKSPACE\build",
               "-G", "Ninja",
               "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+              "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW",
+              "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded",
+              "-DCMAKE_C_COMPILER_LAUNCHER=$env:SCCACHE_EXE",
+              "-DCMAKE_CXX_COMPILER_LAUNCHER=$env:SCCACHE_EXE",
               "-DCMAKE_INSTALL_PREFIX=$env:STAGE_DIR",
               "-DCMAKE_PREFIX_PATH=$qtDir;$prefixDir;$vcpkgDir",
               "-DPKG_CONFIG_EXECUTABLE=$pkgconf",
@@ -358,11 +433,14 @@ jobs:
               $cmakeArgs += "-DAPPLICATION_UPDATE_URL=$updateUrl"
           }
 
+          & $env:SCCACHE_EXE --zero-stats
           & cmake @cmakeArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           & cmake --build "$env:GITHUB_WORKSPACE\build" --parallel
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          & $env:SCCACHE_EXE --show-stats
 
           if (Test-Path $env:STAGE_DIR) { Remove-Item -Recurse -Force $env:STAGE_DIR }
           & cmake --install "$env:GITHUB_WORKSPACE\build"
@@ -373,12 +451,41 @@ jobs:
           if (-not (Test-Path $stageBin)) { $stageBin = $env:STAGE_DIR }
           Copy-Item "$prefixDir\bin\*.dll" $stageBin -Force
           Copy-Item "$vcpkgDir\bin\*.dll" $stageBin -Force
-          $nextcloudExe = Get-ChildItem -Path $env:STAGE_DIR -Recurse -Include "nextcloud.exe","nextclouddev.exe" | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $nextcloudExe) {
-              throw "Staged Nextcloud executable not found in $env:STAGE_DIR"
+
+          # windeployqt expects any DLL prefixed with "qt6" (such as qt6keychain.dll) inside Qt's bin dir
+          $qtKeychainSrc = "$prefixDir\bin\qt6keychain.dll"
+          $qtKeychainTmp = "$qtDir\bin\qt6keychain.dll"
+          $copiedTmpKeychain = $false
+          if ((Test-Path $qtKeychainSrc) -and -not (Test-Path $qtKeychainTmp)) {
+              Copy-Item $qtKeychainSrc $qtKeychainTmp -Force
+              $copiedTmpKeychain = $true
           }
-          & "$qtDir\bin\windeployqt.exe" --release --no-translations --qmldir "$env:GITHUB_WORKSPACE\src\gui" $nextcloudExe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          try {
+              $deployTargets = @(
+                  "$stageBin\nextcloud.exe",
+                  "$stageBin\nextcloudcmd.exe",
+                  "$stageBin\nextcloudsync.dll",
+                  "$stageBin\nextcloud_csync.dll",
+                  "$stageBin\CfApiShellExtensions.dll"
+              ) | Where-Object { Test-Path $_ }
+              if ($deployTargets.Count -eq 0) {
+                  throw "No staged Nextcloud targets found in $stageBin"
+              }
+              & "$qtDir\bin\windeployqt.exe" --release --no-compiler-runtime --no-translations --qmldir "$env:GITHUB_WORKSPACE\src" @deployTargets
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+              if ($copiedTmpKeychain -and (Test-Path $qtKeychainTmp)) {
+                  Remove-Item $qtKeychainTmp -Force
+              }
+          }
+
+      - name: Save sccache object cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: win-arm64-sccache-${{ env.QT_VERSION }}-${{ github.sha }}-${{ github.run_id }}
 
       - name: Verification Gate 1 - Zero x64/x86 Binary Leakage (PE Audit)
         run: |
@@ -440,7 +547,7 @@ jobs:
 
       - name: Upload staged ARM64 binaries
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nextcloud-desktop-windows-arm64-staged
           path: ${{ env.STAGE_DIR }}
