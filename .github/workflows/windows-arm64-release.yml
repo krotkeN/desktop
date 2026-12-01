@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Checks upstream nextcloud/desktop for new stable release tags daily (or on manual dispatch)
+# and builds + publishes a native Windows 11 ARM64 MSI release with updateinfo.xml.
+
+name: Windows ARM64 Upstream Release Sync
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: 'Specific upstream tag to build (e.g. v35.0.5); leave empty to auto-detect latest release'
+        required: false
+        type: string
+        default: ''
+      force_rebuild:
+        description: 'Rebuild and overwrite release assets even if the tag already exists'
+        required: false
+        type: boolean
+        default: false
+      run_tests:
+        description: 'Run full ctest suite before publishing release'
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.upstream_tag || 'latest' }}
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    name: Check upstream nextcloud/desktop latest release
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      upstream_tag: ${{ steps.check.outputs.upstream_tag }}
+      release_tag: ${{ steps.check.outputs.release_tag }}
+    steps:
+      - name: Resolve latest upstream release and check if ARM64 release exists
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.upstream_tag }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$INPUT_TAG" ]; then
+            UPSTREAM_TAG="$INPUT_TAG"
+          else
+            UPSTREAM_TAG=$(gh api repos/nextcloud/desktop/releases/latest --jq '.tag_name')
+          fi
+
+          if [ -z "$UPSTREAM_TAG" ] || [ "$UPSTREAM_TAG" = "null" ]; then
+            echo "Could not resolve upstream release tag." >&2
+            exit 1
+          fi
+
+          RELEASE_TAG="${UPSTREAM_TAG}-arm64"
+          echo "Upstream tag: $UPSTREAM_TAG -> Fork release tag: $RELEASE_TAG"
+
+          if [ "$FORCE_REBUILD" = "true" ]; then
+            SHOULD_BUILD="true"
+            echo "Force rebuild requested."
+          elif gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            SHOULD_BUILD="false"
+            echo "Release $RELEASE_TAG already exists in ${{ github.repository }}; skipping."
+          else
+            SHOULD_BUILD="true"
+            echo "New upstream release detected: $UPSTREAM_TAG"
+          fi
+
+          {
+            echo "should_build=$SHOULD_BUILD"
+            echo "upstream_tag=$UPSTREAM_TAG"
+            echo "release_tag=$RELEASE_TAG"
+          } >> "$GITHUB_OUTPUT"
+
+  build-and-publish:
+    name: Build & Publish Windows ARM64 Release
+    needs: check-upstream
+    if: needs.check-upstream.outputs.should_build == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows-arm64-build-and-test.yml
+    with:
+      upstream_tag: ${{ needs.check-upstream.outputs.upstream_tag }}
+      release_tag: ${{ needs.check-upstream.outputs.release_tag }}
+      update_url: https://github.com/${{ github.repository }}/releases/latest/download/updateinfo.xml
+      run_tests: ${{ inputs.run_tests != false }}
+      publish_release: true
+    secrets: inherit

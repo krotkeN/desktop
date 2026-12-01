@@ -1,27 +1,78 @@
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Native Windows 11 ARM64 (AA64) build, PE header audit, unit tests, and WiX v5 ARM64 MSI packaging.
+# Native Windows 11 ARM64 (AA64) build, PE header audit, unit tests, WiX v5 ARM64 MSI packaging,
+# optional Authenticode signing, and optional GitHub Release + updater XML publication.
 #
 # Dependency sources (Nextcloud's upstream Craft cache only hosts windows-msvc2022_64-cl):
 # - Qt 6.11.2 (win64_msvc2022_arm64): installed via aqtinstall from Qt's official windows_arm64 repo
 # - OpenSSL, zlib, SQLite3, pkgconf, cmocka: installed via vcpkg (arm64-windows triplet)
 # - ECM, KArchive, QtKeychain, KDSingleApplication, libp11: built natively for ARM64 against the above
 # - WiX 5.0.2 CLI + WixToolset.WcaUtil/Dutil 5.0.2 (native ARM64 SDK): installed from NuGet.org
+# - rsvg-convert: lightweight SVG-to-PNG converter + cached theme PNGs
 
 name: Windows ARM64 Build and Test
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
+      upstream_tag:
+        description: 'Upstream nextcloud/desktop tag to build (e.g. v35.0.5); empty builds current commit'
+        required: false
+        type: string
+        default: ''
       update_url:
         description: 'Optional override for APPLICATION_UPDATE_URL'
         required: false
+        type: string
         default: ''
       test_filter:
         description: 'Optional ctest -R regex (leave empty to run all tests)'
         required: false
+        type: string
         default: ''
+      run_tests:
+        description: 'Build and execute ctest unit test suite'
+        required: false
+        type: boolean
+        default: true
+      publish_release:
+        description: 'Publish GitHub Release with ARM64 MSI, updateinfo.xml, and SHA256SUMS.txt'
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: 'GitHub Release tag (required when publish_release=true, e.g. v35.0.5-arm64)'
+        required: false
+        type: string
+        default: ''
+    secrets:
+      SIGNING_CERT_B64:
+        required: false
+      SIGNING_CERT_PASSWORD:
+        required: false
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: 'Optional upstream nextcloud/desktop tag (e.g. v35.0.5); empty builds current branch'
+        required: false
+        type: string
+        default: ''
+      update_url:
+        description: 'Optional override for APPLICATION_UPDATE_URL'
+        required: false
+        type: string
+        default: ''
+      test_filter:
+        description: 'Optional ctest -R regex (leave empty to run all tests)'
+        required: false
+        type: string
+        default: ''
+      run_tests:
+        description: 'Build and execute ctest unit test suite'
+        required: false
+        type: boolean
+        default: true
   push:
     branches:
       - 'arm64-*'
@@ -29,7 +80,7 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.release_tag || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -53,6 +104,8 @@ jobs:
   build-and-test:
     name: Windows 11 ARM64 Build, Test & MSI
     runs-on: windows-11-arm
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
@@ -61,6 +114,84 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+
+      - name: Apply ARM64 patch stack onto upstream release tag
+        if: inputs.upstream_tag != ''
+        env:
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "Preparing clean upstream release tag $env:UPSTREAM_TAG with ARM64 patches..."
+
+          # Deepen shallow clone so merge-base with upstream/master can be resolved cleanly
+          git fetch --depth=200 origin HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Failed to deepen fork checkout" }
+
+          $patchDir = Join-Path $env:RUNNER_TEMP "arm64-release-patches"
+          New-Item -ItemType Directory -Force -Path $patchDir | Out-Null
+
+          # Preserve our standalone MSI/updater scripts
+          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" "$patchDir\" -Force
+          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\msi\generate-update-xml.ps1" "$patchDir\" -Force
+
+          # Fetch upstream master (for merge-base) and the requested release tag
+          git remote add nc-upstream https://github.com/nextcloud/desktop.git
+          git fetch nc-upstream master --depth=200
+          if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream master" }
+          git fetch nc-upstream "refs/tags/${env:UPSTREAM_TAG}:refs/tags/${env:UPSTREAM_TAG}" --depth=1
+          if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream tag $env:UPSTREAM_TAG" }
+
+          $baseSha = git merge-base HEAD nc-upstream/master
+          if (-not $baseSha) { throw "Could not determine merge-base with upstream/master" }
+          Write-Host "Fork merge-base with upstream/master: $baseSha"
+
+          $patchFiles = @(
+              "CMakeLists.txt",
+              "src/libsync/vfs/cfapi/shellext/CMakeLists.txt",
+              "admin/win/msi/CMakeLists.txt",
+              "admin/win/msi/Platform.wxi",
+              "admin/win/msi/collect-transform.xsl.in",
+              "admin/win/tools/NCMsiHelper/CMakeLists.txt",
+              "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs",
+              "src/gui/filedetails/datefieldbackend.cpp",
+              "test/testupdater.cpp",
+              "test/testsystraysynccontrolqt.cpp"
+          )
+
+          $savedPatches = @()
+          foreach ($f in $patchFiles) {
+              $pFile = Join-Path $patchDir (($f -replace '[/\\]', '_') + ".patch")
+              $diff = git diff "${baseSha}..HEAD" -- $f
+              if ($diff) {
+                  Set-Content -Path $pFile -Value ($diff -join "`n") -Encoding utf8
+                  $savedPatches += [pscustomobject]@{ File = $f; Patch = $pFile }
+              }
+          }
+
+          git checkout --detach "refs/tags/${env:UPSTREAM_TAG}"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to checkout tag $env:UPSTREAM_TAG" }
+
+          foreach ($item in $savedPatches) {
+              if (-not (Test-Path $item.File)) {
+                  Write-Host "Skipping patch for $($item.File) (file not present in $env:UPSTREAM_TAG)"
+                  continue
+              }
+              # Skip cleanly if upstream already merged the fix in a newer release
+              & git apply --check --reverse $item.Patch 2>$null
+              if ($LASTEXITCODE -eq 0) {
+                  Write-Host "Already present in $($env:UPSTREAM_TAG): $($item.File)"
+                  continue
+              }
+              & git apply --3way --whitespace=nowarn $item.Patch
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Failed to apply ARM64 patch to $($item.File) on $env:UPSTREAM_TAG"
+              }
+              Write-Host "Applied ARM64 patch: $($item.File)"
+          }
+
+          Copy-Item "$patchDir\make-arm64-msi.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
+          Copy-Item "$patchDir\generate-update-xml.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
+          git status -sb
 
       - name: Verify native ARM64 runner, MSVC ARM64 toolchain, and Defender exclusions
         run: |
@@ -353,38 +484,22 @@ jobs:
           path: ${{ env.DEPS_ROOT }}\wix-sdk
           key: win-arm64-wix-sdk-${{ env.WIX_VERSION }}-v1
 
-      - name: Restore Inkscape cache
-        id: cache-inkscape
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: C:\Program Files\Inkscape
-          key: win-arm64-inkscape-v1
-
-      - name: Install Inkscape (build-time SVG converter)
+      - name: Install lightweight SVG converter (rsvg-convert)
         run: |
-          if (-not (Test-Path "C:\Program Files\Inkscape\bin\inkscape.exe")) {
-              if (Get-Command choco -ErrorAction SilentlyContinue) {
-                  choco install inkscape -y --no-progress
-              } else {
-                  winget install --id Inkscape.Inkscape -e --silent --accept-package-agreements --accept-source-agreements
+          $ErrorActionPreference = 'Stop'
+          $svgTool = Get-Command rsvg-convert.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $svgTool) {
+              choco install rsvg-convert -y --no-progress
+              $svgTool = Get-Command rsvg-convert.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+              if (-not $svgTool -and (Test-Path "C:\ProgramData\chocolatey\bin\rsvg-convert.exe")) {
+                  $svgTool = "C:\ProgramData\chocolatey\bin\rsvg-convert.exe"
               }
           }
-          $inkscape = Get-Command inkscape.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
-          if (-not $inkscape -and (Test-Path "C:\Program Files\Inkscape\bin\inkscape.exe")) {
-              $inkscape = "C:\Program Files\Inkscape\bin\inkscape.exe"
+          if (-not $svgTool) {
+              throw "rsvg-convert.exe not found after installation."
           }
-          if (-not $inkscape) {
-              throw "Inkscape executable not found after installation."
-          }
-          Write-Host "Inkscape path: $inkscape"
-          "INKSCAPE_EXE=$inkscape" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Save Inkscape cache
-        if: steps.cache-inkscape.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: C:\Program Files\Inkscape
-          key: win-arm64-inkscape-v1
+          Write-Host "SVG converter path: $svgTool"
+          "SVG_CONVERTER_EXE=$svgTool" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Restore generated theme PNG icons cache
         id: cache-icons
@@ -400,7 +515,7 @@ jobs:
           if (Test-Path "$iconsCache\theme") {
               Copy-Item -Path "$iconsCache\theme\*" -Destination "$env:GITHUB_WORKSPACE\theme" -Recurse -Force
               $count = (Get-ChildItem -Path "$iconsCache\theme" -Recurse -Filter *.png).Count
-              Write-Host "Restored $count pre-generated PNG icons into theme/ (skipping Inkscape generation)."
+              Write-Host "Restored $count pre-generated PNG icons into theme/."
           }
 
       - name: Install native ARM64 sccache, icotool shim, and restore compiler cache
@@ -492,6 +607,10 @@ jobs:
             win-arm64-sccache-${{ env.QT_VERSION }}-
 
       - name: Configure, build, and stage Nextcloud Desktop (ARM64)
+        env:
+          RUN_TESTS: ${{ inputs.run_tests }}
+          UPDATE_URL: ${{ inputs.update_url }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -543,6 +662,9 @@ jobs:
               throw "pkgconf executable not found in $vcpkgDir\tools\pkgconf"
           }
 
+          $buildTesting = if ($env:RUN_TESTS -eq 'false') { 'OFF' } else { 'ON' }
+          $exeLinkerFlag = if ($env:PUBLISH_RELEASE -eq 'true') { '/DEBUG:FULL' } else { '/DEBUG:FASTLINK' }
+
           $cmakeArgs = @(
               "-S", $env:GITHUB_WORKSPACE,
               "-B", "$env:GITHUB_WORKSPACE\build",
@@ -550,24 +672,23 @@ jobs:
               "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
               "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW",
               "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded",
-              "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=/DEBUG:FASTLINK",
+              "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=$exeLinkerFlag",
               "-DCMAKE_C_COMPILER_LAUNCHER=$env:SCCACHE_EXE",
               "-DCMAKE_CXX_COMPILER_LAUNCHER=$env:SCCACHE_EXE",
               "-DCMAKE_INSTALL_PREFIX=$env:STAGE_DIR",
               "-DCMAKE_PREFIX_PATH=$qtDir;$prefixDir;$vcpkgDir",
               "-DPKG_CONFIG_EXECUTABLE=$pkgconf",
-              "-DSVG_CONVERTER=$env:INKSCAPE_EXE",
+              "-DSVG_CONVERTER=$env:SVG_CONVERTER_EXE",
               "-DIcoTool_EXECUTABLE=$env:ICOTOOL_EXE",
               "-DWIX_SDK_PATH=$env:WIX_SDK_PATH",
-              "-DBUILD_TESTING=ON",
+              "-DBUILD_TESTING=$buildTesting",
               "-DBUILD_SHELL_INTEGRATION=ON",
               "-DBUILD_WIN_TOOLS=ON",
               "-DBUILD_WIN_MSI=ON"
           )
 
-          $updateUrl = "${{ github.event.inputs.update_url }}"
-          if (-not [string]::IsNullOrWhiteSpace($updateUrl)) {
-              $cmakeArgs += "-DAPPLICATION_UPDATE_URL=$updateUrl"
+          if (-not [string]::IsNullOrWhiteSpace($env:UPDATE_URL)) {
+              $cmakeArgs += "-DAPPLICATION_UPDATE_URL=$env:UPDATE_URL"
           }
 
           & $env:SCCACHE_EXE --zero-stats
@@ -726,6 +847,9 @@ jobs:
           Write-Host "PE audit passed: 100% AA64/ARM64X binaries."
 
       - name: Verification Gate 2 - Run Unit Tests (ctest)
+        if: inputs.run_tests != false
+        env:
+          TEST_FILTER: ${{ inputs.test_filter }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -746,9 +870,8 @@ jobs:
           $env:QT_FORCE_STDERR_LOGGING = '1'
 
           $ctestArgs = @("--parallel", "4", "--output-on-failure", "--timeout", "300")
-          $testFilter = "${{ github.event.inputs.test_filter }}"
-          if (-not [string]::IsNullOrWhiteSpace($testFilter)) {
-              $ctestArgs += @("-R", $testFilter)
+          if (-not [string]::IsNullOrWhiteSpace($env:TEST_FILTER)) {
+              $ctestArgs += @("-R", $env:TEST_FILTER)
           }
 
           Push-Location "$env:GITHUB_WORKSPACE\build"
@@ -770,10 +893,11 @@ jobs:
         env:
           SIGNING_CERT_B64: ${{ secrets.SIGNING_CERT_B64 }}
           SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
         run: |
           $ErrorActionPreference = 'Stop'
 
-          # Resolve output MSI filename generated by admin/win/msi/CMakeLists.txt
           $makeMsiBat = "$env:STAGE_DIR\msi\make-msi.bat"
           $msiName = "Nextcloud-arm64.msi"
           if (Test-Path $makeMsiBat) {
@@ -807,12 +931,44 @@ jobs:
               }
           }
 
-      - name: Upload native ARM64 MSI installer
+          # Extract exact 4-part MSI version from OEM.wxi for updateinfo.xml
+          $oemWxi = Get-Content "$env:STAGE_DIR\msi\OEM.wxi" -Raw
+          $vMaj = ([regex]::Match($oemWxi, 'VerMajor\s*=\s*"(\d+)"')).Groups[1].Value
+          $vMin = ([regex]::Match($oemWxi, 'VerMinor\s*=\s*"(\d+)"')).Groups[1].Value
+          $vPat = ([regex]::Match($oemWxi, 'VerRevision\s*=\s*"(\d+)"')).Groups[1].Value
+          $vBld = ([regex]::Match($oemWxi, 'VerBuild\s*=\s*"(\d+)"')).Groups[1].Value
+          $verFull = "$vMaj.$vMin.$vPat.$vBld"
+          $verHuman = "$vMaj.$vMin.$vPat"
+
+          $tagForUrl = if ($env:RELEASE_TAG) { $env:RELEASE_TAG } elseif ($env:UPSTREAM_TAG) { "$env:UPSTREAM_TAG-arm64" } else { "v$verHuman-arm64" }
+          $repo = $env:GITHUB_REPOSITORY
+          $downloadUrl = "https://github.com/$repo/releases/download/$tagForUrl/$msiName"
+          $webUrl = "https://github.com/$repo/releases/tag/$tagForUrl"
+          $updateXml = Join-Path $env:MSI_OUT_DIR "updateinfo.xml"
+
+          & "$env:GITHUB_WORKSPACE\admin\win\msi\generate-update-xml.ps1" `
+              -Version $verFull `
+              -VersionString "Nextcloud Desktop Client $verHuman (Windows ARM64)" `
+              -DownloadUrl $downloadUrl `
+              -WebUrl $webUrl `
+              -OutputPath $updateXml
+
+          $sha256 = (Get-FileHash -Path $outputMsi -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha256  $msiName" | Set-Content -Path (Join-Path $env:MSI_OUT_DIR "SHA256SUMS.txt") -Encoding ascii
+
+          "BUILT_MSI_PATH=$outputMsi" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "BUILT_MSI_NAME=$msiName" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "BUILT_VER_FULL=$verFull" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Upload native ARM64 MSI installer and updater metadata
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nextcloud-desktop-windows-arm64-msi
-          path: ${{ env.MSI_OUT_DIR }}\*.msi
+          path: |
+            ${{ env.MSI_OUT_DIR }}\*.msi
+            ${{ env.MSI_OUT_DIR }}\updateinfo.xml
+            ${{ env.MSI_OUT_DIR }}\SHA256SUMS.txt
           retention-days: 14
 
       - name: Upload staged ARM64 binaries
@@ -822,3 +978,50 @@ jobs:
           name: nextcloud-desktop-windows-arm64-staged
           path: ${{ env.COLLECT_DIR }}
           retention-days: 7
+
+      - name: Publish GitHub Release
+        if: success() && inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+          SIGNED: ${{ secrets.SIGNING_CERT_B64 != '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:RELEASE_TAG)) {
+              throw "release_tag input is required when publish_release=true"
+          }
+          $signStatus = if ($env:SIGNED -eq 'true') { "Authenticode-signed (SHA-256 + RFC 3161 timestamp)" } else { "Unsigned (configure SIGNING_CERT_B64 / SIGNING_CERT_PASSWORD secrets to enable Authenticode signing)" }
+          $notes = @"
+          Unofficial native **Windows 11 ARM64 (`AA64`)** build of Nextcloud Desktop **$env:UPSTREAM_TAG**.
+
+          ### Build & Verification Summary
+          - **Upstream base:** ``nextcloud/desktop@$env:UPSTREAM_TAG`` (GPL-2.0-or-later)
+          - **Architecture:** 100% native Windows ARM64 (``AA64`` / official MSVC ``ARM64X`` verified via ``dumpbin /headers``)
+          - **Includes:** Explorer shell extensions (``NCContextMenu.dll``, ``NCOverlays.dll``), Cloud Files API virtual files (``wincfapi`` + ``CfApiShellExtensions.dll``), HiDPI icons, and native ARM64 ``NCMsiHelper64.dll``
+          - **Signing:** $signStatus
+          - **Self-updater feed:** ``updateinfo.xml`` attached (``https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/updateinfo.xml``)
+
+          > **Disclaimer:** This is an unofficial community build and is not affiliated with or supported by Nextcloud GmbH. Source code and minimal ARM64 patches live in this repository (GPL-2.0-or-later).
+          "@
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding utf8
+
+          $assets = @(
+              $env:BUILT_MSI_PATH,
+              (Join-Path $env:MSI_OUT_DIR "updateinfo.xml"),
+              (Join-Path $env:MSI_OUT_DIR "SHA256SUMS.txt")
+          )
+
+          & gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) {
+              Write-Host "Release $env:RELEASE_TAG already exists; updating assets and notes..."
+              & gh release edit $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --notes-file $notesFile
+              & gh release upload $env:RELEASE_TAG @assets --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+              & gh release create $env:RELEASE_TAG @assets `
+                  --repo $env:GITHUB_REPOSITORY `
+                  --title "Nextcloud Desktop $env:UPSTREAM_TAG (Windows ARM64)" `
+                  --notes-file $notesFile
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Failed to publish GitHub Release $env:RELEASE_TAG" }
