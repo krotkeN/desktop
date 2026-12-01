@@ -101,9 +101,19 @@ $platformWxi = Join-Path $WorkDir "Platform.wxi"
 $winShellExtWxs = Join-Path $WorkDir "WinShellExt.wxs"
 $ncMsiHelperWxs = Join-Path $WorkDir "NCMsiHelper.wxs"
 
-# Resolve preprocessor-templated standard directory before `wix convert` so WiX v5 emits <StandardDirectory>
-(Get-Content $nextcloudWxs -Raw).Replace('$(var.PlatformProgramFilesFolder)', 'ProgramFiles64Folder') |
-    Set-Content -Path $nextcloudWxs -Encoding utf8
+# Resolve preprocessor-templated attributes before `wix convert` so WiX v5 converts cleanly:
+# - ProgramFiles64Folder lets `wix convert` emit <StandardDirectory Id="ProgramFiles64Folder">
+# - Win64="yes" avoids WIX0043 on Win64="$(var.PlatformWin64)"
+# - DirectoryRef Id="INSTALLDIR" avoids WIX0070 on removed TARGETDIR references
+$ncPre = Get-Content $nextcloudWxs -Raw
+$ncPre = $ncPre.Replace('$(var.PlatformProgramFilesFolder)', 'ProgramFiles64Folder')
+$ncPre = $ncPre -replace 'Win64="\$\(var\.PlatformWin64\)"', 'Win64="yes"'
+$ncPre = $ncPre.Replace('<DirectoryRef Id="TARGETDIR">', '<DirectoryRef Id="INSTALLDIR">')
+Set-Content -Path $nextcloudWxs -Value $ncPre -Encoding utf8
+
+$shellPre = Get-Content $winShellExtWxs -Raw
+$shellPre = $shellPre -replace 'Win64="\$\(var\.PlatformWin64\)"', 'Win64="yes"'
+Set-Content -Path $winShellExtWxs -Value $shellPre -Encoding utf8
 
 # Convert WiX v3 authoring files in scratch WorkDir to WiX v5 schema.
 # Note: `wix convert` exits with the count of conversions applied (not 0), so check output for `error WIX`.
@@ -113,8 +123,14 @@ if ($wixFiles.Count -eq 0) {
 }
 foreach ($f in $wixFiles) {
     Write-Host "Converting $($f.Name) to WiX v5 schema..."
-    $convOut = & wix convert $f.FullName 2>&1
-    $convExit = $LASTEXITCODE
+    $prevEAP = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $convOut = & wix convert $f.FullName 2>&1
+        $convExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEAP
+    }
     $convOut | ForEach-Object { Write-Host $_ }
     $convErrors = @($convOut | Where-Object { $_ -match '\berror\s+WIX\d+' })
     if ($convErrors.Count -gt 0) {
@@ -128,10 +144,13 @@ $platformContent = $platformContent -replace 'PlatformWin64\s*=\s*"yes"', 'Platf
 $platformContent = $platformContent -replace 'PlatformWin64\s*=\s*"no"', 'PlatformWin64 = "always32"'
 Set-Content -Path $platformWxi -Value $platformContent -Encoding utf8
 
-# Ensure converted Nextcloud.wxs uses ARM64 Util custom action binary (Wix4UtilCA_A64) for LaunchApplication
+# Ensure converted Nextcloud.wxs uses WiX v5 Scope="perUserOrMachine" (ALLUSERS=2) and ARM64 Util CA
 $ncContent = Get-Content $nextcloudWxs -Raw
+$ncContent = $ncContent -replace '<Package\s+', '<Package Scope="perUserOrMachine" '
+$ncContent = $ncContent -replace '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>\s*', ''
 $ncContent = $ncContent -replace 'Wix4UtilCA_X86', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace 'Wix4UtilCA_X64', 'Wix4UtilCA_A64'
+$ncContent = $ncContent -replace 'WixCA', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace '\s+Win64="yes"', ' Bitness="always64"'
 $ncContent = $ncContent -replace '\s+Win64="no"', ' Bitness="always32"'
 $ncContent = $ncContent -replace '\s+Win64="\$\(var\.PlatformWin64\)"', ' Bitness="$(var.PlatformWin64)"'
