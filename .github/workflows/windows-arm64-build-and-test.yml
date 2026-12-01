@@ -577,10 +577,10 @@ jobs:
           $t1 = Get-Date
           Write-Host "Timing: configure = $([int]($t1 - $t0).TotalSeconds)s"
 
-          # Capture newly generated untracked PNGs under theme/ for caching
+          # Capture newly generated PNGs under theme/ for caching (include gitignored generated icons)
           $iconsCache = "$env:DEPS_ROOT\generated-icons"
           if (-not (Test-Path "$iconsCache\theme")) {
-              $generatedPngs = @(git -C $env:GITHUB_WORKSPACE ls-files --others --exclude-standard -- theme/ | Where-Object { $_ -like '*.png' })
+              $generatedPngs = @(git -C $env:GITHUB_WORKSPACE ls-files --others -- theme/ | Where-Object { $_ -like '*.png' })
               foreach ($rel in $generatedPngs) {
                   $src = Join-Path $env:GITHUB_WORKSPACE $rel
                   $dst = Join-Path $iconsCache $rel

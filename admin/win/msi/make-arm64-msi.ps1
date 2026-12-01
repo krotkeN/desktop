@@ -106,12 +106,15 @@ $ncMsiHelperWxs = Join-Path $WorkDir "NCMsiHelper.wxs"
     Set-Content -Path $nextcloudWxs -Encoding utf8
 
 # Convert WiX v3 authoring files in scratch WorkDir to WiX v5 schema
-$wixFiles = Get-ChildItem -Path $WorkDir -Include *.wxs,*.wxi,*.wxl -File
+$wixFiles = @(Get-ChildItem -Path "$WorkDir\*" -Include *.wxs,*.wxi,*.wxl -File)
+if ($wixFiles.Count -eq 0) {
+    throw "No WiX files found to convert in $WorkDir"
+}
 foreach ($f in $wixFiles) {
     Write-Host "Converting $($f.Name) to WiX v5 schema..."
     & wix convert $f.FullName
     if ($LASTEXITCODE -ne 0) {
-        throw "wix convert failed on $($f.Name)"
+        throw "wix convert failed on $($f.Name) (exit code $LASTEXITCODE)"
     }
 }
 
