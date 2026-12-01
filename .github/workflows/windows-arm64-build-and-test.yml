@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Native Windows 11 ARM64 (AA64) build, PE header audit, and unit test workflow.
+# Native Windows 11 ARM64 (AA64) build, PE header audit, unit tests, and WiX v5 ARM64 MSI packaging.
 #
 # Dependency sources (Nextcloud's upstream Craft cache only hosts windows-msvc2022_64-cl):
 # - Qt 6.11.2 (win64_msvc2022_arm64): installed via aqtinstall from Qt's official windows_arm64 repo
 # - OpenSSL, zlib, SQLite3, pkgconf, cmocka: installed via vcpkg (arm64-windows triplet)
 # - ECM, KArchive, QtKeychain, KDSingleApplication, libp11: built natively for ARM64 against the above
+# - WiX 5.0.2 CLI + WixToolset.WcaUtil/Dutil 5.0.2 (native ARM64 SDK): installed from NuGet.org
 
 name: Windows ARM64 Build and Test
 
@@ -34,8 +35,11 @@ concurrency:
 env:
   DEPS_ROOT: C:\nc-arm64-deps
   STAGE_DIR: C:\nc-arm64-stage
+  COLLECT_DIR: C:\nc-arm64-collect
+  MSI_OUT_DIR: C:\nc-arm64-msi-out
   SCCACHE_DIR: C:\sccache
   SCCACHE_VERSION: 'v0.20.1'
+  WIX_VERSION: '5.0.2'
   QT_VERSION: '6.11.2'
   QT_ARCH: win64_msvc2022_arm64
   ECM_VERSION: 'v6.32.0'
@@ -47,7 +51,7 @@ env:
 
 jobs:
   build-and-test:
-    name: Windows 11 ARM64 Build & Test
+    name: Windows 11 ARM64 Build, Test & MSI
     runs-on: windows-11-arm
     defaults:
       run:
@@ -73,7 +77,7 @@ jobs:
           "VS_PATH=$vsPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
           try {
-              Add-MpPreference -ExclusionPath $env:DEPS_ROOT, $env:STAGE_DIR, $env:SCCACHE_DIR, $env:GITHUB_WORKSPACE -ErrorAction Stop
+              Add-MpPreference -ExclusionPath $env:DEPS_ROOT, $env:STAGE_DIR, $env:COLLECT_DIR, $env:MSI_OUT_DIR, $env:SCCACHE_DIR, $env:GITHUB_WORKSPACE -ErrorAction Stop
               Write-Host "Added Windows Defender exclusions for build and dependency directories."
           } catch {
               Write-Host "Could not add Windows Defender exclusions (continuing): $($_.Exception.Message)"
@@ -303,6 +307,52 @@ jobs:
           path: ${{ env.DEPS_ROOT }}\prefix
           key: win-arm64-prefix-${{ env.QT_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ env.ECM_VERSION }}-${{ env.KARCHIVE_VERSION }}-${{ env.QTKEYCHAIN_VERSION }}-${{ env.KDSINGLEAPP_VERSION }}-${{ env.LIBP11_VERSION }}-v1
 
+      - name: Restore WiX ${{ env.WIX_VERSION }} ARM64 SDK cache
+        id: cache-wix-sdk
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\wix-sdk
+          key: win-arm64-wix-sdk-${{ env.WIX_VERSION }}-v1
+
+      - name: Install WiX ${{ env.WIX_VERSION }} CLI and native ARM64 SDK (WcaUtil + Dutil)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wixToolDir = "$env:DEPS_ROOT\tools\wix"
+          if (-not (Test-Path "$wixToolDir\wix.exe")) {
+              New-Item -ItemType Directory -Force -Path $wixToolDir | Out-Null
+              & dotnet tool install --tool-path $wixToolDir wix --version $env:WIX_VERSION
+              if ($LASTEXITCODE -ne 0) { throw "Failed to install WiX CLI $env:WIX_VERSION" }
+          }
+          & "$wixToolDir\wix.exe" extension add -g "WixToolset.UI.wixext/$env:WIX_VERSION" "WixToolset.Util.wixext/$env:WIX_VERSION"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to add WiX v5 extensions" }
+          $wixToolDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+          $wixSdkDir = "$env:DEPS_ROOT\wix-sdk"
+          if (-not (Test-Path "$wixSdkDir\lib\arm64\wcautil.lib")) {
+              New-Item -ItemType Directory -Force -Path "$wixSdkDir\inc", "$wixSdkDir\lib\arm64" | Out-Null
+              $tmp = "$env:DEPS_ROOT\wix-nupkg-tmp"
+              New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+              foreach ($pkg in @("wixtoolset.wcautil", "wixtoolset.dutil")) {
+                  $zip = "$tmp\$pkg.zip"
+                  $ext = "$tmp\$pkg"
+                  $url = "https://api.nuget.org/v3-flatcontainer/$pkg/$env:WIX_VERSION/$pkg.$env:WIX_VERSION.nupkg"
+                  curl.exe -fsSL $url -o $zip
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to download $pkg $env:WIX_VERSION" }
+                  Expand-Archive -Path $zip -DestinationPath $ext -Force
+                  Copy-Item "$ext\build\native\include\*.h" "$wixSdkDir\inc\" -Force
+                  Copy-Item "$ext\build\native\v14\ARM64\*.lib" "$wixSdkDir\lib\arm64\" -Force
+              }
+              Remove-Item -Recurse -Force $tmp
+          }
+          "WIX_SDK_PATH=$wixSdkDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Save WiX ${{ env.WIX_VERSION }} ARM64 SDK cache
+        if: steps.cache-wix-sdk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\wix-sdk
+          key: win-arm64-wix-sdk-${{ env.WIX_VERSION }}-v1
+
       - name: Restore Inkscape cache
         id: cache-inkscape
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -335,6 +385,23 @@ jobs:
         with:
           path: C:\Program Files\Inkscape
           key: win-arm64-inkscape-v1
+
+      - name: Restore generated theme PNG icons cache
+        id: cache-icons
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\generated-icons
+          key: win-arm64-generated-icons-${{ hashFiles('theme/**/*.svg') }}-v1
+
+      - name: Restore cached PNG icons into theme tree
+        if: steps.cache-icons.outputs.cache-hit == 'true'
+        run: |
+          $iconsCache = "$env:DEPS_ROOT\generated-icons"
+          if (Test-Path "$iconsCache\theme") {
+              Copy-Item -Path "$iconsCache\theme\*" -Destination "$env:GITHUB_WORKSPACE\theme" -Recurse -Force
+              $count = (Get-ChildItem -Path "$iconsCache\theme" -Recurse -Filter *.png).Count
+              Write-Host "Restored $count pre-generated PNG icons into theme/ (skipping Inkscape generation)."
+          }
 
       - name: Install native ARM64 sccache and restore compiler cache
         run: |
@@ -428,9 +495,11 @@ jobs:
               "-DCMAKE_PREFIX_PATH=$qtDir;$prefixDir;$vcpkgDir",
               "-DPKG_CONFIG_EXECUTABLE=$pkgconf",
               "-DSVG_CONVERTER=$env:INKSCAPE_EXE",
+              "-DWIX_SDK_PATH=$env:WIX_SDK_PATH",
               "-DBUILD_TESTING=ON",
               "-DBUILD_SHELL_INTEGRATION=ON",
-              "-DBUILD_WIN_TOOLS=ON"
+              "-DBUILD_WIN_TOOLS=ON",
+              "-DBUILD_WIN_MSI=ON"
           )
 
           $updateUrl = "${{ github.event.inputs.update_url }}"
@@ -445,6 +514,19 @@ jobs:
           $t1 = Get-Date
           Write-Host "Timing: configure = $([int]($t1 - $t0).TotalSeconds)s"
 
+          # Capture newly generated untracked PNGs under theme/ for caching
+          $iconsCache = "$env:DEPS_ROOT\generated-icons"
+          if (-not (Test-Path "$iconsCache\theme")) {
+              $generatedPngs = @(git -C $env:GITHUB_WORKSPACE ls-files --others --exclude-standard -- theme/ | Where-Object { $_ -like '*.png' })
+              foreach ($rel in $generatedPngs) {
+                  $src = Join-Path $env:GITHUB_WORKSPACE $rel
+                  $dst = Join-Path $iconsCache $rel
+                  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+                  Copy-Item $src $dst -Force
+              }
+              Write-Host "Captured $($generatedPngs.Count) generated PNG icons for caching."
+          }
+
           & cmake --build "$env:GITHUB_WORKSPACE\build" --parallel
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $t2 = Get-Date
@@ -458,11 +540,46 @@ jobs:
           $t3 = Get-Date
           Write-Host "Timing: install = $([int]($t3 - $t2).TotalSeconds)s"
 
-          # Stage runtime ARM64 dependencies alongside installed binaries for PE verification
-          $stageBin = "$env:STAGE_DIR\bin"
-          if (-not (Test-Path $stageBin)) { $stageBin = $env:STAGE_DIR }
-          Copy-Item "$prefixDir\bin\*.dll" $stageBin -Force
-          Copy-Item "$vcpkgDir\bin\*.dll" $stageBin -Force
+          # Build flattened MSI harvest tree matching upstream single-build-installer-collect.bat
+          if (Test-Path $env:COLLECT_DIR) { Remove-Item -Recurse -Force $env:COLLECT_DIR }
+          New-Item -ItemType Directory -Force -Path $env:COLLECT_DIR | Out-Null
+
+          Get-ChildItem -Path "$env:STAGE_DIR\bin" | Where-Object { $_.Extension -ne '.pdb' } | ForEach-Object {
+              Copy-Item $_.FullName -Destination $env:COLLECT_DIR -Recurse -Force
+          }
+          if (Test-Path "$env:STAGE_DIR\i18n") {
+              Copy-Item "$env:STAGE_DIR\i18n" -Destination $env:COLLECT_DIR -Recurse -Force
+          }
+          $excludeList = Get-ChildItem -Path "$env:STAGE_DIR\config" -Recurse -Filter "sync-exclude.lst" | Select-Object -First 1 -ExpandProperty FullName
+          if ($excludeList) {
+              Copy-Item $excludeList "$env:COLLECT_DIR\sync-exclude.lst" -Force
+          }
+          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\nsi\qt.conf" "$env:COLLECT_DIR\qt.conf" -Force
+
+          # HiDPI Nextcloud.ico generated during build (avoid falling back to low-res installer.ico)
+          $hiDpiIco = "$env:GITHUB_WORKSPACE\build\src\gui\Nextcloud.ico"
+          if (-not (Test-Path $hiDpiIco)) {
+              throw "Expected HiDPI icon not found at $hiDpiIco"
+          }
+          Copy-Item $hiDpiIco "$env:COLLECT_DIR\Nextcloud.ico" -Force
+
+          Copy-Item "$prefixDir\bin\*.dll" $env:COLLECT_DIR -Force
+          Copy-Item "$vcpkgDir\bin\*.dll" $env:COLLECT_DIR -Force
+
+          # Ensure Qt OpenSSL TLS backend plugin is deployed
+          $tlsPlugin = "$qtDir\plugins\tls\qopensslbackend.dll"
+          if (Test-Path $tlsPlugin) {
+              New-Item -ItemType Directory -Force -Path "$env:COLLECT_DIR\tls" | Out-Null
+              Copy-Item $tlsPlugin "$env:COLLECT_DIR\tls\" -Force
+          }
+
+          # Copy ARM64 MSVC runtime DLLs from VCToolsRedistDir (avoiding any x64 redist files)
+          if ($env:VCToolsRedistDir) {
+              $arm64Crt = Get-ChildItem -Path "$env:VCToolsRedistDir\arm64" -Directory -Filter "Microsoft.VC*.CRT" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+              if ($arm64Crt) {
+                  Copy-Item "$arm64Crt\*.dll" $env:COLLECT_DIR -Force
+              }
+          }
 
           # windeployqt expects any DLL prefixed with "qt6" (such as qt6keychain.dll) inside Qt's bin dir
           $qtKeychainSrc = "$prefixDir\bin\qt6keychain.dll"
@@ -474,22 +591,35 @@ jobs:
           }
           try {
               $deployTargets = @(
-                  "$stageBin\nextcloud.exe",
-                  "$stageBin\nextcloudcmd.exe",
-                  "$stageBin\nextcloudsync.dll",
-                  "$stageBin\nextcloud_csync.dll",
-                  "$stageBin\CfApiShellExtensions.dll"
+                  "$env:COLLECT_DIR\nextcloud.exe",
+                  "$env:COLLECT_DIR\nextcloudcmd.exe",
+                  "$env:COLLECT_DIR\nextcloudsync.dll",
+                  "$env:COLLECT_DIR\nextcloud_csync.dll",
+                  "$env:COLLECT_DIR\CfApiShellExtensions.dll"
               ) | Where-Object { Test-Path $_ }
               if ($deployTargets.Count -eq 0) {
-                  throw "No staged Nextcloud targets found in $stageBin"
+                  throw "No staged Nextcloud targets found in $env:COLLECT_DIR"
               }
-              & "$qtDir\bin\windeployqt.exe" --release --no-compiler-runtime --no-translations --qmldir "$env:GITHUB_WORKSPACE\src" @deployTargets
+              & "$qtDir\bin\windeployqt.exe" --release --no-compiler-runtime --qmldir "$env:GITHUB_WORKSPACE\src" @deployTargets
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
               if ($copiedTmpKeychain -and (Test-Path $qtKeychainTmp)) {
                   Remove-Item $qtKeychainTmp -Force
               }
           }
+
+          if (Test-Path "$env:COLLECT_DIR\bearer") {
+              Remove-Item -Recurse -Force "$env:COLLECT_DIR\bearer"
+          }
+          Get-ChildItem -Path $env:COLLECT_DIR -Filter "vc*redist*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
+
+      - name: Save generated theme PNG icons cache
+        if: always() && steps.cache-icons.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPS_ROOT }}\generated-icons
+          key: win-arm64-generated-icons-${{ hashFiles('theme/**/*.svg') }}-v1
 
       - name: Save sccache object cache
         if: always()
@@ -512,9 +642,9 @@ jobs:
               }
           }
 
-          foreach ($dir in @("$env:GITHUB_WORKSPACE\build\bin", $env:STAGE_DIR)) {
+          foreach ($dir in @("$env:GITHUB_WORKSPACE\build\bin", "$env:STAGE_DIR\msi", $env:COLLECT_DIR)) {
               Write-Host "Auditing PE headers under: $dir"
-              $files = Get-ChildItem -Path $dir -Recurse -Include *.exe,*.dll
+              $files = @(Get-ChildItem -Path $dir -Recurse -Include *.exe,*.dll)
               Write-Host "Checking $($files.Count) PE binaries..."
               if ($files.Count -eq 0) {
                   throw "No binaries found to audit in $dir"
@@ -530,7 +660,7 @@ jobs:
                   throw "Non-ARM64 binaries detected in $dir!"
               }
           }
-          Write-Host "PE audit passed: 100% AA64 binaries."
+          Write-Host "PE audit passed: 100% AA64/ARM64X binaries."
 
       - name: Verification Gate 2 - Run Unit Tests (ctest)
         run: |
@@ -565,33 +695,67 @@ jobs:
               if ($ctestExit -ne 0) {
                   Write-Host "=== Re-running failed tests verbosely (serial) ==="
                   & $ctestExe --rerun-failed --output-on-failure -V --timeout 300
-                  $rerunExit = $LASTEXITCODE
-                  if ($rerunExit -ne 0) {
-                      $failedLog = "$env:GITHUB_WORKSPACE\build\Testing\Temporary\LastTestsFailed.log"
-                      if (Test-Path $failedLog) {
-                          foreach ($line in Get-Content $failedLog) {
-                              if ($line -match '^\d+:(.+)$') {
-                                  $testName = $matches[1].Trim()
-                                  $testExe = "$buildBin\$testName.exe"
-                                  if (Test-Path $testExe) {
-                                      Write-Host "=== Direct run: $testName (-o -,txt) ==="
-                                      & $testExe -o -,txt
-                                      Write-Host ("Exit code: {0} (0x{0:X8})" -f $LASTEXITCODE)
-                                  }
-                              }
-                          }
-                      }
-                      exit $rerunExit
+                  if ($LASTEXITCODE -ne 0) {
+                      exit $LASTEXITCODE
                   }
               }
           } finally {
               Pop-Location
           }
 
+      - name: Build Native ARM64 MSI (WiX v5 + optional Authenticode signing)
+        env:
+          SIGNING_CERT_B64: ${{ secrets.SIGNING_CERT_B64 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # Resolve output MSI filename generated by admin/win/msi/CMakeLists.txt
+          $makeMsiBat = "$env:STAGE_DIR\msi\make-msi.bat"
+          $msiName = "Nextcloud-arm64.msi"
+          if (Test-Path $makeMsiBat) {
+              $m = Select-String -Path $makeMsiBat -Pattern 'rename "en-us_([^"]+\.msi)"' | Select-Object -First 1
+              if ($m) { $msiName = $m.Matches[0].Groups[1].Value }
+          }
+          New-Item -ItemType Directory -Force -Path $env:MSI_OUT_DIR | Out-Null
+          $outputMsi = Join-Path $env:MSI_OUT_DIR $msiName
+
+          $certFile = ""
+          try {
+              if (-not [string]::IsNullOrWhiteSpace($env:SIGNING_CERT_B64)) {
+                  $certFile = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+                  [IO.File]::WriteAllBytes($certFile, [Convert]::FromBase64String($env:SIGNING_CERT_B64))
+              }
+
+              $params = @{
+                  MsiSourceDir  = "$env:STAGE_DIR\msi"
+                  HarvestAppDir = $env:COLLECT_DIR
+                  OutputMsi     = $outputMsi
+              }
+              if ($certFile) {
+                  $params.CertPath = $certFile
+                  $params.CertPassword = $env:SIGNING_CERT_PASSWORD
+              }
+
+              & "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" @params
+          } finally {
+              if ($certFile -and (Test-Path $certFile)) {
+                  Remove-Item $certFile -Force
+              }
+          }
+
+      - name: Upload native ARM64 MSI installer
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nextcloud-desktop-windows-arm64-msi
+          path: ${{ env.MSI_OUT_DIR }}\*.msi
+          retention-days: 14
+
       - name: Upload staged ARM64 binaries
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nextcloud-desktop-windows-arm64-staged
-          path: ${{ env.STAGE_DIR }}
+          path: ${{ env.COLLECT_DIR }}
           retention-days: 7
