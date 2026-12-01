@@ -1,17 +1,22 @@
 # Find WiX Toolset
 # SPDX-FileCopyrightText: 2020 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
-if(NOT DEFINED ENV{WIX})
-    # Example: WIX=C:\Program Files (x86)\WiX Toolset v3.11\
-    message(FATAL_ERROR "WiX Toolset path not set (environment variable 'WIX'). Please install the WiX Toolset.")
-else()
-    set(WIX_SDK_PATH $ENV{WIX}/SDK/VS2017)
-    message(STATUS "WiX Toolset SDK path: ${WIX_SDK_PATH}")
+if(NOT DEFINED WIX_SDK_PATH OR WIX_SDK_PATH STREQUAL "")
+    if(NOT DEFINED ENV{WIX})
+        # Example: WIX=C:\Program Files (x86)\WiX Toolset v3.11\
+        message(FATAL_ERROR "WiX Toolset path not set (pass -DWIX_SDK_PATH=... or set environment variable 'WIX').")
+    else()
+        set(WIX_SDK_PATH $ENV{WIX}/SDK/VS2017)
+    endif()
 endif()
+message(STATUS "WiX Toolset SDK path: ${WIX_SDK_PATH}")
 
 include_directories(${WIX_SDK_PATH}/inc)
 
-if(CMAKE_SIZEOF_VOID_P MATCHES 4)
+string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _wix_sdk_processor)
+if(_wix_sdk_processor MATCHES "^(arm64|aarch64)$")
+    link_directories(${WIX_SDK_PATH}/lib/arm64)
+elseif(CMAKE_SIZEOF_VOID_P MATCHES 4)
     link_directories(${WIX_SDK_PATH}/lib/x86)
 else()
     link_directories(${WIX_SDK_PATH}/lib/x64)
