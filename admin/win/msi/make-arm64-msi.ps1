@@ -144,10 +144,12 @@ $platformContent = $platformContent -replace 'PlatformWin64\s*=\s*"yes"', 'Platf
 $platformContent = $platformContent -replace 'PlatformWin64\s*=\s*"no"', 'PlatformWin64 = "always32"'
 Set-Content -Path $platformWxi -Value $platformContent -Encoding utf8
 
-# Ensure converted Nextcloud.wxs uses WiX v5 Scope="perUserOrMachine" (ALLUSERS=2) and ARM64 Util CA
+# Ensure converted Nextcloud.wxs matches original ALLUSERS scope and uses ARM64 Util CA
 $ncContent = Get-Content $nextcloudWxs -Raw
-$ncContent = $ncContent -replace '<Package\s+', '<Package Scope="perUserOrMachine" '
-$ncContent = $ncContent -replace '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>\s*', ''
+if ($ncContent -match '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>') {
+    $ncContent = $ncContent -replace '<Package\s+', '<Package Scope="perUserOrMachine" '
+    $ncContent = $ncContent -replace '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>\s*', ''
+}
 $ncContent = $ncContent -replace 'Wix4UtilCA_X86', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace 'Wix4UtilCA_X64', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace 'WixCA', 'Wix4UtilCA_A64'
@@ -190,6 +192,17 @@ Write-Host "Building native ARM64 MSI ($OutputMsi) with ProductCode=$productCode
 
 Push-Location $WorkDir
 try {
+    $wixSources = @(
+        "NCMsiHelper.wxs",
+        "WinShellExt.wxs",
+        "collect.wxs",
+        "Nextcloud.wxs",
+        "RegistryCleanupCustomAction.wxs"
+    )
+    if (Test-Path (Join-Path $WorkDir "InstallScopeDlg.wxs")) {
+        $wixSources += "InstallScopeDlg.wxs"
+    }
+
     $wixArgs = @(
         "build",
         "-arch", "arm64",
@@ -200,16 +213,13 @@ try {
         "-d", "Platform=arm64",
         "-d", "HarvestAppDir=$HarvestAppDir",
         "-culture", "en-us",
-        "-loc", "InstallScopeDlg_en-us.wxl",
         "-sw1076",
-        "-o", $OutputMsi,
-        "NCMsiHelper.wxs",
-        "WinShellExt.wxs",
-        "collect.wxs",
-        "Nextcloud.wxs",
-        "RegistryCleanupCustomAction.wxs",
-        "InstallScopeDlg.wxs"
+        "-o", $OutputMsi
     )
+    if (Test-Path (Join-Path $WorkDir "InstallScopeDlg_en-us.wxl")) {
+        $wixArgs += @("-loc", "InstallScopeDlg_en-us.wxl")
+    }
+    $wixArgs += $wixSources
     & wix @wixArgs
     if ($LASTEXITCODE -ne 0) {
         throw "wix build failed with exit code $LASTEXITCODE"
