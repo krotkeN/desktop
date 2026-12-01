@@ -847,7 +847,7 @@ jobs:
           Write-Host "PE audit passed: 100% AA64/ARM64X binaries."
 
       - name: Verification Gate 2 - Run Unit Tests (ctest)
-        if: inputs.run_tests != false
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.run_tests == true || inputs.run_tests == 'true'
         env:
           TEST_FILTER: ${{ inputs.test_filter }}
         run: |

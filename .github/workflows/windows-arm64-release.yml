@@ -91,6 +91,6 @@ jobs:
       upstream_tag: ${{ needs.check-upstream.outputs.upstream_tag }}
       release_tag: ${{ needs.check-upstream.outputs.release_tag }}
       update_url: https://github.com/${{ github.repository }}/releases/latest/download/updateinfo.xml
-      run_tests: ${{ inputs.run_tests != false }}
+      run_tests: ${{ github.event_name == 'schedule' || inputs.run_tests == true || inputs.run_tests == 'true' }}
       publish_release: true
     secrets: inherit
