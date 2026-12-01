@@ -403,7 +403,7 @@ jobs:
               Write-Host "Restored $count pre-generated PNG icons into theme/ (skipping Inkscape generation)."
           }
 
-      - name: Install native ARM64 sccache and restore compiler cache
+      - name: Install native ARM64 sccache, icotool shim, and restore compiler cache
         run: |
           New-Item -ItemType Directory -Force -Path $env:SCCACHE_DIR | Out-Null
           $sccacheBin = "$env:DEPS_ROOT\tools\sccache"
@@ -420,6 +420,68 @@ jobs:
           }
           "SCCACHE_EXE=$sccacheBin\sccache.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "SCCACHE_CACHE_SIZE=4G" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          # Provide an icotool-compatible CLI for ECMAddAppIcon so HiDPI multi-size .ico files
+          # (Nextcloud.ico, Nextcloud-win-folder.ico, CfApi custom state icons) are always generated.
+          $icoDir = "$env:DEPS_ROOT\tools\icotool"
+          New-Item -ItemType Directory -Force -Path $icoDir | Out-Null
+          @'
+          import struct, sys
+
+          args = sys.argv[1:]
+          out_path = None
+          inputs = []
+          i = 0
+          while i < len(args):
+              if args[i] in ("-o", "--output") and i + 1 < len(args):
+                  out_path = args[i + 1]
+                  i += 2
+              elif args[i] in ("-c", "--create", "-r", "--raw"):
+                  i += 1
+              elif args[i].startswith("-"):
+                  i += 1
+              else:
+                  inputs.append(args[i])
+                  i += 1
+
+          if not out_path or not inputs:
+              sys.exit("Usage: icotool -c -o out.ico [-r] in1.png ...")
+
+          images = []
+          for p in inputs:
+              with open(p, "rb") as f:
+                  data = f.read()
+              if data[:8] != b"\x89PNG\r\n\x1a\n":
+                  sys.exit(f"Not a PNG file: {p}")
+              w, h = struct.unpack(">II", data[16:24])
+              if w > 256 or h > 256:
+                  continue
+              images.append((w, h, data))
+
+          if not images:
+              sys.exit("No valid <=256px PNG inputs provided.")
+
+          header = struct.pack("<HHH", 0, 1, len(images))
+          offset = 6 + 16 * len(images)
+          entries = []
+          payloads = []
+          for w, h, data in images:
+              bw = 0 if w >= 256 else w
+              bh = 0 if h >= 256 else h
+              entries.append(struct.pack("<BBBBHHII", bw, bh, 0, 0, 1, 32, len(data), offset))
+              payloads.append(data)
+              offset += len(data)
+
+          with open(out_path, "wb") as f:
+              f.write(header)
+              for e in entries:
+                  f.write(e)
+              for d in payloads:
+                  f.write(d)
+          '@ | Set-Content -Path "$icoDir\icotool.py" -Encoding utf8
+          $pyExe = (Get-Command python.exe).Source
+          "@echo off`r`n`"$pyExe`" `"$icoDir\icotool.py`" %*" | Set-Content -Path "$icoDir\icotool.cmd" -Encoding ascii
+          "ICOTOOL_EXE=$icoDir\icotool.cmd" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Restore sccache object cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -495,6 +557,7 @@ jobs:
               "-DCMAKE_PREFIX_PATH=$qtDir;$prefixDir;$vcpkgDir",
               "-DPKG_CONFIG_EXECUTABLE=$pkgconf",
               "-DSVG_CONVERTER=$env:INKSCAPE_EXE",
+              "-DIcoTool_EXECUTABLE=$env:ICOTOOL_EXE",
               "-DWIX_SDK_PATH=$env:WIX_SDK_PATH",
               "-DBUILD_TESTING=ON",
               "-DBUILD_SHELL_INTEGRATION=ON",
