@@ -80,17 +80,29 @@ if ($outDir -and -not (Test-Path $outDir)) {
 
 Copy-Item -Path "$MsiSourceDir\*" -Destination $WorkDir -Recurse -Force
 
-# 1. Optional pre-MSI Authenticode signing of every staged PE binary and custom action DLL
+# 1. Optional pre-MSI Authenticode signing of staged PE binaries (preserving Microsoft's own CRT signatures)
 $signTool = $null
 if ($CertPath) {
     $signTool = Resolve-SignTool
-    $toSign = @(Get-ChildItem -Path $HarvestAppDir -Recurse -Include *.exe,*.dll | Select-Object -ExpandProperty FullName)
+    $allPe = @(Get-ChildItem -Path $HarvestAppDir -Recurse -Include *.exe,*.dll | Select-Object -ExpandProperty FullName)
     $helperDll = Join-Path $WorkDir "NCMsiHelper64.dll"
     if (Test-Path $helperDll) {
-        $toSign += $helperDll
+        $allPe += $helperDll
     }
-    Write-Host "Authenticode-signing $($toSign.Count) PE binaries before MSI assembly..."
-    Invoke-AuthenticodeSign -Files $toSign -SignToolExe $signTool
+    $toSign = @()
+    $skippedMs = 0
+    foreach ($pe in $allPe) {
+        $sig = Get-AuthenticodeSignature -FilePath $pe
+        if ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'O=Microsoft Corporation') {
+            $skippedMs++
+            continue
+        }
+        $toSign += $pe
+    }
+    Write-Host "Authenticode-signing $($toSign.Count) PE binaries before MSI assembly (preserved $skippedMs Microsoft-signed binaries)..."
+    if ($toSign.Count -gt 0) {
+        Invoke-AuthenticodeSign -Files $toSign -SignToolExe $signTool
+    }
 } else {
     Write-Host "No signing certificate supplied; building unsigned ARM64 MSI."
 }

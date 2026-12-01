@@ -611,6 +611,7 @@ jobs:
           RUN_TESTS: ${{ inputs.run_tests }}
           UPDATE_URL: ${{ inputs.update_url }}
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -689,6 +690,10 @@ jobs:
 
           if (-not [string]::IsNullOrWhiteSpace($env:UPDATE_URL)) {
               $cmakeArgs += "-DAPPLICATION_UPDATE_URL=$env:UPDATE_URL"
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:UPSTREAM_TAG)) {
+              # Clear default "daily" suffix on upstream release tags (matches official release builds)
+              $cmakeArgs += "-DMIRALL_VERSION_SUFFIX="
           }
 
           & $env:SCCACHE_EXE --zero-stats
@@ -1015,7 +1020,13 @@ jobs:
 
           & gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) {
-              Write-Host "Release $env:RELEASE_TAG already exists; updating assets and notes..."
+              Write-Host "Release $env:RELEASE_TAG already exists; replacing assets and updating notes..."
+              $existingAssets = (& gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name')
+              foreach ($old in $existingAssets) {
+                  if ($old -and ($old -like '*.msi') -and ($old -ne $env:BUILT_MSI_NAME)) {
+                      & gh release delete-asset $env:RELEASE_TAG $old --repo $env:GITHUB_REPOSITORY --yes
+                  }
+              }
               & gh release edit $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --notes-file $notesFile
               & gh release upload $env:RELEASE_TAG @assets --repo $env:GITHUB_REPOSITORY --clobber
           } else {
