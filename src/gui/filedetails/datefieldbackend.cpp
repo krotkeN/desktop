@@ -72,7 +72,7 @@ void DateFieldBackend::setDateMsecs(const qint64 dateMsecs)
         return;
     }
 
-    const auto dt = QDateTime::fromMSecsSinceEpoch(dateMsecs).toUTC();
+    const auto dt = QDateTime::fromMSecsSinceEpoch(dateMsecs, QTimeZone::utc());
     setDate(dt.date());
 }
 

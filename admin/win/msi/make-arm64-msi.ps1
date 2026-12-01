@@ -109,9 +109,7 @@ if ($CertPath) {
 
 # 2. Prepare upstream WiX v3 sources for clean `wix convert` -> WiX v5 compilation
 $nextcloudWxs = Join-Path $WorkDir "Nextcloud.wxs"
-$platformWxi = Join-Path $WorkDir "Platform.wxi"
 $winShellExtWxs = Join-Path $WorkDir "WinShellExt.wxs"
-$ncMsiHelperWxs = Join-Path $WorkDir "NCMsiHelper.wxs"
 
 # Resolve preprocessor-templated attributes before `wix convert` so WiX v5 converts cleanly:
 # - ProgramFiles64Folder lets `wix convert` emit <StandardDirectory Id="ProgramFiles64Folder">
@@ -150,12 +148,6 @@ foreach ($f in $wixFiles) {
     }
 }
 
-# Fix preprocessor values for WiX v5 `Bitness` attribute ("always64" / "always32" instead of "yes" / "no")
-$platformContent = Get-Content $platformWxi -Raw
-$platformContent = $platformContent -replace 'PlatformWin64\s*=\s*"yes"', 'PlatformWin64 = "always64"'
-$platformContent = $platformContent -replace 'PlatformWin64\s*=\s*"no"', 'PlatformWin64 = "always32"'
-Set-Content -Path $platformWxi -Value $platformContent -Encoding utf8
-
 # Ensure converted Nextcloud.wxs matches original ALLUSERS scope and uses ARM64 Util CA
 $ncContent = Get-Content $nextcloudWxs -Raw
 if ($ncContent -match '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>') {
@@ -165,14 +157,7 @@ if ($ncContent -match '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>') {
 $ncContent = $ncContent -replace 'Wix4UtilCA_X86', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace 'Wix4UtilCA_X64', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace 'WixCA', 'Wix4UtilCA_A64'
-$ncContent = $ncContent -replace '\s+Win64="yes"', ' Bitness="always64"'
-$ncContent = $ncContent -replace '\s+Win64="no"', ' Bitness="always32"'
-$ncContent = $ncContent -replace '\s+Win64="\$\(var\.PlatformWin64\)"', ' Bitness="$(var.PlatformWin64)"'
 Set-Content -Path $nextcloudWxs -Value $ncContent -Encoding utf8
-
-$shellExtContent = Get-Content $winShellExtWxs -Raw
-$shellExtContent = $shellExtContent -replace '\s+Win64="\$\(var\.PlatformWin64\)"', ' Bitness="$(var.PlatformWin64)"'
-Set-Content -Path $winShellExtWxs -Value $shellExtContent -Encoding utf8
 
 # 3. Generate WiX v5 `collect.wxs` using built-in <Files> harvesting
 $collectWxs = Join-Path $WorkDir "collect.wxs"
@@ -245,17 +230,23 @@ if (-not (Test-Path $OutputMsi)) {
 }
 
 # 5. Verify MSI Summary Information Template targets Arm64
-$installer = New-Object -ComObject WindowsInstaller.Installer
-$db = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($OutputMsi, 0))
-$summary = $db.GetType().InvokeMember("SummaryInformation", "GetProperty", $null, $db, @(0))
-$template = $summary.GetType().InvokeMember("Property", "GetProperty", $null, $summary, @(7))
-Write-Host "MSI SummaryInformation Template (PID_TEMPLATE): $template"
-if ($template -notmatch 'Arm64') {
-    throw "Built MSI does not target Arm64! Template was: $template"
+$installer = $null
+$db = $null
+$summary = $null
+try {
+    $installer = New-Object -ComObject WindowsInstaller.Installer
+    $db = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($OutputMsi, 0))
+    $summary = $db.GetType().InvokeMember("SummaryInformation", "GetProperty", $null, $db, @(0))
+    $template = $summary.GetType().InvokeMember("Property", "GetProperty", $null, $summary, @(7))
+    Write-Host "MSI SummaryInformation Template (PID_TEMPLATE): $template"
+    if ($template -notmatch 'Arm64') {
+        throw "Built MSI does not target Arm64! Template was: $template"
+    }
+} finally {
+    if ($summary) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($summary) | Out-Null }
+    if ($db) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($db) | Out-Null }
+    if ($installer) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($installer) | Out-Null }
 }
-[System.Runtime.InteropServices.Marshal]::ReleaseComObject($summary) | Out-Null
-[System.Runtime.InteropServices.Marshal]::ReleaseComObject($db) | Out-Null
-[System.Runtime.InteropServices.Marshal]::ReleaseComObject($installer) | Out-Null
 
 # 6. Optional post-MSI Authenticode signing of final installer
 if ($CertPath) {

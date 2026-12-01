@@ -142,7 +142,7 @@ endif()
 
 set(WindowsSDKReferencesPath "${WindowsSdkDir}\\References\\${WindowsSdkLatest}")
 set(WindowsSDKBinPathForTools "${WindowsSdkDir}\\bin\\${WindowsSdkLatest}\\${TargetPlatform}")
-if(TargetPlatform STREQUAL "arm64" AND NOT EXISTS "${WindowsSDKBinPathForTools}\\cppwinrt.exe")
+if(TargetPlatform STREQUAL "arm64" AND (NOT EXISTS "${WindowsSDKBinPathForTools}\\midl.exe" OR NOT EXISTS "${WindowsSDKBinPathForTools}\\cppwinrt.exe"))
     set(WindowsSDKBinPathForTools "${WindowsSdkDir}\\bin\\${WindowsSdkLatest}\\x64")
 endif()
 set(WindowsSDKMetadataDirectory "${WindowsSdkDir}\\UnionMetadata\\${WindowsSdkLatest}")
