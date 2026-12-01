@@ -186,6 +186,50 @@ private Q_SLOTS:
         updateFile.close();
         QCOMPARE(updateContents, "This would be the installer"_ba);
     }
+
+    void testUpdaterVersionInfoRedirect()
+    {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        QVERIFY(ConfigFile::setConfDir(tempDir.path()));
+
+        auto redirectHops = 0;
+        QHttpServer httpServer;
+        httpServer.route("/latest/updateinfo.xml", [&redirectHops](QHttpServerResponder &responder) -> void {
+            ++redirectHops;
+            QHttpHeaders headers;
+            headers.append(QHttpHeaders::WellKnownHeader::Location, "/releases/v1/updateinfo.xml"_ba);
+            responder.write(""_ba, headers, QHttpServerResponder::StatusCode::Found);
+        });
+        httpServer.route("/releases/v1/updateinfo.xml", [&redirectHops](QHttpServerResponder &responder) -> void {
+            ++redirectHops;
+            QHttpHeaders headers;
+            headers.append(QHttpHeaders::WellKnownHeader::Location, "/cdn/updateinfo.xml"_ba);
+            responder.write(""_ba, headers, QHttpServerResponder::StatusCode::Found);
+        });
+        httpServer.route("/cdn/updateinfo.xml", [](QHttpServerResponder &responder) -> void {
+            QHttpHeaders headers;
+            headers.append(QHttpHeaders::WellKnownHeader::ContentType, "application/xml"_ba);
+            const auto xmlResponse =
+                "<?xml version=\"1.0\"?>\n"
+                "<owncloudclient>"
+                "<version>1.0.0.0</version>"
+                "<versionstring>Nextcloud Client 1.0.0</versionstring>"
+                "<web>https://nextcloud.com/install</web>"
+                "</owncloudclient>"_ba;
+            responder.write(xmlResponse, headers);
+        });
+
+        QTcpServer tcpServer;
+        QVERIFY(tcpServer.listen(QHostAddress::LocalHost));
+        QVERIFY(httpServer.bind(&tcpServer));
+        const auto baseUrl = "http://%1:%2"_L1.arg(tcpServer.serverAddress().toString(), QString::number(tcpServer.serverPort()));
+
+        NSISUpdater updater(QUrl("%1/latest/updateinfo.xml"_L1.arg(baseUrl)));
+        updater.checkForUpdate();
+        QTRY_COMPARE(updater.downloadState(), static_cast<int>(OCUpdater::UpToDate));
+        QCOMPARE(redirectHops, 2);
+    }
 #endif
 };
 
