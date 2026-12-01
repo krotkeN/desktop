@@ -161,9 +161,9 @@ jobs:
           $savedPatches = @()
           foreach ($f in $patchFiles) {
               $pFile = Join-Path $patchDir (($f -replace '[/\\]', '_') + ".patch")
-              $diff = git diff "${baseSha}..HEAD" -- $f
-              if ($diff) {
-                  Set-Content -Path $pFile -Value ($diff -join "`n") -Encoding utf8
+              git diff --output="$pFile" "${baseSha}..HEAD" -- $f
+              if ($LASTEXITCODE -ne 0) { throw "Failed to generate patch for $f" }
+              if ((Test-Path $pFile) -and (Get-Item $pFile).Length -gt 0) {
                   $savedPatches += [pscustomobject]@{ File = $f; Patch = $pFile }
               }
           }
@@ -177,12 +177,12 @@ jobs:
                   continue
               }
               # Skip cleanly if upstream already merged the fix in a newer release
-              & git apply --check --reverse $item.Patch 2>$null
+              & git apply --check --reverse --ignore-whitespace $item.Patch 2>$null
               if ($LASTEXITCODE -eq 0) {
                   Write-Host "Already present in $($env:UPSTREAM_TAG): $($item.File)"
                   continue
               }
-              & git apply --3way --whitespace=nowarn $item.Patch
+              & git apply --3way --ignore-whitespace --whitespace=nowarn $item.Patch
               if ($LASTEXITCODE -ne 0) {
                   throw "Failed to apply ARM64 patch to $($item.File) on $env:UPSTREAM_TAG"
               }
