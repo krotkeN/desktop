@@ -9,9 +9,9 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QUrl>
 #include <QTemporaryFile>
 #include <QTimer>
-#include <QUrl>
 
 #include "updater/updateinfo.h"
 #include "updater/updater.h"
@@ -127,14 +127,8 @@ private Q_SLOTS:
 protected:
     virtual void versionInfoArrived(const UpdateInfo &info) = 0;
     [[nodiscard]] bool updateSucceeded() const;
-    [[nodiscard]] QNetworkAccessManager *qnam() const
-    {
-        return _accessManager;
-    }
-    [[nodiscard]] UpdateInfo updateInfo() const
-    {
-        return _updateInfo;
-    }
+    [[nodiscard]] QNetworkAccessManager *qnam() const { return _accessManager; }
+    [[nodiscard]] UpdateInfo updateInfo() const { return _updateInfo; }
 
 private:
     QUrl _updateUrl;
