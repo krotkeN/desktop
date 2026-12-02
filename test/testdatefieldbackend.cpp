@@ -7,9 +7,13 @@
 
 #include "logger.h"
 
-#include <QTest>
+#include <QCoreApplication>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTest>
+#include <QTimeZone>
 
 using namespace OCC;
 
@@ -148,6 +152,55 @@ private Q_SLOTS:
         QCOMPARE(dateMsecsChangedSpy.count(), 5);
         QCOMPARE(dateStringChangedSpy.count(), 5);
     }
+
+    void testFixedUtcMidnightBoundaries()
+    {
+        Quick::DateFieldBackend backend;
+
+        const auto fixedDate = QDate(2026, 12, 1);
+        const auto fixedMinDate = QDate(2026, 11, 26);
+        const auto fixedMaxDate = QDate(2026, 12, 6);
+        const auto fixedDateMs = fixedDate.startOfDay(QTimeZone::utc()).toMSecsSinceEpoch();
+        const auto fixedMinDateMs = fixedMinDate.startOfDay(QTimeZone::utc()).toMSecsSinceEpoch();
+        const auto fixedMaxDateMs = fixedMaxDate.startOfDay(QTimeZone::utc()).toMSecsSinceEpoch();
+
+        backend.setDate({});
+        backend.setMinimumDate({});
+        backend.setMaximumDate({});
+
+        backend.setDateMsecs(fixedDateMs);
+        backend.setMinimumDateMsecs(fixedMinDateMs);
+        backend.setMaximumDateMsecs(fixedMaxDateMs);
+
+        QCOMPARE(backend.date(), fixedDate);
+        QCOMPARE(backend.minimumDate(), fixedMinDate);
+        QCOMPARE(backend.maximumDate(), fixedMaxDate);
+        QCOMPARE(backend.dateMsecs(), fixedDateMs);
+        QCOMPARE(backend.minimumDateMsecs(), fixedMinDateMs);
+        QCOMPARE(backend.maximumDateMsecs(), fixedMaxDateMs);
+        QVERIFY(backend.validDate());
+    }
+
+#ifndef Q_OS_WIN
+    void testNegativeUtcOffsetSubprocess()
+    {
+        using namespace Qt::StringLiterals;
+        if (qEnvironmentVariableIsSet("NEXTCLOUD_TEST_TZ_SUBPROCESS")) {
+            QSKIP("Already running inside timezone verification subprocess");
+        }
+
+        auto process = QProcess{};
+        auto env = QProcessEnvironment::systemEnvironment();
+        env.insert("TZ"_L1, "America/Los_Angeles"_L1);
+        env.insert("NEXTCLOUD_TEST_TZ_SUBPROCESS"_L1, "1"_L1);
+        process.setProcessEnvironment(env);
+        process.start(QCoreApplication::applicationFilePath(), {"testFixedUtcMidnightBoundaries"_L1, "testDateBoundaries"_L1});
+        QVERIFY2(process.waitForFinished(30000), qPrintable(process.errorString()));
+        QCOMPARE(process.exitStatus(), QProcess::NormalExit);
+        const auto output = QByteArray{process.readAllStandardOutput() + process.readAllStandardError()};
+        QVERIFY2(process.exitCode() == 0, output.constData());
+    }
+#endif
 };
 
 QTEST_MAIN(TestDateFieldBackend)
