@@ -239,7 +239,7 @@ private Q_SLOTS:
         const auto originUrl =
             "http://%1:%2/latest/updateinfo.xml"_L1.arg(originTcpServer.serverAddress().toString(), QString::number(originTcpServer.serverPort()));
 
-        PassiveUpdateNotifier updater(QUrl(originUrl));
+        auto updater = PassiveUpdateNotifier{QUrl{originUrl}};
         QSignalSpy updateAvailableSpy(&updater, &OCUpdater::newUpdateAvailable);
         updater.checkForUpdate();
         QTRY_COMPARE(updateAvailableSpy.size(), 1);
@@ -271,7 +271,7 @@ private Q_SLOTS:
         QVERIFY(httpServer.bind(&tcpServer));
         const auto loopUrl = "http://%1:%2/loop/updateinfo.xml"_L1.arg(tcpServer.serverAddress().toString(), QString::number(tcpServer.serverPort()));
 
-        NSISUpdater updater(QUrl(loopUrl));
+        auto updater = NSISUpdater{QUrl{loopUrl}};
         updater.checkForUpdate();
         QTRY_COMPARE(updater.downloadState(), static_cast<int>(OCUpdater::DownloadTimedOut));
         QVERIFY(loopHits > 1);

@@ -226,7 +226,8 @@ jobs:
           if ($env:PUBLISH_RELEASE -eq 'true') {
               $srcOverlayDir = Join-Path $env:MSI_OUT_DIR "release-source"
               New-Item -ItemType Directory -Force -Path $srcOverlayDir | Out-Null
-              git diff --output=(Join-Path $srcOverlayDir "arm64-release.patch") HEAD
+              $combinedPatch = Join-Path $srcOverlayDir "arm64-release.patch"
+              git diff "--output=$combinedPatch" HEAD
               if ($LASTEXITCODE -ne 0) { throw "Failed to export combined release source patch" }
               Copy-Item "$patchDir\make-arm64-msi.ps1" "$srcOverlayDir\" -Force
               Copy-Item "$patchDir\generate-update-xml.ps1" "$srcOverlayDir\" -Force
