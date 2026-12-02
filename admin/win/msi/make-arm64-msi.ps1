@@ -64,28 +64,35 @@ function Invoke-AuthenticodeSign([string[]]$Files, [string]$SignToolExe) {
 
 $MsiSourceDir = (Resolve-Path $MsiSourceDir).Path
 $HarvestAppDir = (Resolve-Path $HarvestAppDir).Path
+if (-not [System.IO.Path]::IsPathRooted($OutputMsi)) {
+    $OutputMsi = [System.IO.Path]::GetFullPath((Join-Path (Get-Location).Path $OutputMsi))
+} else {
+    $OutputMsi = [System.IO.Path]::GetFullPath($OutputMsi)
+}
 
-if (-not $WorkDir) {
-    $WorkDir = Join-Path ([System.IO.Path]::GetTempPath()) ("nc-arm64-msi-" + [Guid]::NewGuid().ToString("N"))
+$workBase = if ($WorkDir) {
+    New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
+    (Resolve-Path $WorkDir).Path
+} else {
+    [System.IO.Path]::GetTempPath()
 }
-if (Test-Path $WorkDir) {
-    Remove-Item -Recurse -Force $WorkDir
-}
-New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
+$ownedWorkDir = Join-Path $workBase ("nc-arm64-msi-" + [Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force -Path $ownedWorkDir | Out-Null
 
 $outDir = Split-Path -Parent $OutputMsi
 if ($outDir -and -not (Test-Path $outDir)) {
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 }
 
-Copy-Item -Path "$MsiSourceDir\*" -Destination $WorkDir -Recurse -Force
+try {
+Copy-Item -Path "$MsiSourceDir\*" -Destination $ownedWorkDir -Recurse -Force
 
 # 1. Optional pre-MSI Authenticode signing of staged PE binaries (preserving Microsoft's own CRT signatures)
 $signTool = $null
 if ($CertPath) {
     $signTool = Resolve-SignTool
     $allPe = @(Get-ChildItem -Path $HarvestAppDir -Recurse -Include *.exe,*.dll | Select-Object -ExpandProperty FullName)
-    $helperDll = Join-Path $WorkDir "NCMsiHelper64.dll"
+    $helperDll = Join-Path $ownedWorkDir "NCMsiHelper64.dll"
     if (Test-Path $helperDll) {
         $allPe += $helperDll
     }
@@ -108,8 +115,8 @@ if ($CertPath) {
 }
 
 # 2. Prepare upstream WiX v3 sources for clean `wix convert` -> WiX v5 compilation
-$nextcloudWxs = Join-Path $WorkDir "Nextcloud.wxs"
-$winShellExtWxs = Join-Path $WorkDir "WinShellExt.wxs"
+$nextcloudWxs = Join-Path $ownedWorkDir "Nextcloud.wxs"
+$winShellExtWxs = Join-Path $ownedWorkDir "WinShellExt.wxs"
 
 # Resolve preprocessor-templated attributes before `wix convert` so WiX v5 converts cleanly:
 # - ProgramFiles64Folder lets `wix convert` emit <StandardDirectory Id="ProgramFiles64Folder">
@@ -125,11 +132,11 @@ $shellPre = Get-Content $winShellExtWxs -Raw
 $shellPre = $shellPre -replace 'Win64="\$\(var\.PlatformWin64\)"', 'Win64="yes"'
 Set-Content -Path $winShellExtWxs -Value $shellPre -Encoding utf8
 
-# Convert WiX v3 authoring files in scratch WorkDir to WiX v5 schema.
+# Convert WiX v3 authoring files in scratch directory to WiX v5 schema.
 # Note: `wix convert` exits with the count of conversions applied (not 0), so check output for `error WIX`.
-$wixFiles = @(Get-ChildItem -Path "$WorkDir\*" -Include *.wxs,*.wxi,*.wxl -File)
+$wixFiles = @(Get-ChildItem -Path "$ownedWorkDir\*" -Include *.wxs,*.wxi,*.wxl -File)
 if ($wixFiles.Count -eq 0) {
-    throw "No WiX files found to convert in $WorkDir"
+    throw "No WiX files found to convert in $ownedWorkDir"
 }
 foreach ($f in $wixFiles) {
     Write-Host "Converting $($f.Name) to WiX v5 schema..."
@@ -150,7 +157,9 @@ foreach ($f in $wixFiles) {
 
 # Ensure converted Nextcloud.wxs matches original ALLUSERS scope and uses ARM64 Util CA
 $ncContent = Get-Content $nextcloudWxs -Raw
+$isDualPurposeScope = $false
 if ($ncContent -match '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>') {
+    $isDualPurposeScope = $true
     $ncContent = $ncContent -replace '<Package\s+', '<Package Scope="perUserOrMachine" '
     $ncContent = $ncContent -replace '<Property\s+Id="ALLUSERS"\s+Value="2"\s*/>\s*', ''
 }
@@ -160,7 +169,7 @@ $ncContent = $ncContent -replace 'WixCA', 'Wix4UtilCA_A64'
 Set-Content -Path $nextcloudWxs -Value $ncContent -Encoding utf8
 
 # 3. Generate WiX v5 `collect.wxs` using built-in <Files> harvesting
-$collectWxs = Join-Path $WorkDir "collect.wxs"
+$collectWxs = Join-Path $ownedWorkDir "collect.wxs"
 @'
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
@@ -187,7 +196,7 @@ $collectWxs = Join-Path $WorkDir "collect.wxs"
 $productCode = "{" + ([Guid]::NewGuid().ToString().ToUpperInvariant()) + "}"
 Write-Host "Building native ARM64 MSI ($OutputMsi) with ProductCode=$productCode ..."
 
-Push-Location $WorkDir
+Push-Location $ownedWorkDir
 try {
     $wixSources = @(
         "NCMsiHelper.wxs",
@@ -196,7 +205,7 @@ try {
         "Nextcloud.wxs",
         "RegistryCleanupCustomAction.wxs"
     )
-    if (Test-Path (Join-Path $WorkDir "InstallScopeDlg.wxs")) {
+    if (Test-Path (Join-Path $ownedWorkDir "InstallScopeDlg.wxs")) {
         $wixSources += "InstallScopeDlg.wxs"
     }
 
@@ -213,7 +222,7 @@ try {
         "-sw1076",
         "-o", $OutputMsi
     )
-    if (Test-Path (Join-Path $WorkDir "InstallScopeDlg_en-us.wxl")) {
+    if (Test-Path (Join-Path $ownedWorkDir "InstallScopeDlg_en-us.wxl")) {
         $wixArgs += @("-loc", "InstallScopeDlg_en-us.wxl")
     }
     $wixArgs += $wixSources
@@ -229,20 +238,58 @@ if (-not (Test-Path $OutputMsi)) {
     throw "Expected output MSI not created at $OutputMsi"
 }
 
-# 5. Verify MSI Summary Information Template targets Arm64
+# 5. Preserve upstream per-machine default for dual-purpose packages (ALLUSERS=2 without MSIINSTALLPERUSER=1)
+#    and verify MSI Summary Information Template targets Arm64.
+$expectedAllUsers = if ($isDualPurposeScope) { "2" } else { "1" }
 $installer = $null
 $db = $null
 $summary = $null
+$delView = $null
+$propView = $null
 try {
     $installer = New-Object -ComObject WindowsInstaller.Installer
-    $db = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($OutputMsi, 0))
+    $openMode = if ($isDualPurposeScope) { 1 } else { 0 }
+    $db = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($OutputMsi, $openMode))
+
+    if ($isDualPurposeScope) {
+        # WiX v5 Scope="perUserOrMachine" injects MSIINSTALLPERUSER=1, which flips the default to
+        # per-user and suppresses upstream's NcInstallScopeDlg. Remove it so ALLUSERS=2 defaults
+        # to per-machine just like upstream WiX v3 authoring.
+        $delView = $db.GetType().InvokeMember("OpenView", "InvokeMethod", $null, $db, @("DELETE FROM Property WHERE Property = 'MSIINSTALLPERUSER'"))
+        $delView.GetType().InvokeMember("Execute", "InvokeMethod", $null, $delView, @($null)) | Out-Null
+        $delView.GetType().InvokeMember("Close", "InvokeMethod", $null, $delView, @()) | Out-Null
+        $db.GetType().InvokeMember("Commit", "InvokeMethod", $null, $db, @()) | Out-Null
+    }
+
     $summary = $db.GetType().InvokeMember("SummaryInformation", "GetProperty", $null, $db, @(0))
     $template = $summary.GetType().InvokeMember("Property", "GetProperty", $null, $summary, @(7))
     Write-Host "MSI SummaryInformation Template (PID_TEMPLATE): $template"
     if ($template -notmatch 'Arm64') {
         throw "Built MSI does not target Arm64! Template was: $template"
     }
+
+    $props = @{}
+    $propView = $db.GetType().InvokeMember("OpenView", "InvokeMethod", $null, $db, @("SELECT Property, Value FROM Property WHERE Property = 'ALLUSERS' OR Property = 'MSIINSTALLPERUSER'"))
+    $propView.GetType().InvokeMember("Execute", "InvokeMethod", $null, $propView, @($null)) | Out-Null
+    while ($true) {
+        $rec = $propView.GetType().InvokeMember("Fetch", "InvokeMethod", $null, $propView, @())
+        if (-not $rec) { break }
+        $k = $rec.GetType().InvokeMember("StringData", "GetProperty", $null, $rec, @(1))
+        $v = $rec.GetType().InvokeMember("StringData", "GetProperty", $null, $rec, @(2))
+        $props[$k] = $v
+        [System.Runtime.InteropServices.Marshal]::ReleaseComObject($rec) | Out-Null
+    }
+    $propView.GetType().InvokeMember("Close", "InvokeMethod", $null, $propView, @()) | Out-Null
+    Write-Host "MSI scope properties: ALLUSERS=$($props['ALLUSERS']), MSIINSTALLPERUSER=$($props['MSIINSTALLPERUSER'])"
+    if ($props['ALLUSERS'] -ne $expectedAllUsers) {
+        throw "Unexpected ALLUSERS value '$($props['ALLUSERS'])' (expected '$expectedAllUsers')"
+    }
+    if ($props.ContainsKey('MSIINSTALLPERUSER')) {
+        throw "Unexpected MSIINSTALLPERUSER='$($props['MSIINSTALLPERUSER'])' present in MSI Property table"
+    }
 } finally {
+    if ($propView) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($propView) | Out-Null }
+    if ($delView) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($delView) | Out-Null }
     if ($summary) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($summary) | Out-Null }
     if ($db) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($db) | Out-Null }
     if ($installer) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($installer) | Out-Null }
@@ -255,3 +302,8 @@ if ($CertPath) {
 }
 
 Write-Host "Native ARM64 MSI created successfully: $OutputMsi ($((Get-Item $OutputMsi).Length) bytes)"
+} finally {
+    if ($ownedWorkDir -and (Test-Path $ownedWorkDir)) {
+        Remove-Item -Recurse -Force $ownedWorkDir -ErrorAction SilentlyContinue
+    }
+}

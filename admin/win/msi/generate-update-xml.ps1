@@ -27,11 +27,11 @@ $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
     throw "Invalid numeric version for updateinfo.xml: '$Version' (expected Major.Minor.Patch[.Build])"
 }
-if ($DownloadUrl -notmatch '^https?://') {
-    throw "Invalid DownloadUrl: '$DownloadUrl'"
+if ($DownloadUrl -notmatch '^https://') {
+    throw "Invalid DownloadUrl: '$DownloadUrl' (must use https://)"
 }
-if ($WebUrl -notmatch '^https?://') {
-    throw "Invalid WebUrl: '$WebUrl'"
+if ($WebUrl -notmatch '^https://') {
+    throw "Invalid WebUrl: '$WebUrl' (must use https://)"
 }
 
 $outDir = Split-Path -Parent $OutputPath
