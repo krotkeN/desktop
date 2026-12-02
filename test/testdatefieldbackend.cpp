@@ -197,7 +197,8 @@ private Q_SLOTS:
         process.start(QCoreApplication::applicationFilePath(), {"testFixedUtcMidnightBoundaries"_L1, "testDateBoundaries"_L1});
         QVERIFY2(process.waitForFinished(30000), qPrintable(process.errorString()));
         QCOMPARE(process.exitStatus(), QProcess::NormalExit);
-        QVERIFY2(process.exitCode() == 0, process.readAllStandardOutput() + process.readAllStandardError());
+        const auto output = QByteArray{process.readAllStandardOutput() + process.readAllStandardError()};
+        QVERIFY2(process.exitCode() == 0, output.constData());
     }
 #endif
 };

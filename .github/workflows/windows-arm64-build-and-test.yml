@@ -1128,7 +1128,7 @@ jobs:
 
           ### Build & Verification Summary
           - **Upstream base:** \`nextcloud/desktop@${UPSTREAM_TAG}\` (GPL-2.0-or-later)
-          - **Tagged source:** \`${RELEASE_TAG}\` points to the exact patched \`${UPSTREAM_TAG}\` source tree used for this build
+          - **Tagged source:** \`${RELEASE_TAG}\` points to the patched \`${UPSTREAM_TAG}\` source with the fork's workflow files retained
           - **Architecture:** 100% native Windows ARM64 (\`AA64\` / official MSVC \`ARM64X\` verified via \`dumpbin /headers\`)
           - **Includes:** Explorer shell extensions (\`NCContextMenu.dll\`, \`NCOverlays.dll\`), Cloud Files API virtual files (\`wincfapi\` + \`CfApiShellExtensions.dll\`), HiDPI icons, and native ARM64 \`NCMsiHelper64.dll\`
           - **Signing:** Authenticode-signed (SHA-256 + RFC 3161 timestamp; \`${SIGNER_SUBJECT}\`)
