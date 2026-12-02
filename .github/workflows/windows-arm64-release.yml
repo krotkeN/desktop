@@ -66,9 +66,17 @@ jobs:
           if [ "$FORCE_REBUILD" = "true" ]; then
             SHOULD_BUILD="true"
             echo "Force rebuild requested."
-          elif gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            SHOULD_BUILD="false"
-            echo "Release $RELEASE_TAG already exists in ${{ github.repository }}; skipping."
+          elif ASSETS_JSON=$(gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" --json assets 2>/dev/null); then
+            HAS_MSI=$(echo "$ASSETS_JSON" | jq '[.assets[].name | endswith(".msi")] | any')
+            HAS_XML=$(echo "$ASSETS_JSON" | jq '[.assets[].name == "updateinfo.xml"] | any')
+            HAS_SUM=$(echo "$ASSETS_JSON" | jq '[.assets[].name == "SHA256SUMS.txt"] | any')
+            if [ "$HAS_MSI" = "true" ] && [ "$HAS_XML" = "true" ] && [ "$HAS_SUM" = "true" ]; then
+              SHOULD_BUILD="false"
+              echo "Complete release $RELEASE_TAG already exists in ${{ github.repository }}; skipping."
+            else
+              SHOULD_BUILD="true"
+              echo "Release $RELEASE_TAG exists but is missing required assets (msi=$HAS_MSI xml=$HAS_XML sum=$HAS_SUM); rebuilding to repair."
+            fi
           else
             SHOULD_BUILD="true"
             echo "New upstream release detected: $UPSTREAM_TAG"

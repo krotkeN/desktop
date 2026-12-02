@@ -100,12 +100,20 @@ env:
   LIBP11_VERSION: 'libp11-0.4.21'
   VCPKG_TRIPLET: arm64-windows
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Windows 11 ARM64 Build, Test & MSI
     runs-on: windows-11-arm
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      built_msi_name: ${{ steps.msi.outputs.msi_name }}
+      built_ver_full: ${{ steps.msi.outputs.ver_full }}
+      upstream_tag_sha: ${{ steps.patch_stack.outputs.upstream_tag_sha }}
+      signer_subject: ${{ steps.msi.outputs.signer_subject }}
     defaults:
       run:
         shell: pwsh
@@ -116,16 +124,14 @@ jobs:
           fetch-depth: 1
 
       - name: Apply ARM64 patch stack onto upstream release tag
+        id: patch_stack
         if: inputs.upstream_tag != ''
         env:
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           $ErrorActionPreference = 'Stop'
           Write-Host "Preparing clean upstream release tag $env:UPSTREAM_TAG with ARM64 patches..."
-
-          # Deepen shallow clone so merge-base with upstream/master can be resolved cleanly
-          git fetch --depth=200 origin HEAD
-          if ($LASTEXITCODE -ne 0) { throw "Failed to deepen fork checkout" }
 
           $patchDir = Join-Path $env:RUNNER_TEMP "arm64-release-patches"
           New-Item -ItemType Directory -Force -Path $patchDir | Out-Null
@@ -134,48 +140,74 @@ jobs:
           Copy-Item "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" "$patchDir\" -Force
           Copy-Item "$env:GITHUB_WORKSPACE\admin\win\msi\generate-update-xml.ps1" "$patchDir\" -Force
 
-          # Fetch upstream master (for merge-base) and the requested release tag
+          # Fetch upstream master (for merge-base) and the requested release tag, deepening until merge-base resolves
           git remote add nc-upstream https://github.com/nextcloud/desktop.git
-          git fetch nc-upstream master --depth=200
-          if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream master" }
           git fetch nc-upstream "refs/tags/${env:UPSTREAM_TAG}:refs/tags/${env:UPSTREAM_TAG}" --depth=1
           if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream tag $env:UPSTREAM_TAG" }
 
-          $baseSha = git merge-base HEAD nc-upstream/master
+          $baseSha = ""
+          foreach ($depth in @(200, 600, 2000, 0)) {
+              if ($depth -gt 0) {
+                  git fetch --depth=$depth origin HEAD
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to deepen fork checkout (depth=$depth)" }
+                  git fetch nc-upstream master --depth=$depth
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream master (depth=$depth)" }
+              } else {
+                  git fetch --unshallow origin HEAD 2>$null
+                  git fetch nc-upstream master --unshallow 2>$null
+              }
+              $baseSha = (git merge-base HEAD nc-upstream/master 2>$null)
+              if ($LASTEXITCODE -eq 0 -and $baseSha) { break }
+          }
           if (-not $baseSha) { throw "Could not determine merge-base with upstream/master" }
           Write-Host "Fork merge-base with upstream/master: $baseSha"
 
-          $patchFiles = @(
+          $requiredPatchFiles = @(
               "CMakeLists.txt",
               "src/libsync/vfs/cfapi/shellext/CMakeLists.txt",
+              "admin/win/CMakeLists.txt",
               "admin/win/msi/CMakeLists.txt",
               "admin/win/msi/Platform.wxi",
               "admin/win/msi/collect-transform.xsl.in",
               "admin/win/tools/NCMsiHelper/CMakeLists.txt",
               "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs",
               "src/gui/filedetails/datefieldbackend.cpp",
-              "src/gui/updater/ocupdater.cpp",
+              "src/gui/updater/ocupdater.cpp"
+          )
+          $optionalPatchFiles = @(
+              "admin/win/scripts/defaults.inc.bat",
+              "test/testdatefieldbackend.cpp",
               "test/testupdater.cpp",
               "test/testsystraysynccontrolqt.cpp"
           )
 
           $savedPatches = @()
-          foreach ($f in $patchFiles) {
-              $pFile = Join-Path $patchDir (($f -replace '[/\\]', '_') + ".patch")
-              git diff --output="$pFile" "${baseSha}..HEAD" -- $f
-              if ($LASTEXITCODE -ne 0) { throw "Failed to generate patch for $f" }
-              if ((Test-Path $pFile) -and (Get-Item $pFile).Length -gt 0) {
-                  $savedPatches += [pscustomobject]@{ File = $f; Patch = $pFile }
+          foreach ($entry in @(
+              ($requiredPatchFiles | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $false } }),
+              ($optionalPatchFiles | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $true } })
+          )) {
+              foreach ($item in $entry) {
+                  $pFile = Join-Path $patchDir (($item.File -replace '[/\\]', '_') + ".patch")
+                  git diff --output="$pFile" "${baseSha}..HEAD" -- $item.File
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to generate patch for $($item.File)" }
+                  if ((Test-Path $pFile) -and (Get-Item $pFile).Length -gt 0) {
+                      $savedPatches += [pscustomobject]@{ File = $item.File; Patch = $pFile; Optional = $item.Optional }
+                  }
               }
           }
 
           git checkout --detach "refs/tags/${env:UPSTREAM_TAG}"
           if ($LASTEXITCODE -ne 0) { throw "Failed to checkout tag $env:UPSTREAM_TAG" }
+          $upstreamTagSha = (git rev-parse HEAD).Trim()
+          "upstream_tag_sha=$upstreamTagSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
           foreach ($item in $savedPatches) {
               if (-not (Test-Path $item.File)) {
-                  Write-Host "Skipping patch for $($item.File) (file not present in $env:UPSTREAM_TAG)"
-                  continue
+                  if ($item.Optional) {
+                      Write-Host "Skipping optional patch for $($item.File) (file not present in $env:UPSTREAM_TAG)"
+                      continue
+                  }
+                  throw "Required patch target $($item.File) does not exist in $env:UPSTREAM_TAG"
               }
               # Skip cleanly if upstream already merged the fix in a newer release
               & git apply --check --reverse --ignore-whitespace $item.Patch 2>$null
@@ -188,6 +220,16 @@ jobs:
                   throw "Failed to apply ARM64 patch to $($item.File) on $env:UPSTREAM_TAG"
               }
               Write-Host "Applied ARM64 patch: $($item.File)"
+          }
+
+          # Capture exact patched source diff + helper scripts so publish-release can commit & tag the exact tree
+          if ($env:PUBLISH_RELEASE -eq 'true') {
+              $srcOverlayDir = Join-Path $env:MSI_OUT_DIR "release-source"
+              New-Item -ItemType Directory -Force -Path $srcOverlayDir | Out-Null
+              git diff --output=(Join-Path $srcOverlayDir "arm64-release.patch") HEAD
+              if ($LASTEXITCODE -ne 0) { throw "Failed to export combined release source patch" }
+              Copy-Item "$patchDir\make-arm64-msi.ps1" "$srcOverlayDir\" -Force
+              Copy-Item "$patchDir\generate-update-xml.ps1" "$srcOverlayDir\" -Force
           }
 
           Copy-Item "$patchDir\make-arm64-msi.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
@@ -895,10 +937,12 @@ jobs:
               Pop-Location
           }
 
-      - name: Build Native ARM64 MSI (WiX v5 + optional Authenticode signing)
+      - name: Build Native ARM64 MSI (WiX v5; release-only Authenticode signing)
+        id: msi
         env:
-          SIGNING_CERT_B64: ${{ secrets.SIGNING_CERT_B64 }}
-          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+          SIGNING_CERT_B64: ${{ inputs.publish_release == true && secrets.SIGNING_CERT_B64 || '' }}
+          SIGNING_CERT_PASSWORD: ${{ inputs.publish_release == true && secrets.SIGNING_CERT_PASSWORD || '' }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
         run: |
@@ -913,9 +957,14 @@ jobs:
           New-Item -ItemType Directory -Force -Path $env:MSI_OUT_DIR | Out-Null
           $outputMsi = Join-Path $env:MSI_OUT_DIR $msiName
 
+          $isRelease = ($env:PUBLISH_RELEASE -eq 'true')
           $certFile = ""
+          $signerSubject = ""
           try {
-              if (-not [string]::IsNullOrWhiteSpace($env:SIGNING_CERT_B64)) {
+              if ($isRelease) {
+                  if ([string]::IsNullOrWhiteSpace($env:SIGNING_CERT_B64) -or [string]::IsNullOrWhiteSpace($env:SIGNING_CERT_PASSWORD)) {
+                      throw "Release builds require both SIGNING_CERT_B64 and SIGNING_CERT_PASSWORD secrets; refusing to publish an unsigned release."
+                  }
                   $certFile = Join-Path $env:RUNNER_TEMP "codesign.pfx"
                   [IO.File]::WriteAllBytes($certFile, [Convert]::FromBase64String($env:SIGNING_CERT_B64))
               }
@@ -931,6 +980,23 @@ jobs:
               }
 
               & "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" @params
+
+              if ($isRelease) {
+                  $expectedCert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($certFile, $env:SIGNING_CERT_PASSWORD)
+                  $sig = Get-AuthenticodeSignature -FilePath $outputMsi
+                  if (-not $sig.SignerCertificate) {
+                      throw "Final MSI has no Authenticode signature: $outputMsi"
+                  }
+                  if ($sig.SignerCertificate.Thumbprint -ne $expectedCert.Thumbprint) {
+                      throw "Final MSI signer thumbprint ($($sig.SignerCertificate.Thumbprint)) does not match release cert ($($expectedCert.Thumbprint))"
+                  }
+                  if (-not $sig.TimeStamperCertificate) {
+                      throw "Final MSI signature is missing an RFC 3161 timestamp"
+                  }
+                  $signerSubject = $sig.SignerCertificate.Subject
+                  Write-Host "Verified release MSI signature: Subject='$signerSubject', Thumbprint=$($sig.SignerCertificate.Thumbprint), Timestamper='$($sig.TimeStamperCertificate.Subject)'"
+                  $expectedCert.Dispose()
+              }
           } finally {
               if ($certFile -and (Test-Path $certFile)) {
                   Remove-Item $certFile -Force
@@ -962,9 +1028,9 @@ jobs:
           $sha256 = (Get-FileHash -Path $outputMsi -Algorithm SHA256).Hash.ToLowerInvariant()
           "$sha256  $msiName" | Set-Content -Path (Join-Path $env:MSI_OUT_DIR "SHA256SUMS.txt") -Encoding ascii
 
-          "BUILT_MSI_PATH=$outputMsi" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "BUILT_MSI_NAME=$msiName" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "BUILT_VER_FULL=$verFull" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "msi_name=$msiName" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "ver_full=$verFull" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "signer_subject=$signerSubject" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - name: Upload native ARM64 MSI installer and updater metadata
         if: success()
@@ -975,6 +1041,7 @@ jobs:
             ${{ env.MSI_OUT_DIR }}\*.msi
             ${{ env.MSI_OUT_DIR }}\updateinfo.xml
             ${{ env.MSI_OUT_DIR }}\SHA256SUMS.txt
+            ${{ env.MSI_OUT_DIR }}\release-source\**
           retention-days: 14
 
       - name: Upload staged ARM64 binaries
@@ -985,55 +1052,101 @@ jobs:
           path: ${{ env.COLLECT_DIR }}
           retention-days: 7
 
-      - name: Publish GitHub Release
-        if: success() && inputs.publish_release == true
+  publish-release:
+    name: Tag Patched Source & Publish GitHub Release
+    needs: build-and-test
+    if: inputs.publish_release == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository (full history for non-shallow tag push)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Download built release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nextcloud-desktop-windows-arm64-msi
+          path: ${{ runner.temp }}/release-artifacts
+
+      - name: Verify checksums, commit & tag exact patched release tree, and publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          ARTIFACTS_DIR: ${{ runner.temp }}/release-artifacts
           RELEASE_TAG: ${{ inputs.release_tag }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
-          SIGNED: ${{ secrets.SIGNING_CERT_B64 != '' }}
+          UPSTREAM_TAG_SHA: ${{ needs.build-and-test.outputs.upstream_tag_sha }}
+          BUILT_MSI_NAME: ${{ needs.build-and-test.outputs.built_msi_name }}
+          SIGNER_SUBJECT: ${{ needs.build-and-test.outputs.signer_subject }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          if ([string]::IsNullOrWhiteSpace($env:RELEASE_TAG)) {
-              throw "release_tag input is required when publish_release=true"
-          }
-          $signStatus = if ($env:SIGNED -eq 'true') { "Authenticode-signed (SHA-256 + RFC 3161 timestamp)" } else { "Unsigned (configure SIGNING_CERT_B64 / SIGNING_CERT_PASSWORD secrets to enable Authenticode signing)" }
-          $notes = @"
-          Unofficial native **Windows 11 ARM64 (`AA64`)** build of Nextcloud Desktop **$env:UPSTREAM_TAG**.
+          set -euo pipefail
+          if [ -z "$RELEASE_TAG" ] || [ -z "$UPSTREAM_TAG" ]; then
+            echo "release_tag and upstream_tag inputs are required when publish_release=true" >&2
+            exit 1
+          fi
+
+          # Verify SHA-256 digest of built MSI before publishing
+          (cd "$ARTIFACTS_DIR" && sha256sum -c SHA256SUMS.txt)
+
+          # Reconstruct and tag the exact patched upstream release tree (non-shallow)
+          git remote add nc-upstream https://github.com/nextcloud/desktop.git
+          git fetch nc-upstream "refs/tags/${UPSTREAM_TAG}:refs/tags/${UPSTREAM_TAG}"
+          TAG_SHA=$(git rev-parse "refs/tags/${UPSTREAM_TAG}^{commit}")
+          if [ -n "$UPSTREAM_TAG_SHA" ] && [ "$TAG_SHA" != "$UPSTREAM_TAG_SHA" ]; then
+            echo "Upstream tag SHA mismatch: expected $UPSTREAM_TAG_SHA, got $TAG_SHA" >&2
+            exit 1
+          fi
+
+          git checkout --detach "$TAG_SHA"
+          if [ -s "$ARTIFACTS_DIR/release-source/arm64-release.patch" ]; then
+            git apply --3way --ignore-whitespace --whitespace=nowarn "$ARTIFACTS_DIR/release-source/arm64-release.patch"
+          fi
+          cp "$ARTIFACTS_DIR/release-source/make-arm64-msi.ps1" admin/win/msi/
+          cp "$ARTIFACTS_DIR/release-source/generate-update-xml.ps1" admin/win/msi/
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release(arm64): apply Windows ARM64 patches onto ${UPSTREAM_TAG}"
+          git tag -f -a "$RELEASE_TAG" -m "Nextcloud Desktop ${UPSTREAM_TAG} (Windows ARM64)"
+          git push origin "refs/tags/${RELEASE_TAG}" --force
+
+          cat > /tmp/release-notes.md <<EOF
+          Unofficial native **Windows 11 ARM64 (\`AA64\`)** build of Nextcloud Desktop **${UPSTREAM_TAG}**.
 
           ### Build & Verification Summary
-          - **Upstream base:** ``nextcloud/desktop@$env:UPSTREAM_TAG`` (GPL-2.0-or-later)
-          - **Architecture:** 100% native Windows ARM64 (``AA64`` / official MSVC ``ARM64X`` verified via ``dumpbin /headers``)
-          - **Includes:** Explorer shell extensions (``NCContextMenu.dll``, ``NCOverlays.dll``), Cloud Files API virtual files (``wincfapi`` + ``CfApiShellExtensions.dll``), HiDPI icons, and native ARM64 ``NCMsiHelper64.dll``
-          - **Signing:** $signStatus
-          - **Self-updater feed:** ``updateinfo.xml`` attached (``https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/updateinfo.xml``)
+          - **Upstream base:** \`nextcloud/desktop@${UPSTREAM_TAG}\` (GPL-2.0-or-later)
+          - **Tagged source:** \`${RELEASE_TAG}\` points to the exact patched \`${UPSTREAM_TAG}\` source tree used for this build
+          - **Architecture:** 100% native Windows ARM64 (\`AA64\` / official MSVC \`ARM64X\` verified via \`dumpbin /headers\`)
+          - **Includes:** Explorer shell extensions (\`NCContextMenu.dll\`, \`NCOverlays.dll\`), Cloud Files API virtual files (\`wincfapi\` + \`CfApiShellExtensions.dll\`), HiDPI icons, and native ARM64 \`NCMsiHelper64.dll\`
+          - **Signing:** Authenticode-signed (SHA-256 + RFC 3161 timestamp; \`${SIGNER_SUBJECT}\`)
+          - **Self-updater feed:** \`updateinfo.xml\` attached (\`https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/updateinfo.xml\`)
 
           > **Disclaimer:** This is an unofficial community build and is not affiliated with or supported by Nextcloud GmbH. Source code and minimal ARM64 patches live in this repository (GPL-2.0-or-later).
-          "@
-          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
-          Set-Content -Path $notesFile -Value $notes -Encoding utf8
+          EOF
 
-          $assets = @(
-              $env:BUILT_MSI_PATH,
-              (Join-Path $env:MSI_OUT_DIR "updateinfo.xml"),
-              (Join-Path $env:MSI_OUT_DIR "SHA256SUMS.txt")
+          ASSETS=(
+            "${ARTIFACTS_DIR}/${BUILT_MSI_NAME}"
+            "${ARTIFACTS_DIR}/updateinfo.xml"
+            "${ARTIFACTS_DIR}/SHA256SUMS.txt"
           )
 
-          & gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY 2>$null
-          if ($LASTEXITCODE -eq 0) {
-              Write-Host "Release $env:RELEASE_TAG already exists; replacing assets and updating notes..."
-              $existingAssets = (& gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name')
-              foreach ($old in $existingAssets) {
-                  if ($old -and ($old -like '*.msi') -and ($old -ne $env:BUILT_MSI_NAME)) {
-                      & gh release delete-asset $env:RELEASE_TAG $old --repo $env:GITHUB_REPOSITORY --yes
-                  }
-              }
-              & gh release edit $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --notes-file $notesFile
-              & gh release upload $env:RELEASE_TAG @assets --repo $env:GITHUB_REPOSITORY --clobber
-          } else {
-              & gh release create $env:RELEASE_TAG @assets `
-                  --repo $env:GITHUB_REPOSITORY `
-                  --title "Nextcloud Desktop $env:UPSTREAM_TAG (Windows ARM64)" `
-                  --notes-file $notesFile
-          }
-          if ($LASTEXITCODE -ne 0) { throw "Failed to publish GitHub Release $env:RELEASE_TAG" }
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; replacing assets and updating notes..."
+            mapfile -t EXISTING_ASSETS < <(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            for old in "${EXISTING_ASSETS[@]}"; do
+              if [[ "$old" == *.msi && "$old" != "$BUILT_MSI_NAME" ]]; then
+                gh release delete-asset "$RELEASE_TAG" "$old" --repo "$GITHUB_REPOSITORY" --yes
+              fi
+            done
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file /tmp/release-notes.md
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "Nextcloud Desktop ${UPSTREAM_TAG} (Windows ARM64)" \
+              --notes-file /tmp/release-notes.md
+          fi
