@@ -17,6 +17,9 @@
 #include <QMenu>
 #include <QPalette>
 #include <QSize>
+#include <QStyle>
+
+#include <algorithm>
 
 #include "systray.h"
 
@@ -41,9 +44,17 @@ class TestSystraySyncControlQt : public QObject
         return menu.findChild<QAction *>(QStringLiteral("trayResumeSyncAction"));
     }
 
-    static QByteArray iconAlphaMask(const QIcon &icon)
+    static QPalette opaqueMenuPalette()
     {
-        const auto image = icon.pixmap(QSize(16, 16), QIcon::Normal, QIcon::Off).toImage().convertToFormat(QImage::Format_ARGB32);
+        auto palette = QPalette{};
+        palette.setColor(QPalette::Text, Qt::black);
+        palette.setColor(QPalette::WindowText, Qt::black);
+        return palette;
+    }
+
+    static QByteArray iconAlphaMask(const QIcon &icon, const QSize &iconSize)
+    {
+        const auto image = icon.pixmap(iconSize, QIcon::Normal, QIcon::Off).toImage().convertToFormat(QImage::Format_ARGB32);
         auto alphaMask = QByteArray{};
         alphaMask.reserve(image.width() * image.height());
         for (auto y = 0; y < image.height(); ++y) {
@@ -54,14 +65,20 @@ class TestSystraySyncControlQt : public QObject
         return alphaMask;
     }
 
-    static void verifyIconShape(const QAction *action, const QString &expectedIconPath)
+    static void verifyIconShape(const QAction *action, const QString &expectedIconPath, const QMenu &menu)
     {
         QVERIFY(action);
         QVERIFY(!action->icon().isNull());
 
         const auto expectedIcon = QIcon{expectedIconPath};
         QVERIFY(!expectedIcon.isNull());
-        QCOMPARE(iconAlphaMask(action->icon()), iconAlphaMask(expectedIcon));
+
+        const auto iconMetric = std::max(16, menu.style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, &menu));
+        const auto iconSize = QSize(iconMetric, iconMetric);
+        const auto actualMask = iconAlphaMask(action->icon(), iconSize);
+        const auto expectedMask = iconAlphaMask(expectedIcon, iconSize);
+        QVERIFY(actualMask.count('\0') < actualMask.size());
+        QCOMPARE(actualMask, expectedMask);
     }
 
 private Q_SLOTS:
@@ -143,18 +160,20 @@ private Q_SLOTS:
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Pause);
 
         auto pauseMenu = QMenu{};
+        pauseMenu.setPalette(opaqueMenuPalette());
         const auto pauseAction = pauseSyncAction(pauseMenu, systray);
         QVERIFY(pauseAction);
-        verifyIconShape(pauseAction, QStringLiteral(":/client/theme/pause.svg"));
+        verifyIconShape(pauseAction, QStringLiteral(":/client/theme/pause.svg"), pauseMenu);
         pauseAction->trigger();
 
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Resume);
         auto resumeMenu = QMenu{};
+        resumeMenu.setPalette(opaqueMenuPalette());
         setupQtTrayContextMenu(&resumeMenu, systray);
         QVERIFY(!resumeMenu.findChild<QAction *>(QStringLiteral("trayPauseSyncAction")));
         const auto actualResumeAction = resumeSyncAction(resumeMenu);
         QVERIFY(actualResumeAction);
-        verifyIconShape(actualResumeAction, QStringLiteral(":/client/theme/play.svg"));
+        verifyIconShape(actualResumeAction, QStringLiteral(":/client/theme/play.svg"), resumeMenu);
         actualResumeAction->trigger();
 
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Pause);
