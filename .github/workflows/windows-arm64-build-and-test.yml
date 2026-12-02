@@ -955,6 +955,10 @@ jobs:
               $m = Select-String -Path $makeMsiBat -Pattern 'rename "en-us_([^"]+\.msi)"' | Select-Object -First 1
               if ($m) { $msiName = $m.Matches[0].Groups[1].Value }
           }
+          if (-not [string]::IsNullOrWhiteSpace($env:UPSTREAM_TAG)) {
+              # Match official nextcloud-releases/desktop naming (e.g. Nextcloud-35.0.5-arm64.msi) when build number is .0
+              $msiName = $msiName -replace '\.0(-[a-z0-9_]+)?-arm64\.msi$', '$1-arm64.msi'
+          }
           New-Item -ItemType Directory -Force -Path $env:MSI_OUT_DIR | Out-Null
           $outputMsi = Join-Path $env:MSI_OUT_DIR $msiName
 
@@ -1131,7 +1135,7 @@ jobs:
           - **Tagged source:** \`${RELEASE_TAG}\` points to the patched \`${UPSTREAM_TAG}\` source with the fork's workflow files retained
           - **Architecture:** 100% native Windows ARM64 (\`AA64\` / official MSVC \`ARM64X\` verified via \`dumpbin /headers\`)
           - **Includes:** Explorer shell extensions (\`NCContextMenu.dll\`, \`NCOverlays.dll\`), Cloud Files API virtual files (\`wincfapi\` + \`CfApiShellExtensions.dll\`), HiDPI icons, and native ARM64 \`NCMsiHelper64.dll\`
-          - **Signing:** Authenticode-signed (SHA-256 + RFC 3161 timestamp; \`${SIGNER_SUBJECT}\`)
+          - **Signing:** Authenticode-signed (SHA-256 + RFC 3161 timestamp; \`${SIGNER_SUBJECT}\`). Because this uses a community self-signed certificate, Windows SmartScreen may still prompt on downloaded files until you choose *More info → Run anyway* or run \`Unblock-File\`.
           - **Self-updater feed:** \`updateinfo.xml\` attached (\`https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/updateinfo.xml\`)
 
           > **Disclaimer:** This is an unofficial community build and is not affiliated with or supported by Nextcloud GmbH. Source code and minimal ARM64 patches live in this repository (GPL-2.0-or-later).
