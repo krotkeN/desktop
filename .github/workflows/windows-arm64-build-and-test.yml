@@ -1091,26 +1091,35 @@ jobs:
           # Verify SHA-256 digest of built MSI before publishing
           (cd "$ARTIFACTS_DIR" && sha256sum -c SHA256SUMS.txt)
 
-          # Reconstruct and tag the exact patched upstream release tree (non-shallow)
+          # Reconstruct exact patched upstream release tree on top of HEAD while keeping .github/workflows
+          # identical to HEAD (already in origin) so GITHUB_TOKEN can push the release tag without `workflows` permission.
           git remote add nc-upstream https://github.com/nextcloud/desktop.git
-          git fetch nc-upstream "refs/tags/${UPSTREAM_TAG}:refs/tags/${UPSTREAM_TAG}"
+          git fetch --depth=1 nc-upstream "refs/tags/${UPSTREAM_TAG}:refs/tags/${UPSTREAM_TAG}"
           TAG_SHA=$(git rev-parse "refs/tags/${UPSTREAM_TAG}^{commit}")
           if [ -n "$UPSTREAM_TAG_SHA" ] && [ "$TAG_SHA" != "$UPSTREAM_TAG_SHA" ]; then
             echo "Upstream tag SHA mismatch: expected $UPSTREAM_TAG_SHA, got $TAG_SHA" >&2
             exit 1
           fi
 
-          git checkout --detach "$TAG_SHA"
+          BASE_HEAD=$(git rev-parse HEAD)
+          git read-tree --reset -u "$TAG_SHA"
           if [ -s "$ARTIFACTS_DIR/release-source/arm64-release.patch" ]; then
             git apply --3way --ignore-whitespace --whitespace=nowarn "$ARTIFACTS_DIR/release-source/arm64-release.patch"
           fi
           cp "$ARTIFACTS_DIR/release-source/make-arm64-msi.ps1" admin/win/msi/
           cp "$ARTIFACTS_DIR/release-source/generate-update-xml.ps1" admin/win/msi/
 
+          rm -rf .github/workflows
+          git checkout "$BASE_HEAD" -- .github/workflows
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "release(arm64): apply Windows ARM64 patches onto ${UPSTREAM_TAG}"
+          if [ -n "$(git diff --cached --name-only "$BASE_HEAD" -- .github/workflows)" ]; then
+            echo "Unexpected .github/workflows diff in release tag commit" >&2
+            exit 1
+          fi
+          git commit -m "release(arm64): ${UPSTREAM_TAG} (${TAG_SHA}) with Windows ARM64 patches"
           git tag -f -a "$RELEASE_TAG" -m "Nextcloud Desktop ${UPSTREAM_TAG} (Windows ARM64)"
           git push origin "refs/tags/${RELEASE_TAG}" --force
 
