@@ -4,7 +4,7 @@
     <message>
         <location filename="../src/gui/wizard/browserreauthcontroller.cpp" line="131"/>
         <source>Unable to open the Browser, please copy the link to your Browser.</source>
-        <translation>Αδυναμία ανοίγματος του προγράμματος περιήγησης, παρακαλώ αντιγράψτε τον σύνδεσμο στο πρόγραμμα περιήγησής σας.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -121,12 +121,12 @@
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenu.qml" line="25"/>
         <source>File details</source>
-        <translation>Λεπτομέρειες αρχείου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenu.qml" line="32"/>
         <source>File actions</source>
-        <translation>Ενέργειες αρχείου</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -134,7 +134,7 @@
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenuButton.qml" line="34"/>
         <source>Open file details</source>
-        <translation>Άνοιγμα λεπτομερειών αρχείου</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -216,22 +216,22 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="44"/>
         <source>New conversation</source>
-        <translation>Νέα συνομιλία</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="70"/>
         <source>Reload conversations</source>
-        <translation>Επαναφόρτωση συνομιλιών</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="100"/>
         <source>Assistant is thinking…</source>
-        <translation>Ο βοηθός σκέφτεται…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="110"/>
         <source>Retry response generation</source>
-        <translation>Επανάληψη δημιουργίας απάντησης</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -239,12 +239,12 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantConversationPicker.qml" line="24"/>
         <source>No conversation selected</source>
-        <translation>Δεν έχει επιλεγεί συνομιλία</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantConversationPicker.qml" line="27"/>
         <source>Selected conversation</source>
-        <translation>Επιλεγμένη συνομιλία</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -253,22 +253,22 @@
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="37"/>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="40"/>
         <source>Delete assistant task?</source>
-        <translation>Διαγραφή εργασίας βοηθού;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="49"/>
         <source>This removes the task from the server.</source>
-        <translation>Η εργασία θα αφαιρεθεί από τον διακομιστή.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="66"/>
         <source>Cancel</source>
-        <translation>Ακύρωση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="73"/>
         <source>Delete</source>
-        <translation>Διαγραφή</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -276,7 +276,7 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantMessageList.qml" line="50"/>
         <source>Start a conversation with Nextcloud Assistant.</source>
-        <translation>Ξεκινήστε μια συνομιλία με τον Βοηθό Nextcloud.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -285,17 +285,17 @@
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="27"/>
         <source>%1 · %2</source>
         <extracomment>%1 is the assistant task status and %2 is the task's date and time in the locale's short format.</extracomment>
-        <translation>%1 · %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="60"/>
         <source>Retry</source>
-        <translation>Επανάληψη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="67"/>
         <source>Delete</source>
-        <translation>Διαγραφή</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -303,7 +303,7 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskList.qml" line="52"/>
         <source>No assistant tasks for this type.</source>
-        <translation>Δεν υπάρχουν εργασίες βοηθού για αυτόν τον τύπο.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -312,7 +312,7 @@
         <location filename="../src/gui/assistant/qml/AssistantTaskTypeDelegate.qml" line="101"/>
         <source>Select assistant task type %1</source>
         <extracomment>%1 is the name of an assistant task type, for example &quot;Chat&quot;.</extracomment>
-        <translation>Επιλογή τύπου εργασίας βοηθού %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -321,22 +321,22 @@
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="24"/>
         <location filename="../src/gui/accountsettings.cpp" line="185"/>
         <source>Assistant</source>
-        <translation>Βοηθός</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="65"/>
         <source>Type a message</source>
-        <translation>Πληκτρολογήστε ένα μήνυμα</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="66"/>
         <source>Describe the task</source>
-        <translation>Περιγράψτε την εργασία</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="138"/>
         <source>AI can make mistakes. Review generated content before using it.</source>
-        <translation>Η τεχνητή νοημοσύνη μπορεί να κάνει λάθη. Ελέγξτε το παραγόμενο περιεχόμενο πριν το χρησιμοποιήσετε.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="76"/>
@@ -537,7 +537,7 @@
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="246"/>
         <source>Open in Browser</source>
-        <translation>Άνοιγμα στο πρόγραμμα περιήγησης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="246"/>
@@ -581,13 +581,13 @@
         <location filename="../src/libsync/configfile.cpp" line="750"/>
         <source>Managed by your organization</source>
         <comment>User label when setting is enforced and cannot be changed.</comment>
-        <translation>Διαχειρίζεται από τον οργανισμό σας</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/configfile.cpp" line="752"/>
         <source>Managed by your system administrator</source>
         <comment>User label when setting is enforced and cannot be changed.</comment>
-        <translation>Διαχειρίζεται από τον διαχειριστή του συστήματός σας</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -608,22 +608,22 @@
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="17"/>
         <source>Delete share?</source>
-        <translation>Διαγραφή κοινής χρήσης;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="21"/>
         <source>This removes the share and its access for all recipients.</source>
-        <translation>Η κοινή χρήση θα αφαιρεθεί, μαζί με την πρόσβαση όλων των παραληπτών.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="28"/>
         <source>Delete</source>
-        <translation>Διαγραφή</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="34"/>
         <source>Cancel</source>
-        <translation>Ακύρωση</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -673,28 +673,28 @@
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="25"/>
         <source>%1 (required)</source>
-        <translation>%1 (απαιτείται)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="103"/>
         <source>YYYY-MM-DD</source>
-        <translation>ΕΕΕΕ-ΜΜ-ΗΗ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="133"/>
         <source>Enter a valid date within the allowed range.</source>
-        <translation>Εισαγάγετε μια έγκυρη ημερομηνία εντός του επιτρεπόμενου εύρους.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="288"/>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="347"/>
         <source>This value is shorter than the minimum length.</source>
-        <translation>Αυτή η τιμή είναι μικρότερη από το ελάχιστο μήκος.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="363"/>
         <source>This setting is not supported by this version of the desktop client.</source>
-        <translation>Αυτή η ρύθμιση δεν υποστηρίζεται από αυτήν την έκδοση του προγράμματος-πελάτη επιφάνειας εργασίας.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -796,32 +796,32 @@
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="201"/>
         <source>Assign labels to the file to manage its sensitivity, retention, and legal hold policies.</source>
-        <translation>Αντιστοιχίστε ετικέτες στο αρχείο για να διαχειριστείτε τις πολιτικές ευαισθησίας, διατήρησης και νομικής δέσμευσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="219"/>
         <source>Sensitivity labels</source>
-        <translation>Ετικέτες ευαισθησίας</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="246"/>
         <source>Retention labels</source>
-        <translation>Ετικέτες διατήρησης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="273"/>
         <source>Legal hold labels</source>
-        <translation>Ετικέτες νομικής δέσμευσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="321"/>
         <source>Reset</source>
-        <translation>Επαναφορά</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="326"/>
         <source>Apply</source>
-        <translation>Εφαρμογή</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="229"/>
@@ -844,7 +844,7 @@
     <message>
         <location filename="../src/gui/localnetworkpermission.cpp" line="21"/>
         <source>Local Network access is disabled. Enable it to connect to the server.</source>
-        <translation>Η πρόσβαση στο τοπικό δίκτυο είναι απενεργοποιημένη. Ενεργοποιήστε την για να συνδεθείτε στον διακομιστή.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1782,7 +1782,7 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2148"/>
         <source>The selected certificate file is empty.</source>
-        <translation>Το επιλεγμένο αρχείο πιστοποιητικού είναι κενό.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2182"/>
@@ -1854,7 +1854,7 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="353"/>
         <source>With Virtual Files, files and folders may be permanently deleted from this device if they cannot be moved to the trash.</source>
-        <translation>Με τα Εικονικά Αρχεία, αρχεία και φάκελοι ενδέχεται να διαγραφούν οριστικά από αυτήν τη συσκευή, αν δεν μπορούν να μετακινηθούν στον κάδο απορριμμάτων.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="391"/>
@@ -1998,39 +1998,39 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="219"/>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="337"/>
         <source>Assistant is not available for this account.</source>
-        <translation>Ο βοηθός δεν είναι διαθέσιμος για αυτόν τον λογαριασμό.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="342"/>
         <source>Assistant is already processing a request.</source>
-        <translation>Ο βοηθός επεξεργάζεται ήδη ένα αίτημα.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="431"/>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="451"/>
         <source>No response yet. Please try again later.</source>
-        <translation>Καμία απάντηση ακόμη. Παρακαλώ δοκιμάστε ξανά αργότερα.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="480"/>
         <source>No supported assistant task types were returned.</source>
-        <translation>Δεν επιστράφηκαν υποστηριζόμενοι τύποι εργασιών βοηθού.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="557"/>
         <source>Assistant task scheduled.</source>
-        <translation>Η εργασία βοηθού προγραμματίστηκε.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="770"/>
         <source>Scheduling assistant task…</source>
-        <translation>Προγραμματισμός εργασίας βοηθού…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="840"/>
         <source>Assistant request failed (%1).</source>
         <extracomment>%1 is the HTTP status code returned by the server.</extracomment>
-        <translation>Το αίτημα προς τον βοηθό απέτυχε (%1).</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2038,27 +2038,27 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="106"/>
         <source>Unknown</source>
-        <translation>Άγνωστο</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="108"/>
         <source>Scheduled</source>
-        <translation>Προγραμματισμένη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="110"/>
         <source>In progress</source>
-        <translation>Σε εξέλιξη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="112"/>
         <source>Completed</source>
-        <translation>Ολοκληρώθηκε</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="114"/>
         <source>Failed</source>
-        <translation>Απέτυχε</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2067,7 +2067,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/assistant/assistanttasktypemodel.cpp" line="98"/>
         <source>Chat</source>
         <extracomment>Name of the Chat assistant task type.</extracomment>
-        <translation>Συνομιλία</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2675,7 +2675,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/editlocallyjob.cpp" line="524"/>
         <location filename="../src/gui/editlocallyjob.cpp" line="538"/>
         <source>Lock has no expiry. You can unlock this file manually once you are finished editing.</source>
-        <translation>Το κλείδωμα δεν έχει λήξη. Μπορείτε να ξεκλειδώσετε το αρχείο χειροκίνητα μόλις ολοκληρώσετε την επεξεργασία.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/editlocallyjob.cpp" line="527"/>
@@ -3811,12 +3811,12 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/sharing/unifiedshare.cpp" line="80"/>
         <source>View only</source>
-        <translation>Μόνο προβολή</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/unifiedshare.cpp" line="83"/>
         <source>Can edit</source>
-        <translation>Δυνατότητα επεξεργασίας</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3824,35 +3824,35 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="172"/>
         <source>The server did not generate a valid public-link identifier.</source>
-        <translation>Ο διακομιστής δεν δημιούργησε έγκυρο αναγνωριστικό δημόσιου συνδέσμου.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="178"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="181"/>
         <source>Could not create the public link.</source>
-        <translation>Δεν ήταν δυνατή η δημιουργία του δημόσιου συνδέσμου.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="217"/>
         <source>Could not retrieve the internal link.</source>
-        <translation>Δεν ήταν δυνατή η ανάκτηση του εσωτερικού συνδέσμου.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="263"/>
         <source>The server returned an invalid share.</source>
-        <translation>Ο διακομιστής επέστρεψε μη έγκυρη κοινή χρήση.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="272"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="275"/>
         <source>Could not create the share.</source>
-        <translation>Δεν ήταν δυνατή η δημιουργία της κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="320"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="324"/>
         <source>Could not delete the share.</source>
-        <translation>Δεν ήταν δυνατή η διαγραφή της κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="353"/>
@@ -3860,30 +3860,30 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="763"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="766"/>
         <source>Could not add the recipient.</source>
-        <translation>Δεν ήταν δυνατή η προσθήκη του παραλήπτη.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="384"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="387"/>
         <source>Could not remove the recipient.</source>
-        <translation>Δεν ήταν δυνατή η αφαίρεση του παραλήπτη.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="412"/>
         <source>The server did not generate a valid sharing link.</source>
-        <translation>Ο διακομιστής δεν δημιούργησε έγκυρο σύνδεσμο κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="423"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="426"/>
         <source>Could not update the sharing link.</source>
-        <translation>Δεν ήταν δυνατή η ενημέρωση του συνδέσμου κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="431"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="434"/>
         <source>Could not generate a sharing link.</source>
-        <translation>Δεν ήταν δυνατή η δημιουργία συνδέσμου κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="464"/>
@@ -3891,30 +3891,30 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="571"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="579"/>
         <source>Could not update the permissions.</source>
-        <translation>Δεν ήταν δυνατή η ενημέρωση των δικαιωμάτων.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="528"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="536"/>
         <source>Could not update the recipient permissions.</source>
-        <translation>Δεν ήταν δυνατή η ενημέρωση των δικαιωμάτων του παραλήπτη.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="612"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="616"/>
         <source>Could not update the sharing setting.</source>
-        <translation>Δεν ήταν δυνατή η ενημέρωση της ρύθμισης κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="666"/>
         <source>The server did not activate the share.</source>
-        <translation>Ο διακομιστής δεν ενεργοποίησε την κοινή χρήση.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="669"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="672"/>
         <source>Could not send the share.</source>
-        <translation>Δεν ήταν δυνατή η αποστολή της κοινής χρήσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="713"/>
@@ -3923,18 +3923,18 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="757"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="774"/>
         <source>The newly created share is no longer available.</source>
-        <translation>Η κοινή χρήση που δημιουργήθηκε μόλις δεν είναι πλέον διαθέσιμη.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="735"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="738"/>
         <source>Could not attach the item to the share.</source>
-        <translation>Δεν ήταν δυνατή η προσθήκη του στοιχείου στην κοινή χρήση.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="834"/>
         <source>Could not save all changes to the share.</source>
-        <translation>Δεν ήταν δυνατή η αποθήκευση όλων των αλλαγών στην κοινή χρήση.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3965,13 +3965,13 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/libsync/hydrationjob.cpp" line="37"/>
         <source>Failed to find fileId: %1 in db</source>
-        <translation>Αποτυχία εύρεσης fileId: %1 στη βάση δεδομένων</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/hydrationjob.cpp" line="63"/>
         <source>Unexpected file size transferred. Expected %1 received %2</source>
         <extracomment>%1: expected file size in bytes, %2: actual file size in bytes</extracomment>
-        <translation>Μεταφέρθηκε μη αναμενόμενο μέγεθος αρχείου. Αναμενόταν %1, ελήφθη %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4642,17 +4642,17 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="201"/>
         <source>Unable to claim the sync root for files on demand, the folder is already claimed by %1</source>
         <extracomment>%1: system user name who is the owner of the sync root directory</extracomment>
-        <translation>Αδυναμία δέσμευσης της ρίζας συγχρονισμού για αρχεία κατ&apos; απαίτηση, ο φάκελος έχει ήδη δεσμευτεί από %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="204"/>
         <source>Unable to retrieve registration info. Error: %1</source>
-        <translation>Αδυναμία ανάκτησης πληροφοριών εγγραφής. Σφάλμα: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="466"/>
         <source>Cannot dehydrate a placeholder because the file changed</source>
-        <translation>Δεν είναι δυνατή η αποφόρτωση ενός εικονικού αρχείου επειδή το αρχείο άλλαξε</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4660,32 +4660,32 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="289"/>
         <source>Failed to read /proc/self/mountinfo</source>
-        <translation>Αποτυχία ανάγνωσης του /proc/self/mountinfo</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="302"/>
         <source>Failed to unmount the OpenVFS mount %1 Error:%2</source>
-        <translation>Αποτυχία αποπροσάρτησης της προσάρτησης OpenVFS %1 Σφάλμα:%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="311"/>
         <source>The filesystem for %1 does not support xattributes.</source>
-        <translation>Το σύστημα αρχείων για %1 δεν υποστηρίζει εκτεταμένα χαρακτηριστικά (xattributes).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="314"/>
         <source>The sync path is already claimed by %1</source>
-        <translation>Η διαδρομή συγχρονισμού έχει ήδη δεσμευτεί από %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="318"/>
         <source>OpenVFS executable not found, please install it</source>
-        <translation>Το εκτελέσιμο του OpenVFS δεν βρέθηκε, παρακαλώ εγκαταστήστε το</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="324"/>
         <source>Failed to find the OpenVFS config file, please check your installation.</source>
-        <translation>Αποτυχία εύρεσης του αρχείου ρυθμίσεων του OpenVFS, παρακαλώ ελέγξτε την εγκατάστασή σας.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4890,7 +4890,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1392"/>
         <source>Could not read local file. It will be checked again on a later sync.</source>
-        <translation>Δεν ήταν δυνατή η ανάγνωση του τοπικού αρχείου. Θα ελεγχθεί ξανά σε επόμενο συγχρονισμό.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1421"/>
@@ -5634,77 +5634,77 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="235"/>
         <source>Lock File</source>
-        <translation>Κλείδωμα αρχείου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="236"/>
         <source>Unlock File</source>
-        <translation>Ξεκλείδωμα αρχείου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="237"/>
         <source>Share Options</source>
-        <translation>Επιλογές κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="238"/>
         <source>Open in Browser</source>
-        <translation>Άνοιγμα στον περιηγητή</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="239"/>
         <source>Copy Internal Link</source>
-        <translation>Αντιγραφή εσωτερικού συνδέσμου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="240"/>
         <source>File Actions</source>
-        <translation>Ενέργειες αρχείων</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="241"/>
         <source>Leave This Share</source>
-        <translation>Αποχώρηση από αυτόν τον διαμοιρασμό</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="242"/>
         <source>Apply Labels</source>
-        <translation>Εφαρμογή ετικετών</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="243"/>
         <source>Resolve Conflict …</source>
-        <translation>Επίλυση διένεξης …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="244"/>
         <source>Move and Rename …</source>
-        <translation>Μετακίνηση και μετονομασία …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="245"/>
         <source>Move, Rename and Upload …</source>
-        <translation>Μετακίνηση, μετονομασία και μεταφόρτωση …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="246"/>
         <source>Delete Local Changes</source>
-        <translation>Διαγραφή τοπικών αλλαγών</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="247"/>
         <source>Move and Upload …</source>
-        <translation>Μετακίνηση και μεταφόρτωση …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="248"/>
         <source>Copy Private Link to Clipboard</source>
-        <translation>Αντιγραφή ιδιωτικού συνδέσμου στο πρόχειρο</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="249"/>
         <source>Send Private Link by Email …</source>
-        <translation>Αποστολή ιδιωτικού συνδέσμου με email …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="652"/>
@@ -6130,7 +6130,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/common/syncjournaldb.cpp" line="1078"/>
         <source>Failed to connect database.</source>
-        <translation>Αποτυχία σύνδεσης με τη βάση δεδομένων.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6326,12 +6326,12 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="130"/>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="156"/>
         <source>People search is unavailable.</source>
-        <translation>Η αναζήτηση ατόμων δεν είναι διαθέσιμη.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="192"/>
         <source>Could not load people. Try again.</source>
-        <translation>Δεν ήταν δυνατή η φόρτωση ατόμων. Δοκιμάστε ξανά.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6343,7 +6343,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="320"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="617"/>
         <source>Search is unavailable while this account is offline.</source>
-        <translation>Η αναζήτηση δεν είναι διαθέσιμη όσο αυτός ο λογαριασμός είναι εκτός σύνδεσης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="457"/>
@@ -6369,87 +6369,87 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="613"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="660"/>
         <source>Failed to fetch search providers.</source>
-        <translation>Αποτυχία λήψης παρόχων αναζήτησης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="737"/>
         <source>No search providers are available.</source>
-        <translation>Δεν υπάρχουν διαθέσιμοι πάροχοι αναζήτησης.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="771"/>
         <source>Search cleared</source>
-        <translation>Η αναζήτηση εκκαθαρίστηκε</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="811"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1314"/>
         <source>Searching</source>
-        <translation>Αναζήτηση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1033"/>
         <source>Partial matches</source>
-        <translation>Μερικές αντιστοιχίες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1302"/>
         <source>Search failed for all available sources. Please try again.</source>
-        <translation>Η αναζήτηση απέτυχε σε όλες τις διαθέσιμες πηγές. Παρακαλώ δοκιμάστε ξανά.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1325"/>
         <source>%1 results in %2</source>
         <extracomment>%1 is the number of search results. %2 is the search provider name, for example &quot;Files&quot;.</extracomment>
-        <translation>%1 αποτελέσματα σε %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1327"/>
         <source>No matching results</source>
-        <translation>Δεν υπάρχουν αποτελέσματα που να ταιριάζουν</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1330"/>
         <source>%1 results. Some sources are unavailable.</source>
         <extracomment>%1 is the number of search results.</extracomment>
-        <translation>%1 αποτελέσματα. Ορισμένες πηγές δεν είναι διαθέσιμες.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1333"/>
         <source>%1 results</source>
         <extracomment>%1 is the number of search results.</extracomment>
-        <translation>%1 αποτελέσματα</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1507"/>
         <source>Today</source>
-        <translation>Σήμερα</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1510"/>
         <source>Last 7 days</source>
-        <translation>Τελευταίες 7 ημέρες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1513"/>
         <source>Last 30 days</source>
-        <translation>Τελευταίες 30 ημέρες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1517"/>
         <source>This year</source>
-        <translation>Φέτος</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1521"/>
         <source>Last year</source>
-        <translation>Πέρυσι</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1542"/>
         <source>%1 – %2</source>
         <extracomment>%1 is the start date and %2 is the end date of a custom search date range. Both use the locale's short date format.</extracomment>
-        <translation>%1 – %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6899,7 +6899,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="845"/>
         <source>Select new location …</source>
-        <translation>Επιλογή νέας τοποθεσίας …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="917"/>
@@ -7269,17 +7269,17 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="51"/>
         <source>Permissions for %1</source>
-        <translation>Δικαιώματα για %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="51"/>
         <source>Recipient permissions</source>
-        <translation>Δικαιώματα παραλήπτη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="90"/>
         <source>Close</source>
-        <translation>Κλείσιμο</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7287,12 +7287,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/RecipientSearchField.qml" line="48"/>
         <source>Search for recipients</source>
-        <translation>Αναζήτηση παραληπτών</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientSearchField.qml" line="48"/>
         <source>Sharing is not available for this folder</source>
-        <translation>Η κοινή χρήση δεν είναι διαθέσιμη για αυτόν τον φάκελο</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7363,33 +7363,33 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/SearchWindow.qml" line="171"/>
         <source>Remove %1 filter</source>
         <extracomment>%1 is an active search filter label, such as a provider name, date range, or person name.</extracomment>
-        <translation>Αφαίρεση φίλτρου %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="195"/>
         <location filename="../src/gui/search/SearchWindow.qml" line="264"/>
         <source>Retry</source>
-        <translation>Επανάληψη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="228"/>
         <source>Search results</source>
-        <translation>Αποτελέσματα αναζήτησης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="263"/>
         <source>Some sources unavailable</source>
-        <translation>Ορισμένες πηγές δεν είναι διαθέσιμες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="271"/>
         <source>Less from connected services</source>
-        <translation>Λιγότερα από συνδεδεμένες υπηρεσίες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="271"/>
         <source>More from connected services</source>
-        <translation>Περισσότερα από συνδεδεμένες υπηρεσίες</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7420,7 +7420,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareAdvancedSettingsPage.qml" line="71"/>
         <source>No advanced settings are available for this share.</source>
-        <translation>Δεν υπάρχουν διαθέσιμες προηγμένες ρυθμίσεις για αυτήν την κοινή χρήση.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7436,37 +7436,37 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="115"/>
         <source>Changes to this share are applied immediately.</source>
-        <translation>Οι αλλαγές σε αυτήν την κοινή χρήση εφαρμόζονται αμέσως.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="125"/>
         <source>Delete share</source>
-        <translation>Διαγραφή κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="137"/>
         <source>Close</source>
-        <translation>Κλείσιμο</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="143"/>
         <source>Cancelling…</source>
-        <translation>Ακύρωση…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="143"/>
         <source>Cancel</source>
-        <translation>Ακύρωση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="151"/>
         <source>Saving…</source>
-        <translation>Αποθήκευση…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="151"/>
         <source>Save</source>
-        <translation>Αποθήκευση</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7555,52 +7555,52 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="119"/>
         <source>Added by %1</source>
-        <translation>Προστέθηκε από %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="138"/>
         <source>Configure recipient permissions</source>
-        <translation>Ρύθμιση δικαιωμάτων παραλήπτη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="159"/>
         <source>Copy recipient link</source>
-        <translation>Αντιγραφή συνδέσμου παραλήπτη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="175"/>
         <source>Regenerate recipient link</source>
-        <translation>Αναδημιουργία συνδέσμου παραλήπτη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="175"/>
         <source>Generate recipient link</source>
-        <translation>Δημιουργία συνδέσμου παραλήπτη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="193"/>
         <source>Remove recipient</source>
-        <translation>Αφαίρεση παραλήπτη</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="223"/>
         <source>Can view</source>
-        <translation>Δυνατότητα προβολής</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="227"/>
         <source>Can edit</source>
-        <translation>Δυνατότητα επεξεργασίας</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="231"/>
         <source>Custom permissions</source>
-        <translation>Προσαρμοσμένα δικαιώματα</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="273"/>
         <source>Sharing settings</source>
-        <translation>Ρυθμίσεις κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7609,51 +7609,51 @@ Server replied with error: %2</source>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="43"/>
         <source>Share &quot;%1&quot;</source>
         <extracomment>%1 is the name of the item. &quot;Share&quot; is a verb.</extracomment>
-        <translation>Κοινή χρήση &quot;%1&quot;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="36"/>
         <source>File</source>
         <extracomment>Generic fallback name for a shared item when its name is unavailable.</extracomment>
-        <translation>Αρχείο</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="65"/>
         <source>Share settings</source>
         <extracomment>&quot;Share&quot; is a noun referring to the share whose settings are shown.</extracomment>
-        <translation>Ρυθμίσεις κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="79"/>
         <source>Share with %1</source>
         <extracomment>%1 is a list of recipient names. &quot;Share&quot; is a verb.</extracomment>
-        <translation>Κοινή χρήση με %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="82"/>
         <source>New share</source>
         <extracomment>&quot;Share&quot; is a noun referring to a newly created share.</extracomment>
-        <translation>Νέα κοινή χρήση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="185"/>
         <source>Back to share details</source>
-        <translation>Επιστροφή στις λεπτομέρειες κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="185"/>
         <source>Back to shares</source>
-        <translation>Επιστροφή στις κοινές χρήσεις</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="205"/>
         <source>Sharing settings</source>
-        <translation>Ρυθμίσεις κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="237"/>
         <source>Advanced sharing settings</source>
-        <translation>Προηγμένες ρυθμίσεις κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7661,28 +7661,28 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="78"/>
         <source>Creating share…</source>
-        <translation>Δημιουργία κοινής χρήσης…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="150"/>
         <source>Internal link</source>
-        <translation>Εσωτερικός σύνδεσμος</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="151"/>
         <source>For people who already have access</source>
-        <translation>Για άτομα που έχουν ήδη πρόσβαση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="153"/>
         <source>Copy internal link</source>
-        <translation>Αντιγραφή εσωτερικού συνδέσμου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="164"/>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="167"/>
         <source>Create public link</source>
-        <translation>Δημιουργία δημόσιου συνδέσμου</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7691,44 +7691,44 @@ Server replied with error: %2</source>
         <location filename="../src/gui/sharing/ShareRow.qml" line="49"/>
         <source>Share link</source>
         <extracomment>&quot;Share link&quot; is a noun phrase referring to a public link that grants access to the shared item.</extracomment>
-        <translation>Σύνδεσμος κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="56"/>
         <source>Unfinished share</source>
         <extracomment>&quot;Unfinished share&quot; is a noun phrase referring to a share entry that has not been sent yet.</extracomment>
-        <translation>Μη ολοκληρωμένη κοινή χρήση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="59"/>
         <source>Share</source>
         <extracomment>&quot;Share&quot; is a noun referring to a share entry without a recipient name.</extracomment>
-        <translation>Κοινή χρήση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="69"/>
         <source>Not active — select to finish</source>
-        <translation>Ανενεργή — επιλέξτε για ολοκλήρωση</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/sharing/ShareRow.qml" line="74"/>
         <source>%n recipient(s)</source>
-        <translation><numerusform>%n παραλήπτης</numerusform><numerusform>%n παραλήπτες</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="91"/>
         <source>Copy public link</source>
-        <translation>Αντιγραφή δημόσιου συνδέσμου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="104"/>
         <source>Configure share</source>
-        <translation>Ρύθμιση κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="120"/>
         <source>Delete share</source>
-        <translation>Διαγραφή κοινής χρήσης</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7797,12 +7797,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>Virtual files (beta)</source>
-        <translation>Εικονικά αρχεία (beta)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="92"/>
         <source>Download files on-demand. This feature is in an early preview. Recommended only for testing.</source>
-        <translation>Λήψη αρχείων κατ&apos; απαίτηση. Αυτή η λειτουργία είναι σε πρώιμη προεπισκόπηση. Συνιστάται μόνο για δοκιμές.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="93"/>
@@ -7936,38 +7936,38 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="22"/>
         <source>Custom date range</source>
-        <translation>Προσαρμοσμένο εύρος ημερομηνιών</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="34"/>
         <source>Cancel</source>
-        <translation>Ακύρωση</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="40"/>
         <source>Apply</source>
-        <translation>Εφαρμογή</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="52"/>
         <source>Start date (YYYY-MM-DD)</source>
-        <translation>Ημερομηνία έναρξης (ΕΕΕΕ-ΜΜ-ΗΗ)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="59"/>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="70"/>
         <source>YYYY-MM-DD</source>
-        <translation>ΕΕΕΕ-ΜΜ-ΗΗ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="63"/>
         <source>End date (YYYY-MM-DD)</source>
-        <translation>Ημερομηνία λήξης (ΕΕΕΕ-ΜΜ-ΗΗ)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="75"/>
         <source>Enter valid dates with the start date before the end date.</source>
-        <translation>Εισαγάγετε έγκυρες ημερομηνίες, με την ημερομηνία έναρξης πριν από την ημερομηνία λήξης.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7975,12 +7975,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchDetailHeader.qml" line="28"/>
         <source>Back</source>
-        <translation>Πίσω</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchDetailHeader.qml" line="35"/>
         <source>Back to all search results</source>
-        <translation>Επιστροφή σε όλα τα αποτελέσματα αναζήτησης</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7989,79 +7989,79 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="51"/>
         <source>Type</source>
         <extracomment>Search filter for selecting a result provider type.</extracomment>
-        <translation>Τύπος</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="58"/>
         <source>Filter by type</source>
-        <translation>Φιλτράρισμα κατά τύπο</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="103"/>
         <source>Date</source>
         <extracomment>Search filter for restricting results by date.</extracomment>
-        <translation>Ημερομηνία</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="111"/>
         <source>Filter by date</source>
-        <translation>Φιλτράρισμα κατά ημερομηνία</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="112"/>
         <source>No search source supports date filtering</source>
-        <translation>Καμία πηγή αναζήτησης δεν υποστηρίζει φιλτράρισμα κατά ημερομηνία</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="123"/>
         <source>Today</source>
-        <translation>Σήμερα</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="127"/>
         <source>Last 7 days</source>
-        <translation>Τελευταίες 7 ημέρες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="131"/>
         <source>Last 30 days</source>
-        <translation>Τελευταίες 30 ημέρες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="135"/>
         <source>This year</source>
-        <translation>Φέτος</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="139"/>
         <source>Last year</source>
-        <translation>Πέρυσι</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="144"/>
         <source>Custom range …</source>
-        <translation>Προσαρμοσμένο εύρος …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="148"/>
         <source>Clear date</source>
-        <translation>Εκκαθάριση ημερομηνίας</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="160"/>
         <source>People</source>
         <extracomment>Search filter for restricting results to a person.</extracomment>
-        <translation>Άτομα</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="168"/>
         <source>Filter by person</source>
-        <translation>Φιλτράρισμα κατά άτομο</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="169"/>
         <source>No search source supports people filtering</source>
-        <translation>Καμία πηγή αναζήτησης δεν υποστηρίζει φιλτράρισμα κατά άτομα</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8074,12 +8074,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchInputContainer.qml" line="85"/>
         <source>Clear search</source>
-        <translation>Εκκαθάριση αναζήτησης</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchInputContainer.qml" line="86"/>
         <source>Keeps the active filters</source>
-        <translation>Διατηρεί τα ενεργά φίλτρα</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8087,12 +8087,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPeoplePopup.qml" line="45"/>
         <source>Search people</source>
-        <translation>Αναζήτηση ατόμων</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPeoplePopup.qml" line="57"/>
         <source>Retry</source>
-        <translation>Επανάληψη</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8109,27 +8109,27 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="84"/>
         <source>More from %1  →</source>
         <extracomment>%1 is the name of a search provider, for example &quot;Files&quot;.</extracomment>
-        <translation>Περισσότερα από %1  →</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="131"/>
         <source>Partial matches</source>
-        <translation>Μερικές αντιστοιχίες</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="194"/>
         <source>Loading more results …</source>
-        <translation>Φόρτωση περισσότερων αποτελεσμάτων …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="196"/>
         <source>Retry loading more results</source>
-        <translation>Επανάληψη φόρτωσης περισσότερων αποτελεσμάτων</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="196"/>
         <source>Load more results</source>
-        <translation>Φόρτωση περισσότερων αποτελεσμάτων</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8606,7 +8606,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="109"/>
         <source>Make Always Available Locally</source>
-        <translation>Να είναι πάντα διαθέσιμο τοπικά</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="117"/>
@@ -8616,7 +8616,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="119"/>
         <source>Free Up Local Space</source>
-        <translation>Απελευθέρωση τοπικού χώρου</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="143"/>

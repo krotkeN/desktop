@@ -4,7 +4,7 @@
     <message>
         <location filename="../src/gui/wizard/browserreauthcontroller.cpp" line="131"/>
         <source>Unable to open the Browser, please copy the link to your Browser.</source>
-        <translation>Kan de browser niet openen, kopieer de link naar je browser.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -17,17 +17,17 @@
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="138"/>
         <source>Connect to %1?</source>
-        <translation>Verbinden met %1?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="148"/>
         <source>The secure connection failed. You can retry without encryption, or add a client certificate and try again.</source>
-        <translation>De beveiligde verbinding is mislukt. Je kunt het opnieuw proberen zonder versleuteling, of een clientcertificaat toevoegen en het opnieuw proberen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="149"/>
         <source>The secure connection failed. You can add a client certificate and try again.</source>
-        <translation>De beveiligde verbinding is mislukt. Je kunt een clientcertificaat toevoegen en het opnieuw proberen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="170"/>
@@ -69,7 +69,7 @@
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="297"/>
         <source>Self-host</source>
-        <translation>Zelf hosten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="312"/>
@@ -108,12 +108,12 @@
         <location filename="../src/gui/activity/qml/ActivitiesWindow.qml" line="20"/>
         <location filename="../src/gui/accountsettings.cpp" line="183"/>
         <source>Activities</source>
-        <translation>Activiteiten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/qml/ActivitiesWindow.qml" line="136"/>
         <source>New activities</source>
-        <translation>Nieuwe activiteiten</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -121,12 +121,12 @@
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenu.qml" line="25"/>
         <source>File details</source>
-        <translation>Bestandsdetails</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenu.qml" line="32"/>
         <source>File actions</source>
-        <translation>Bestandsacties</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -134,7 +134,7 @@
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenuButton.qml" line="34"/>
         <source>Open file details</source>
-        <translation>Bestandsdetails openen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -183,32 +183,32 @@
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="32"/>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="35"/>
         <source>Advanced options</source>
-        <translation>Geavanceerde opties</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="44"/>
         <source>Ask before syncing folders larger than</source>
-        <translation>Vragen voor het synchroniseren van mappen groter dan</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="62"/>
         <source>Large folder threshold</source>
-        <translation>Drempelwaarde grote mappen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="64"/>
         <source>%1 MB</source>
-        <translation>%1 MB</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="71"/>
         <source>Ask before syncing external storage</source>
-        <translation>Vragen voor het synchroniseren van externe opslag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="90"/>
         <source>Done</source>
-        <translation>Klaar</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -216,22 +216,22 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="44"/>
         <source>New conversation</source>
-        <translation>Nieuw gesprek</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="70"/>
         <source>Reload conversations</source>
-        <translation>Gesprekken herladen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="100"/>
         <source>Assistant is thinking…</source>
-        <translation>Assistent denkt na…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="110"/>
         <source>Retry response generation</source>
-        <translation>Antwoord opnieuw genereren</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -239,12 +239,12 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantConversationPicker.qml" line="24"/>
         <source>No conversation selected</source>
-        <translation>Geen gesprek geselecteerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantConversationPicker.qml" line="27"/>
         <source>Selected conversation</source>
-        <translation>Geselecteerd gesprek</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -253,22 +253,22 @@
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="37"/>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="40"/>
         <source>Delete assistant task?</source>
-        <translation>Assistent-taak verwijderen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="49"/>
         <source>This removes the task from the server.</source>
-        <translation>Hiermee wordt de taak van de server verwijderd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="66"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="73"/>
         <source>Delete</source>
-        <translation>Verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -276,7 +276,7 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantMessageList.qml" line="50"/>
         <source>Start a conversation with Nextcloud Assistant.</source>
-        <translation>Start een gesprek met Nextcloud Assistent.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -285,17 +285,17 @@
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="27"/>
         <source>%1 · %2</source>
         <extracomment>%1 is the assistant task status and %2 is the task's date and time in the locale's short format.</extracomment>
-        <translation>%1 · %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="60"/>
         <source>Retry</source>
-        <translation>Opnieuw proberen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="67"/>
         <source>Delete</source>
-        <translation>Verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -303,7 +303,7 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskList.qml" line="52"/>
         <source>No assistant tasks for this type.</source>
-        <translation>Geen assistent-taken voor dit type.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -312,7 +312,7 @@
         <location filename="../src/gui/assistant/qml/AssistantTaskTypeDelegate.qml" line="101"/>
         <source>Select assistant task type %1</source>
         <extracomment>%1 is the name of an assistant task type, for example &quot;Chat&quot;.</extracomment>
-        <translation>Assistent-taaktype %1 selecteren</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -321,59 +321,59 @@
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="24"/>
         <location filename="../src/gui/accountsettings.cpp" line="185"/>
         <source>Assistant</source>
-        <translation>Assistent</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="65"/>
         <source>Type a message</source>
-        <translation>Typ een bericht</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="66"/>
         <source>Describe the task</source>
-        <translation>Beschrijf de taak</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="138"/>
         <source>AI can make mistakes. Review generated content before using it.</source>
-        <translation>AI kan fouten maken. Controleer gegenereerde inhoud voordat je deze gebruikt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="76"/>
         <source>Send</source>
-        <translation>Versturen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="19"/>
         <source>Nextcloud Assistant</source>
-        <translation>Nextcloud Assistent</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="91"/>
         <location filename="../src/gui/AssistantWindow.qml" line="95"/>
         <source>Start new conversation?</source>
-        <translation>Nieuw gesprek starten?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="104"/>
         <source>This will clear the existing conversation.</source>
-        <translation>Hiermee wordt het huidige gesprek gewist.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="119"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="125"/>
         <location filename="../src/gui/AssistantWindow.qml" line="245"/>
         <source>New conversation</source>
-        <translation>Nieuw gesprek</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="236"/>
         <source>Ask Assistant …</source>
-        <translation>Vraag het de Assistent …</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -381,17 +381,17 @@
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="27"/>
         <source>Connect public share</source>
-        <translation>Openbare deling verbinden</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="27"/>
         <source>Enter credentials</source>
-        <translation>Inloggegevens invoeren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="37"/>
         <source>Enter the share password if the link is password protected.</source>
-        <translation>Voer het wachtwoord van de deling in als de link met een wachtwoord is beveiligd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="38"/>
@@ -451,12 +451,12 @@
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="46"/>
         <source>Select a PKCS#12 certificate file and enter its password.</source>
-        <translation>Selecteer een PKCS#12-certificaatbestand en voer het wachtwoord ervan in.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="59"/>
         <source>Certificate file</source>
-        <translation>Certificaatbestand</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="65"/>
@@ -466,7 +466,7 @@
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="72"/>
         <source>Certificate password</source>
-        <translation>Certificaatwachtwoord</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="96"/>
@@ -537,7 +537,7 @@
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="246"/>
         <source>Open in Browser</source>
-        <translation>Openen in browser</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="246"/>
@@ -581,13 +581,13 @@
         <location filename="../src/libsync/configfile.cpp" line="750"/>
         <source>Managed by your organization</source>
         <comment>User label when setting is enforced and cannot be changed.</comment>
-        <translation>Beheerd door je organisatie</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/configfile.cpp" line="752"/>
         <source>Managed by your system administrator</source>
         <comment>User label when setting is enforced and cannot be changed.</comment>
-        <translation>Beheerd door je systeembeheerder</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -608,22 +608,22 @@
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="17"/>
         <source>Delete share?</source>
-        <translation>Deling verwijderen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="21"/>
         <source>This removes the share and its access for all recipients.</source>
-        <translation>Hiermee wordt de deling verwijderd en vervalt de toegang voor alle ontvangers.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="28"/>
         <source>Delete</source>
-        <translation>Verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="34"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -639,7 +639,7 @@
     <message>
         <location filename="../src/gui/EmojiPicker.qml" line="71"/>
         <source>Search emoji</source>
-        <translation>Emoji zoeken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/EmojiPicker.qml" line="200"/>
@@ -649,7 +649,7 @@
     <message>
         <location filename="../src/gui/EmojiPicker.qml" line="200"/>
         <source>No emojis found</source>
-        <translation>Geen emoji&apos;s gevonden</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -673,28 +673,28 @@
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="25"/>
         <source>%1 (required)</source>
-        <translation>%1 (verplicht)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="103"/>
         <source>YYYY-MM-DD</source>
-        <translation>JJJJ-MM-DD</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="133"/>
         <source>Enter a valid date within the allowed range.</source>
-        <translation>Voer een geldige datum binnen het toegestane bereik in.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="288"/>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="347"/>
         <source>This value is shorter than the minimum length.</source>
-        <translation>Deze waarde is korter dan de minimale lengte.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="363"/>
         <source>This setting is not supported by this version of the desktop client.</source>
-        <translation>Deze instelling wordt niet ondersteund door deze versie van de desktopclient.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -702,7 +702,7 @@
     <message>
         <location filename="../src/gui/integration/FileActionsWindow.qml" line="33"/>
         <source>File actions for %1</source>
-        <translation>Bestandsacties voor %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -791,52 +791,52 @@
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="49"/>
         <source>Apply labels</source>
-        <translation>Labels toepassen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="201"/>
         <source>Assign labels to the file to manage its sensitivity, retention, and legal hold policies.</source>
-        <translation>Wijs labels toe aan het bestand om het beleid voor gevoeligheid, bewaring en juridische bewaarplicht te beheren.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="219"/>
         <source>Sensitivity labels</source>
-        <translation>Gevoeligheidslabels</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="246"/>
         <source>Retention labels</source>
-        <translation>Bewaarlabels</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="273"/>
         <source>Legal hold labels</source>
-        <translation>Labels voor juridische bewaarplicht</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="321"/>
         <source>Reset</source>
-        <translation>Opnieuw instellen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="326"/>
         <source>Apply</source>
-        <translation>Toepassen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="229"/>
         <source>Select sensitivity label</source>
-        <translation>Gevoeligheidslabel selecteren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="256"/>
         <source>Select retention label</source>
-        <translation>Bewaarlabel selecteren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="282"/>
         <source>Select legal hold label</source>
-        <translation>Label voor juridische bewaarplicht selecteren</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -844,7 +844,7 @@
     <message>
         <location filename="../src/gui/localnetworkpermission.cpp" line="21"/>
         <source>Local Network access is disabled. Enable it to connect to the server.</source>
-        <translation>Toegang tot het lokale netwerk is uitgeschakeld. Schakel deze in om verbinding te maken met de server.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -852,7 +852,7 @@
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="799"/>
         <source>Assistant</source>
-        <translation>Assistent</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -860,37 +860,37 @@
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="20"/>
         <source>Undo</source>
-        <translation>Ongedaan maken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="26"/>
         <source>Redo</source>
-        <translation>Opnieuw uitvoeren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="34"/>
         <source>Cut</source>
-        <translation>Knippen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="40"/>
         <source>Copy</source>
-        <translation>Kopiëren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="46"/>
         <source>Paste</source>
-        <translation>Plakken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="52"/>
         <source>Delete</source>
-        <translation>Verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="60"/>
         <source>Select All</source>
-        <translation>Alles selecteren</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -908,7 +908,7 @@
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="593"/>
         <source>The server enforces strict transport security and does not accept untrusted certificates.</source>
-        <translation>De server dwingt strikte transportbeveiliging af en accepteert geen niet-vertrouwde certificaten.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -916,7 +916,7 @@
     <message>
         <location filename="../src/libsync/account.cpp" line="240"/>
         <source>Public Share Link</source>
-        <translation>Openbare deellink</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/account.cpp" line="1107"/>
@@ -940,8 +940,7 @@
         <location filename="../src/gui/accountmanager.cpp" line="215"/>
         <source>An account was detected from a legacy desktop client.
 Should the account be imported?</source>
-        <translation>Er is een account gevonden van een oudere desktopclient.
-Wil je het account importeren?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountmanager.cpp" line="217"/>
@@ -970,17 +969,17 @@ Wil je het account importeren?</translation>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="165"/>
         <source>Classic sync</source>
-        <translation>Klassieke synchronisatie</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="200"/>
         <source>File Provider is enabled, but this account still has classic sync folders. The Finder integration stays unavailable until this is resolved.</source>
-        <translation>File Provider is ingeschakeld, maar dit account heeft nog klassieke synchronisatiemappen. De Finder-integratie blijft niet beschikbaar totdat dit is opgelost.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="216"/>
         <source>Resolve…</source>
-        <translation>Oplossen…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="286"/>
@@ -1012,19 +1011,19 @@ Wil je het account importeren?</translation>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="575"/>
         <source>If this account&apos;s files appear stuck, missing, or out of sync in Finder, reset its File Provider storage. Unsynced local changes are preserved.</source>
-        <translation>Als de bestanden van dit account vastgelopen, ontbrekend of niet gesynchroniseerd lijken in Finder, stel dan de File Provider-opslag opnieuw in. Niet-gesynchroniseerde lokale wijzigingen blijven behouden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="591"/>
         <location filename="../src/gui/accountsettings.cpp" line="2119"/>
         <source>Reset File Provider Domain</source>
-        <translation>File Provider-domein opnieuw instellen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="640"/>
         <location filename="../src/gui/accountsettings.cpp" line="1580"/>
         <source>Log out, log back in, or remove this account from the client.</source>
-        <translation>Uitloggen, opnieuw inloggen of dit account uit de client verwijderen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="656"/>
@@ -1036,7 +1035,7 @@ Wil je het account importeren?</translation>
         <location filename="../src/gui/accountsettings.ui" line="669"/>
         <location filename="../src/gui/accountsettings.cpp" line="1577"/>
         <source>Remove account</source>
-        <translation>Account verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="338"/>
@@ -1113,7 +1112,7 @@ Wil je het account importeren?</translation>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="412"/>
         <source>Encryption is set-up. Remember to &lt;b&gt;Encrypt&lt;/b&gt; a folder to end-to-end encrypt any new files added to it.</source>
-        <translation>Versleuteling is ingesteld. Vergeet niet een map te &lt;b&gt;versleutelen&lt;/b&gt; om nieuwe bestanden die eraan worden toegevoegd begin-tot-eind te versleutelen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="445"/>
@@ -1139,8 +1138,7 @@ Wil je het account importeren?</translation>
         <location filename="../src/gui/accountsettings.cpp" line="521"/>
         <source>You cannot encrypt this folder because the end-to-end encryption is not set-up yet on this device.
 Would you like to do this now?</source>
-        <translation>Je kunt deze map niet versleutelen, omdat begin-tot-eind versleuteling nog niet is ingesteld op dit apparaat.
-Wil je dit nu doen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="545"/>
@@ -1226,7 +1224,7 @@ Wait for the new sync, then encrypt it.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="987"/>
         <source>&lt;p&gt;Could not add the folder sync connection for &lt;i&gt;%1&lt;/i&gt;.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Kan de mapsynchronisatieverbinding voor &lt;i&gt;%1&lt;/i&gt; niet toevoegen.&lt;/p&gt;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1010"/>
@@ -1241,7 +1239,7 @@ Wait for the new sync, then encrypt it.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1053"/>
         <source>Grant access to sync folder</source>
-        <translation>Toegang verlenen tot synchronisatiemap</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1062"/>
@@ -1251,23 +1249,23 @@ Wait for the new sync, then encrypt it.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1063"/>
         <source>Please select the original sync folder: %1</source>
-        <translation>Selecteer de oorspronkelijke synchronisatiemap: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1069"/>
         <location filename="../src/gui/accountsettings.cpp" line="1077"/>
         <source>Bookmark Error</source>
-        <translation>Bladwijzerfout</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1070"/>
         <source>Could not create a security bookmark for the folder. Please try again.</source>
-        <translation>Kan geen beveiligingsbladwijzer voor de map aanmaken. Probeer het opnieuw.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1077"/>
         <source>Could not resolve the security bookmark. Please try again.</source>
-        <translation>Kan de beveiligingsbladwijzer niet herleiden. Probeer het opnieuw.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1179"/>
@@ -1300,22 +1298,22 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1276"/>
         <source>To protect your Cryptographic Identity, we encrypt it with a mnemonic of 12 dictionary words. Please note it down and keep it safe. You will need it to set-up the synchronization of encrypted folders on your other devices.</source>
-        <translation>Om je cryptografische identiteit te beschermen, versleutelen we deze met een geheugensteun van 12 woorden uit het woordenboek. Schrijf deze op en bewaar hem veilig. Je hebt hem nodig om de synchronisatie van versleutelde mappen op je andere apparaten in te stellen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1305"/>
         <source>Forget the end-to-end encryption on this device</source>
-        <translation>Begin-tot-eind versleuteling op dit apparaat vergeten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1306"/>
         <source>Do you want to forget the end-to-end encryption settings for %1 on this device?</source>
-        <translation>Wil je de instellingen voor begin-tot-eind versleuteling voor %1 op dit apparaat vergeten?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1307"/>
         <source>Forgetting end-to-end encryption will remove the sensitive data and all the encrypted files from this device.&lt;br&gt;However, the encrypted files will remain on the server and all your other devices, if configured.</source>
-        <translation>Als je begin-tot-eind versleuteling vergeet, worden de gevoelige gegevens en alle versleutelde bestanden van dit apparaat verwijderd.&lt;br&gt;De versleutelde bestanden blijven echter op de server en, indien geconfigureerd, op al je andere apparaten staan.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1412"/>
@@ -1337,7 +1335,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/gui/accountsettings.cpp" line="1529"/>
         <source>Connected to %1 (%2).</source>
         <extracomment>%1 is the server and user description. %2 is the storage usage description.</extracomment>
-        <translation>Verbonden met %1 (%2).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1576"/>
@@ -1348,17 +1346,17 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1577"/>
         <source>Leave share</source>
-        <translation>Deling verlaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1579"/>
         <source>Remove this public share connection from the client.</source>
-        <translation>Deze openbare deelverbinding uit de client verwijderen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1767"/>
         <source>Migrate certificate to a new one</source>
-        <translation>Certificaat migreren naar een nieuw certificaat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1874"/>
@@ -1368,32 +1366,32 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1949"/>
         <source>End-to-end encryption has been initialized on this account with another device.&lt;br&gt;Enter the unique mnemonic to have the encrypted folders synchronize on this device as well.</source>
-        <translation>Begin-tot-eind versleuteling is voor dit account geïnitialiseerd op een ander apparaat.&lt;br&gt;Voer de unieke geheugensteun in om de versleutelde mappen ook op dit apparaat te synchroniseren.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2022"/>
         <source>This account supports end-to-end encryption, but it needs to be set up first.</source>
-        <translation>Dit account ondersteunt begin-tot-eind versleuteling, maar dit moet eerst worden ingesteld.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2105"/>
         <source>This resets the File Provider for %1 to its initial state. Use it when this account&apos;s files appear stuck, missing, or out of sync in Finder.</source>
-        <translation>Hiermee wordt de File Provider voor %1 teruggezet naar de beginstatus. Gebruik dit als de bestanden van dit account vastgelopen, ontbrekend of niet gesynchroniseerd lijken in Finder.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2109"/>
         <source>The location will briefly disappear from and reappear in Finder. Any local changes that have not been uploaded yet are preserved and revealed in a folder in Finder.</source>
-        <translation>De locatie verdwijnt kort uit Finder en verschijnt daarna weer. Lokale wijzigingen die nog niet zijn geüpload, blijven behouden en worden in een map in Finder getoond.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2114"/>
         <source>Reset File Provider Domain for this account?</source>
-        <translation>File Provider-domein voor dit account opnieuw instellen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2017"/>
         <source>The File Provider extension does not support end-to-end encryption yet.</source>
-        <translation>De File Provider-extensie ondersteunt nog geen begin-tot-eind versleuteling.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2024"/>
@@ -1501,7 +1499,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1565"/>
         <source>You need to accept the terms of service at %1.</source>
-        <translation>Je moet de servicevoorwaarden op %1 accepteren.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1570"/>
@@ -1577,7 +1575,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/accountstate.cpp" line="175"/>
         <source>Need the user to accept the terms of service</source>
-        <translation>De gebruiker moet de servicevoorwaarden accepteren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountstate.cpp" line="177"/>
@@ -1590,203 +1588,202 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="330"/>
         <source>Will require local storage</source>
-        <translation>Vereist lokale opslag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="740"/>
         <source>Proxy settings are incomplete.</source>
-        <translation>De proxy-instellingen zijn onvolledig.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="747"/>
         <source>Server address does not seem to be valid</source>
-        <translation>Het serveradres lijkt niet geldig te zijn</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="768"/>
         <source>Username must not be empty.</source>
-        <translation>Gebruikersnaam mag niet leeg zijn.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="774"/>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1096"/>
         <source>Checking account access</source>
-        <translation>Accounttoegang controleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="852"/>
         <source>Checking server address</source>
-        <translation>Serveradres controleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="921"/>
         <source>Preparing browser login</source>
-        <translation>Inloggen via browser voorbereiden</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="942"/>
         <source>Invalid URL</source>
-        <translation>Ongeldige URL</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="944"/>
         <source>Failed to connect to %1 at %2:
 %3</source>
-        <translation>Kan geen verbinding maken met %1 op %2:
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="960"/>
         <source>Timeout while trying to connect to %1 at %2.</source>
-        <translation>Time-out bij het verbinden met %1 op %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1047"/>
         <source>Unable to open the Browser, please copy the link to your Browser.</source>
-        <translation>Kan de browser niet openen, kopieer de link naar je browser.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1072"/>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1077"/>
         <source>Waiting for authorization</source>
-        <translation>Wachten op autorisatie</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1082"/>
         <source>Starting authorization</source>
-        <translation>Autorisatie starten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1087"/>
         <source>Link copied to clipboard.</source>
-        <translation>Link gekopieerd naar klembord.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1142"/>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1172"/>
         <source>There was an invalid response to an authenticated WebDAV request</source>
-        <translation>Er is een ongeldig antwoord ontvangen op een geverifieerde WebDAV aanvraag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1159"/>
         <source>The authenticated request to the server was redirected to &quot;%1&quot;. The URL is bad, the server is misconfigured.</source>
-        <translation>De geverifieerde aanvraag voor de server werd omgeleid naar &quot;%1&quot;. De URL is onjuist, de server is verkeerd geconfigureerd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1167"/>
         <source>Access forbidden by server. To verify that you have proper access, open the service in your browser.</source>
-        <translation>Toegang geweigerd door de server. Open de dienst in je browser om te controleren of je de juiste toegangsrechten hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1185"/>
         <source>Account connected.</source>
-        <translation>Account verbonden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1295"/>
         <source>Will require %1 of storage</source>
-        <translation>Vereist %1 opslagruimte</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1475"/>
         <source>%1 free space</source>
         <comment>%1 gets replaced with the size and a matching unit. Example: 3 MB or 5 GB</comment>
-        <translation>%1 vrije ruimte</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1485"/>
         <source>There isn&apos;t enough free space in the local folder!</source>
-        <translation>Er is niet genoeg vrije ruimte in de lokale map!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1502"/>
         <source>Please choose a local sync folder.</source>
-        <translation>Kies een lokale synchronisatiemap.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1507"/>
         <source>Please choose an empty local sync folder.</source>
-        <translation>Kies een lege lokale synchronisatiemap.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1572"/>
         <source>Could not create local folder %1</source>
-        <translation>Kan lokale map %1 niet aanmaken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1586"/>
         <source>Checking remote folder</source>
-        <translation>Externe map controleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1632"/>
         <source>No remote folder specified!</source>
-        <translation>Geen externe map opgegeven!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1641"/>
         <source>Error: %1</source>
-        <translation>Fout: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1646"/>
         <source>Creating remote folder</source>
-        <translation>Externe map aanmaken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1665"/>
         <source>The folder creation resulted in HTTP error code %1</source>
-        <translation>Het aanmaken van de map leverde HTTP-foutcode %1 op</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1667"/>
         <source>The remote folder creation failed because the provided credentials are wrong. Please go back and check your credentials.</source>
-        <translation>Het aanmaken van de externe map is mislukt omdat de opgegeven inloggegevens onjuist zijn. Ga terug en controleer je inloggegevens.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1669"/>
         <source>Remote folder %1 creation failed with error &lt;tt&gt;%2&lt;/tt&gt;.</source>
-        <translation>Aanmaken van externe map %1 mislukt met fout &lt;tt&gt;%2&lt;/tt&gt;.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1716"/>
         <source>Account setup failed while creating the sync folder.</source>
-        <translation>Het instellen van het account is mislukt bij het aanmaken van de synchronisatiemap.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1728"/>
         <source>Could not create the sync folder.</source>
-        <translation>Kan de synchronisatiemap niet aanmaken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1838"/>
         <source>Local Sync Folder</source>
-        <translation>Lokale synchronisatiemap</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2123"/>
         <source>Select a certificate</source>
-        <translation>Selecteer een certificaat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2130"/>
         <source>Certificate files (*.p12 *.pfx)</source>
-        <translation>Certificaatbestanden (*.p12 *.pfx)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2143"/>
         <source>Could not access the selected certificate file.</source>
-        <translation>Kan het geselecteerde certificaatbestand niet openen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2148"/>
         <source>The selected certificate file is empty.</source>
-        <translation>Het geselecteerde certificaatbestand is leeg.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2182"/>
         <source>Could not load certificate. Maybe wrong password?</source>
-        <translation>Kan het certificaat niet laden. Misschien een onjuist wachtwoord?</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1812,64 +1809,64 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="50"/>
         <source>Ask for confirmation before synchronizing new folders larger than</source>
-        <translation>Om bevestiging vragen voor het synchroniseren van nieuwe mappen groter dan</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="70"/>
         <source>MB</source>
         <extracomment>Trailing part of &quot;Ask confirmation before syncing folder larger than&quot;</extracomment>
-        <translation>MB</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="105"/>
         <source>Notify when synchronised folders grow larger than specified limit</source>
-        <translation>Melding geven wanneer gesynchroniseerde mappen groter worden dan de opgegeven limiet</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="139"/>
         <source>Automatically disable synchronisation of folders that overcome limit</source>
-        <translation>Synchronisatie van mappen die de limiet overschrijden automatisch uitschakelen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="193"/>
         <source>Server poll interval</source>
-        <translation>Interval voor serverpolling</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="210"/>
         <source>seconds (if &lt;a href=&quot;https://github.com/nextcloud/notify_push&quot;&gt;Client Push&lt;/a&gt; is unavailable)</source>
-        <translation>seconden (als &lt;a href=&quot;https://github.com/nextcloud/notify_push&quot;&gt;Client Push&lt;/a&gt; niet beschikbaar is)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="250"/>
         <source>Ask for confirmation before synchronizing external storages</source>
-        <translation>Om bevestiging vragen voor het synchroniseren van externe opslag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="291"/>
         <source>Move removed files to trash</source>
-        <translation>Verwijderde bestanden naar de prullenbak verplaatsen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="353"/>
         <source>With Virtual Files, files and folders may be permanently deleted from this device if they cannot be moved to the trash.</source>
-        <translation>Met virtuele bestanden kunnen bestanden en mappen definitief van dit apparaat worden verwijderd als ze niet naar de prullenbak kunnen worden verplaatst.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="391"/>
         <source>Show sync folders in &amp;Explorer&apos;s navigation pane</source>
-        <translation>Synchronisatiemappen tonen in het navigatievenster van &amp;Verkenner</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="430"/>
         <source>Edit &amp;Ignored Files</source>
-        <translation>&amp;Genegeerde bestanden bewerken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="437"/>
         <location filename="../src/gui/advancedsettings.cpp" line="420"/>
         <source>Create Debug Archive</source>
-        <translation>Foutopsporingsarchief aanmaken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="274"/>
@@ -1877,32 +1874,32 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/gui/settingsdialog.cpp" line="188"/>
         <source>Advanced</source>
         <extracomment>Name of the Advanced settings feature.</extracomment>
-        <translation>Geavanceerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="428"/>
         <source>Zip Archives</source>
-        <translation>Zip-archieven</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="398"/>
         <source>Failed to Access File</source>
-        <translation>Kan bestand niet openen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="399"/>
         <source>Could not access the selected location. Please try again or choose a different location.</source>
-        <translation>Kan de geselecteerde locatie niet openen. Probeer het opnieuw of kies een andere locatie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="441"/>
         <source>Debug Archive Created</source>
-        <translation>Foutopsporingsarchief aangemaakt</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="442"/>
         <source>Redact information deemed sensitive before sharing! Debug archive created at %1</source>
-        <translation>Verwijder gevoelige informatie voordat je dit deelt! Foutopsporingsarchief aangemaakt op %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1997,39 +1994,39 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="219"/>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="337"/>
         <source>Assistant is not available for this account.</source>
-        <translation>Assistent is niet beschikbaar voor dit account.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="342"/>
         <source>Assistant is already processing a request.</source>
-        <translation>Assistent verwerkt al een verzoek.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="431"/>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="451"/>
         <source>No response yet. Please try again later.</source>
-        <translation>Nog geen antwoord. Probeer het later opnieuw.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="480"/>
         <source>No supported assistant task types were returned.</source>
-        <translation>Er zijn geen ondersteunde assistent-taaktypen ontvangen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="557"/>
         <source>Assistant task scheduled.</source>
-        <translation>Assistent-taak ingepland.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="770"/>
         <source>Scheduling assistant task…</source>
-        <translation>Assistent-taak inplannen…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="840"/>
         <source>Assistant request failed (%1).</source>
         <extracomment>%1 is the HTTP status code returned by the server.</extracomment>
-        <translation>Verzoek aan de assistent mislukt (%1).</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2037,27 +2034,27 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="106"/>
         <source>Unknown</source>
-        <translation>Onbekend</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="108"/>
         <source>Scheduled</source>
-        <translation>Ingepland</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="110"/>
         <source>In progress</source>
-        <translation>Bezig</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="112"/>
         <source>Completed</source>
-        <translation>Voltooid</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="114"/>
         <source>Failed</source>
-        <translation>Mislukt</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2066,7 +2063,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/gui/assistant/assistanttasktypemodel.cpp" line="98"/>
         <source>Chat</source>
         <extracomment>Name of the Chat assistant task type.</extracomment>
-        <translation>Chat</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2111,23 +2108,23 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="94"/>
         <source>File %1 can not be downloaded because of a local file name clash!</source>
-        <translation>Bestand %1 kan niet worden gedownload vanwege een conflict met een lokale bestandsnaam!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="116"/>
         <source>Unable to update metadata of new file %1.</source>
         <comment>error with update metadata of new Win VFS file</comment>
-        <translation>Kan metadata van nieuw bestand %1 niet bijwerken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="139"/>
         <source>Error updating metadata: %1</source>
-        <translation>Fout bij bijwerken metadata: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="142"/>
         <source>The file %1 is currently in use</source>
-        <translation>Bestand %1 is momenteel in gebruik</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2140,7 +2137,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/libsync/bulkpropagatorjob.cpp" line="182"/>
         <source>File contains leading or trailing spaces and couldn&apos;t be renamed</source>
-        <translation>Bestand bevat spaties aan het begin of einde en kon niet worden hernoemd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatorjob.cpp" line="200"/>
@@ -2358,12 +2355,12 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/libsync/clientsideencryption.cpp" line="1166"/>
         <source>Input PIN code</source>
         <comment>Please keep it short and shorter than &quot;Enter Certificate USB Token PIN:&quot;</comment>
-        <translation>PIN-code invoeren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/clientsideencryption.cpp" line="1167"/>
         <source>Enter Certificate USB Token PIN:</source>
-        <translation>PIN van certificaat-USB-token invoeren:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/clientsideencryption.cpp" line="1185"/>
@@ -2373,7 +2370,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/libsync/clientsideencryption.cpp" line="1186"/>
         <source>Login to the token failed after providing the user PIN. It may be invalid or wrong. Please try again!</source>
-        <translation>Inloggen op het token is mislukt na het invoeren van de gebruikers-PIN. Deze is mogelijk ongeldig of onjuist. Probeer het opnieuw!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/clientsideencryption.cpp" line="2262"/>
@@ -2515,7 +2512,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/gui/connectionvalidator.cpp" line="48"/>
         <source>No %1 account configured</source>
         <comment>The placeholder will be the application name. Please keep it</comment>
-        <translation>Geen %1-account geconfigureerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/connectionvalidator.cpp" line="191"/>
@@ -2556,7 +2553,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/libsync/discoveryphase.cpp" line="627"/>
         <source>The server returned an unexpected response that couldn’t be read. Please reach out to your server administrator.”</source>
-        <translation>De server gaf een onverwacht antwoord dat niet kon worden gelezen. Neem contact op met je serverbeheerder.”</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discoveryphase.cpp" line="658"/>
@@ -2567,7 +2564,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
     <message>
         <location filename="../src/libsync/discoveryphase.cpp" line="691"/>
         <source>Encrypted metadata setup error: initial signature from server is empty.</source>
-        <translation>Fout bij instellen versleutelde metadata: initiële handtekening van de server is leeg.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2674,7 +2671,7 @@ Dit zal alle synchronisaties, die op dit moment bezig zijn, afbreken.</translati
         <location filename="../src/gui/editlocallyjob.cpp" line="524"/>
         <location filename="../src/gui/editlocallyjob.cpp" line="538"/>
         <source>Lock has no expiry. You can unlock this file manually once you are finished editing.</source>
-        <translation>Vergrendeling verloopt niet. Je kunt dit bestand handmatig ontgrendelen zodra je klaar bent met bewerken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/editlocallyjob.cpp" line="527"/>
@@ -2797,38 +2794,38 @@ Dit kan een probleem zijn met je OpenSSL-bibliotheken.</translation>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="260"/>
         <source>Your account is offline %1.</source>
         <comment>account url</comment>
-        <translation>Je account is offline %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="269"/>
         <source>The file ID is empty for %1.</source>
         <comment>file name</comment>
-        <translation>Het bestands-ID is leeg voor %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="277"/>
         <source>The file type for %1 is not valid.</source>
         <comment>file name</comment>
-        <translation>Het bestandstype voor %1 is niet geldig.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="289"/>
         <source>No file actions were returned by the server for %1 files.</source>
         <comment>file mimetype, e.g text/plain files</comment>
         <extracomment>TRANSLATOR Placeholder contains file MIME type</extracomment>
-        <translation>De server heeft geen bestandsacties teruggegeven voor %1-bestanden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="372"/>
         <source>%1 did not succeed, please try again later. If you need help, contact your server administrator.</source>
         <comment>file action error message</comment>
-        <translation>%1 is niet gelukt, probeer het later opnieuw. Neem contact op met je serverbeheerder als je hulp nodig hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="388"/>
         <source>%1 done.</source>
         <comment>file action success message</comment>
-        <translation>%1 voltooid.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2873,7 +2870,7 @@ Dit kan een probleem zijn met je OpenSSL-bibliotheken.</translation>
         <location filename="../src/gui/filedetails/filedetails.cpp" line="163"/>
         <source>Locked by %1 - Expires in %2 minute(s)</source>
         <comment>remaining time before lock expires</comment>
-        <translation><numerusform>Vergrendeld door %1 - Verloopt over %2 minuut</numerusform><numerusform>Vergrendeld door %1 - Verloopt over %2 minuten</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
 </context>
 <context>
@@ -2886,23 +2883,23 @@ Dit kan een probleem zijn met je OpenSSL-bibliotheken.</translation>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="262"/>
         <source>The server is temporarily unavailable because it is in maintenance mode. Please try again once maintenance has finished.</source>
-        <translation>De server is tijdelijk niet beschikbaar omdat deze in onderhoudsmodus staat. Probeer het opnieuw zodra het onderhoud is afgerond.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="266"/>
         <location filename="../src/gui/creds/flow2auth.cpp" line="274"/>
         <source>An unexpected error occurred when trying to access the server. Please try to access it again later or contact your server administrator if the issue continues.</source>
-        <translation>Er is een onverwachte fout opgetreden bij het benaderen van de server. Probeer het later opnieuw of neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="279"/>
         <source>We couldn&apos;t parse the server response. Please try connecting again later or contact your server administrator if the issue continues.</source>
-        <translation>We konden het antwoord van de server niet verwerken. Probeer later opnieuw verbinding te maken of neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="283"/>
         <source>The server did not reply with the expected data. Please try connecting again later or contact your server administrator if the issue continues.</source>
-        <translation>De server antwoordde niet met de verwachte gegevens. Probeer later opnieuw verbinding te maken of neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2933,22 +2930,22 @@ Dit kan een probleem zijn met je OpenSSL-bibliotheken.</translation>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="517"/>
         <source>%1 and %n other file(s) have been removed.</source>
-        <translation><numerusform>%1 en %n ander bestand zijn verwijderd.</numerusform><numerusform>%1 en %n andere bestanden zijn verwijderd.</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="244"/>
         <source>Please choose a different location. The folder %1 doesn&apos;t exist.</source>
-        <translation>Kies een andere locatie. De map %1 bestaat niet.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="246"/>
         <source>Please choose a different location. %1 isn&apos;t a valid folder.</source>
-        <translation>Kies een andere locatie. %1 is geen geldige map.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="248"/>
         <source>Please choose a different location. %1 isn&apos;t a readable folder.</source>
-        <translation>Kies een andere locatie. %1 is geen leesbare map.</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="524"/>
@@ -3088,25 +3085,21 @@ Dit betekent dat de synchronisatieclient misschien niet meteen lokale wijziginge
     <message>
         <location filename="../src/gui/folder.cpp" line="1722"/>
         <source>Virtual file download failed with code &quot;%1&quot;, status &quot;%2&quot; and error message &quot;%3&quot;</source>
-        <translation>Download van virtueel bestand mislukt met code &quot;%1&quot;, status &quot;%2&quot; en foutmelding &quot;%3&quot;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1818"/>
         <source>A large number of files in the server have been deleted.
 Please confirm if you'd like to proceed with these deletions.
 Alternatively, you can restore all deleted files by uploading from &apos;%1&apos; folder to the server.</source>
-        <translation>Er is een groot aantal bestanden op de server verwijderd.
-Bevestig of je wilt doorgaan met deze verwijderingen.
-Je kunt ook alle verwijderde bestanden herstellen door ze vanuit de map &apos;%1&apos; naar de server te uploaden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1819"/>
         <source>A large number of files in your local '%1' folder have been deleted.
 Please confirm if you'd like to proceed with these deletions.
 Alternatively, you can restore all deleted files by downloading them from the server.</source>
-        <translation>Er is een groot aantal bestanden in je lokale map &apos;%1&apos; verwijderd.
-Bevestig of je wilt doorgaan met deze verwijderingen.
-Je kunt ook alle verwijderde bestanden herstellen door ze van de server te downloaden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1820"/>
@@ -3116,17 +3109,17 @@ Je kunt ook alle verwijderde bestanden herstellen door ze van de server te downl
     <message>
         <location filename="../src/gui/folder.cpp" line="1824"/>
         <source>Proceed with Deletion</source>
-        <translation>Doorgaan met verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1825"/>
         <source>Restore Files to Server</source>
-        <translation>Bestanden naar server herstellen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1825"/>
         <source>Restore Files from Server</source>
-        <translation>Bestanden van server herstellen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3187,32 +3180,32 @@ Je kunt ook alle verwijderde bestanden herstellen door ze van de server te downl
     <message>
         <location filename="../src/gui/folderman.cpp" line="1923"/>
         <source>Syncing %1 of %2 (A few seconds left)</source>
-        <translation>Synchroniseren %1 van %2 (nog enkele seconden)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1926"/>
         <source>Syncing %1 of %2 (%3 left)</source>
-        <translation>Synchroniseren %1 van %2 (nog %3)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1929"/>
         <source>Syncing %1 of %2</source>
-        <translation>Synchroniseren %1 van %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1935"/>
         <source>Syncing %1 (A few seconds left)</source>
-        <translation>Synchroniseren %1 (nog enkele seconden)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1937"/>
         <source>Syncing %1 (%2 left)</source>
-        <translation>Synchroniseren %1 (%2 over)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1940"/>
         <source>Syncing %1</source>
-        <translation>Synchroniseren %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1945"/>
@@ -3242,41 +3235,41 @@ Je kunt ook alle verwijderde bestanden herstellen door ze van de server te downl
     <message>
         <location filename="../src/gui/folderman.cpp" line="1979"/>
         <source>Please choose a different location. The selected folder isn&apos;t valid.</source>
-        <translation>Kies een andere locatie. De geselecteerde map is niet geldig.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1987"/>
         <location filename="../src/gui/folderman.cpp" line="2066"/>
         <source>Please choose a different location. %1 is already being used as a sync folder.</source>
-        <translation>Kies een andere locatie. %1 wordt al gebruikt als synchronisatiemap.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1996"/>
         <source>Please choose a different location. The path %1 doesn&apos;t exist.</source>
-        <translation>Kies een andere locatie. Het pad %1 bestaat niet.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="2000"/>
         <source>Please choose a different location. The path %1 isn&apos;t a folder.</source>
-        <translation>Kies een andere locatie. Het pad %1 is geen map.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="2008"/>
         <location filename="../src/gui/folderman.cpp" line="2013"/>
         <source>Please choose a different location. You don&apos;t have enough permissions to write to %1.</source>
         <comment>folder location</comment>
-        <translation>Kies een andere locatie. Je hebt onvoldoende rechten om naar %1 te schrijven.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="2073"/>
         <source>Please choose a different location. %1 is already contained in a folder used as a sync folder.</source>
-        <translation>Kies een andere locatie. %1 staat al in een map die als synchronisatiemap wordt gebruikt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="2088"/>
         <source>Please choose a different location. %1 is already being used as a sync folder for %2.</source>
         <comment>folder location, server url</comment>
-        <translation>Kies een andere locatie. %1 wordt al gebruikt als synchronisatiemap voor %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="2246"/>
@@ -3284,10 +3277,7 @@ Je kunt ook alle verwijderde bestanden herstellen door ze van de server te downl
 This setup can cause data loss and it is no longer supported.
 To resolve this issue: please remove %1 from one of the accounts and create a new sync folder.
 For advanced users: this issue might be related to multiple sync database files found in one folder. Please check %1 for outdated and unused .sync_*.db files and remove them.</source>
-        <translation>De map %1 is gekoppeld aan meerdere accounts.
-Deze configuratie kan tot gegevensverlies leiden en wordt niet langer ondersteund.
-Om dit probleem op te lossen: verwijder %1 uit een van de accounts en maak een nieuwe synchronisatiemap aan.
-Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchronisatiedatabasebestanden in één map. Controleer %1 op verouderde en ongebruikte .sync_*.db-bestanden en verwijder deze.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1964"/>
@@ -3297,7 +3287,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/folderman.cpp" line="431"/>
         <source>Please open the app settings to grant access to the sync folders.</source>
-        <translation>Open de app-instellingen om toegang te verlenen tot de synchronisatiemappen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1971"/>
@@ -3360,7 +3350,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/folderstatusmodel.cpp" line="256"/>
         <source>Due to recent security improvements, the client no longer has access to the folder. Your approval is required one time to restore access. Please select the synchronization folder root.</source>
-        <translation>Door recente beveiligingsverbeteringen heeft de client geen toegang meer tot de map. Je moet eenmalig toestemming geven om de toegang te herstellen. Selecteer de hoofdmap van de synchronisatie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderstatusmodel.cpp" line="263"/>
@@ -3479,7 +3469,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message numerus="yes">
         <location filename="../src/gui/folderstatusmodel.cpp" line="1195"/>
         <source>Waiting for %n other folder(s) …</source>
-        <translation><numerusform>Wachten op %n andere map …</numerusform><numerusform>Wachten op %n andere mappen …</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/folderstatusmodel.cpp" line="1195"/>
@@ -3581,12 +3571,12 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
         <location filename="../src/gui/folderwizard.cpp" line="544"/>
         <location filename="../src/gui/folderwizard.cpp" line="556"/>
         <source>Please choose a different location. %1 is already being synced to %2.</source>
-        <translation>Kies een andere locatie. %1 wordt al gesynchroniseerd naar %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderwizard.cpp" line="551"/>
         <source>You are already syncing the subfolder %1 at %2.</source>
-        <translation>Je synchroniseert de submap %1 al op %2.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3611,7 +3601,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/folderwizard.cpp" line="689"/>
         <source>Virtual files are not supported at the selected location</source>
-        <translation>Virtuele bestanden worden niet ondersteund op de geselecteerde locatie</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3657,7 +3647,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/generalsettings.ui" line="225"/>
         <source>Show Chat Notifications</source>
-        <translation>Chatmeldingen tonen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.ui" line="191"/>
@@ -3677,17 +3667,17 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/generalsettings.ui" line="134"/>
         <source>Enable &amp;File Provider</source>
-        <translation>&amp;File Provider inschakelen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.ui" line="165"/>
         <source>Files appear in Finder under the &quot;Locations&quot; section and do not use local storage space; contents download automatically when you open a file. Applies to all accounts and replaces classic sync folders and their Finder integration.</source>
-        <translation>Bestanden verschijnen in Finder onder het gedeelte &quot;Locaties&quot; en gebruiken geen lokale opslagruimte; de inhoud wordt automatisch gedownload wanneer je een bestand opent. Geldt voor alle accounts en vervangt klassieke synchronisatiemappen en hun Finder-integratie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.ui" line="293"/>
         <source>Show &amp;Quota Warning Notifications</source>
-        <translation>&amp;Quotumwaarschuwingen tonen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="42"/>
@@ -3697,7 +3687,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="46"/>
         <source>Show chat notification dialogs.</source>
-        <translation>Chatmeldingsvensters tonen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="50"/>
@@ -3707,7 +3697,7 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="53"/>
         <source>Show notification when quota usage exceeds 80%.</source>
-        <translation>Melding tonen wanneer het quotumgebruik 80% overschrijdt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="58"/>
@@ -3717,42 +3707,42 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="181"/>
         <source>Login Item Requires Approval</source>
-        <translation>Inlogonderdeel vereist goedkeuring</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="182"/>
         <source>The login item has been registered but needs your approval to become active. Please open System Settings → General → Login Items and enable %1 there.</source>
-        <translation>Het inlogonderdeel is geregistreerd, maar heeft je goedkeuring nodig om actief te worden. Open Systeeminstellingen → Algemeen → Inlogonderdelen en schakel %1 daar in.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="252"/>
         <source>Unknown account</source>
-        <translation>Onbekend account</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="259"/>
         <source>File Provider will be enabled for all accounts. Your files will appear in Finder under the &quot;Locations&quot; section. Accounts added later will also be set up as File Providers.</source>
-        <translation>File Provider wordt ingeschakeld voor alle accounts. Je bestanden verschijnen in Finder onder het gedeelte &quot;Locaties&quot;. Accounts die later worden toegevoegd, worden ook als File Provider ingesteld.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="268"/>
         <source>This removes classic sync folder connections from the following accounts:</source>
-        <translation>Hiermee worden de klassieke mapsynchronisatieverbindingen van de volgende accounts verwijderd:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="272"/>
         <source>Synced files stay on your computer, but they will no longer be kept up to date and settings such as selective sync are discarded.</source>
-        <translation>Gesynchroniseerde bestanden blijven op je computer staan, maar worden niet langer bijgewerkt en instellingen zoals selectieve synchronisatie worden verwijderd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="276"/>
         <source>Enable File Provider?</source>
-        <translation>File Provider inschakelen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="281"/>
         <source>Enable File Provider</source>
-        <translation>File Provider inschakelen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="282"/>
@@ -3763,22 +3753,22 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="293"/>
         <source>File Provider will be turned off for all accounts, and your files will no longer be available in Finder under the &quot;Locations&quot; section.</source>
-        <translation>File Provider wordt uitgeschakeld voor alle accounts en je bestanden zijn niet langer beschikbaar in Finder onder het gedeelte &quot;Locaties&quot;.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="295"/>
         <source>Items that were not uploaded yet will be preserved and shown to you. Classic sync folders are not set up again automatically — you can add folder sync connections afterwards in each account&apos;s settings.</source>
-        <translation>Items die nog niet zijn geüpload, blijven behouden en worden aan je getoond. Klassieke synchronisatiemappen worden niet automatisch opnieuw ingesteld — je kunt daarna mapsynchronisatieverbindingen toevoegen in de instellingen van elk account.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="298"/>
         <source>Disable File Provider?</source>
-        <translation>File Provider uitschakelen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="303"/>
         <source>Disable File Provider</source>
-        <translation>File Provider uitschakelen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3813,12 +3803,12 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/sharing/unifiedshare.cpp" line="80"/>
         <source>View only</source>
-        <translation>Alleen bekijken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/unifiedshare.cpp" line="83"/>
         <source>Can edit</source>
-        <translation>Kan bewerken</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3826,35 +3816,35 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="172"/>
         <source>The server did not generate a valid public-link identifier.</source>
-        <translation>De server heeft geen geldige identificatie voor de openbare link gegenereerd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="178"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="181"/>
         <source>Could not create the public link.</source>
-        <translation>Kan de openbare link niet aanmaken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="217"/>
         <source>Could not retrieve the internal link.</source>
-        <translation>Kan de interne link niet ophalen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="263"/>
         <source>The server returned an invalid share.</source>
-        <translation>De server gaf een ongeldige deling terug.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="272"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="275"/>
         <source>Could not create the share.</source>
-        <translation>Kan de deling niet aanmaken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="320"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="324"/>
         <source>Could not delete the share.</source>
-        <translation>Kan de deling niet verwijderen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="353"/>
@@ -3862,30 +3852,30 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="763"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="766"/>
         <source>Could not add the recipient.</source>
-        <translation>Kan de ontvanger niet toevoegen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="384"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="387"/>
         <source>Could not remove the recipient.</source>
-        <translation>Kan de ontvanger niet verwijderen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="412"/>
         <source>The server did not generate a valid sharing link.</source>
-        <translation>De server heeft geen geldige deellink gegenereerd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="423"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="426"/>
         <source>Could not update the sharing link.</source>
-        <translation>Kan de deellink niet bijwerken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="431"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="434"/>
         <source>Could not generate a sharing link.</source>
-        <translation>Kan geen deellink genereren.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="464"/>
@@ -3893,30 +3883,30 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="571"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="579"/>
         <source>Could not update the permissions.</source>
-        <translation>Kan de rechten niet bijwerken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="528"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="536"/>
         <source>Could not update the recipient permissions.</source>
-        <translation>Kan de rechten van de ontvanger niet bijwerken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="612"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="616"/>
         <source>Could not update the sharing setting.</source>
-        <translation>Kan de deelinstelling niet bijwerken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="666"/>
         <source>The server did not activate the share.</source>
-        <translation>De server heeft de deling niet geactiveerd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="669"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="672"/>
         <source>Could not send the share.</source>
-        <translation>Kan de deling niet versturen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="713"/>
@@ -3925,18 +3915,18 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="757"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="774"/>
         <source>The newly created share is no longer available.</source>
-        <translation>De zojuist aangemaakte deling is niet langer beschikbaar.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="735"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="738"/>
         <source>Could not attach the item to the share.</source>
-        <translation>Kan het item niet aan de deling koppelen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="834"/>
         <source>Could not save all changes to the share.</source>
-        <translation>Kan niet alle wijzigingen in de deling opslaan.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3967,13 +3957,13 @@ Voor gevorderde gebruikers: dit probleem kan te maken hebben met meerdere synchr
     <message>
         <location filename="../src/libsync/hydrationjob.cpp" line="37"/>
         <source>Failed to find fileId: %1 in db</source>
-        <translation>Kan fileId: %1 niet vinden in db</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/hydrationjob.cpp" line="63"/>
         <source>Unexpected file size transferred. Expected %1 received %2</source>
         <extracomment>%1: expected file size in bytes, %2: actual file size in bytes</extracomment>
-        <translation>Onverwachte bestandsgrootte overgedragen. Verwacht %1, ontvangen %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4067,77 +4057,77 @@ Onderdelen die gewist mogen worden, worden verwijderd als ze verhinderen dat een
     <message>
         <location filename="../src/gui/infosettings.ui" line="51"/>
         <source>Desktop client x.x.x</source>
-        <translation>Desktopclient x.x.x</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="74"/>
         <source>Usage Documentation</source>
-        <translation>Gebruiksdocumentatie</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="81"/>
         <source>Legal Notice</source>
-        <translation>Juridische bepalingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="152"/>
         <source>Update channel</source>
-        <translation>Updatekanaal</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="172"/>
         <source>Restore &amp;Default</source>
-        <translation>&amp;Standaard herstellen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="193"/>
         <source>&amp;Automatically check for updates</source>
-        <translation>&amp;Automatisch controleren op updates</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="216"/>
         <source>&amp;Restart &amp;&amp; Update</source>
-        <translation>&amp;Herstarten &amp;&amp; bijwerken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="229"/>
         <source>Check Now</source>
-        <translation>Nu controleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="111"/>
         <source>Restore to &amp;%1</source>
-        <translation>Herstellen naar &amp;%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="156"/>
         <location filename="../src/gui/infosettings.cpp" line="182"/>
         <source>Connected to an enterprise system. Update channel (%1) cannot be changed.</source>
-        <translation>Verbonden met een enterprise-systeem. Updatekanaal (%1) kan niet worden gewijzigd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="218"/>
         <source>stable</source>
         <extracomment>Name of the stable update channel.</extracomment>
-        <translation>stabiel</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="223"/>
         <source>beta</source>
         <extracomment>Name of the beta update channel.</extracomment>
-        <translation>bèta</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="228"/>
         <source>daily</source>
         <extracomment>Name of the daily update channel.</extracomment>
-        <translation>dagelijks</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="233"/>
         <source>enterprise</source>
         <extracomment>Name of the enterprise update channel.</extracomment>
-        <translation>enterprise</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="268"/>
@@ -4146,10 +4136,7 @@ Onderdelen die gewist mogen worden, worden verwijderd als ze verhinderen dat een
 
 Downgrading versions is not possible immediately: changing from beta to stable means waiting for the new stable version.</source>
         <comment>list of available update channels to non enterprise users and downgrading warning</comment>
-        <translation>- bèta: bevat versies met nieuwe functies die mogelijk niet grondig zijn getest
-- dagelijks: bevat dagelijks gemaakte versies, alleen voor testen en ontwikkeling
-
-Terugschakelen naar een eerdere versie is niet direct mogelijk: overstappen van bèta naar stabiel betekent wachten op de nieuwe stabiele versie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="273"/>
@@ -4157,14 +4144,12 @@ Terugschakelen naar een eerdere versie is niet direct mogelijk: overstappen van 
 
 Downgrading versions is not possible immediately: changing from stable to enterprise means waiting for the new enterprise version.</source>
         <comment>list of available update channels to enterprise users and downgrading warning</comment>
-        <translation>- enterprise: bevat stabiele versies voor klanten.
-
-Terugschakelen naar een eerdere versie is niet direct mogelijk: overstappen van stabiel naar enterprise betekent wachten op de nieuwe enterprise-versie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="280"/>
         <source>Changing update channel?</source>
-        <translation>Updatekanaal wijzigen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="281"/>
@@ -4172,19 +4157,17 @@ Terugschakelen naar een eerdere versie is niet direct mogelijk: overstappen van 
 - stable: contains tested versions considered reliable
 </source>
         <comment>starts list of available update channels, stable is always available</comment>
-        <translation>Het kanaal bepaalt welke upgrades ter installatie worden aangeboden:
-- stabiel: bevat geteste versies die als betrouwbaar worden beschouwd
-</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="287"/>
         <source>Change update channel</source>
-        <translation>Updatekanaal wijzigen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="288"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4227,7 +4210,7 @@ Terugschakelen naar een eerdere versie is niet direct mogelijk: overstappen van 
     <message>
         <location filename="../src/gui/invalidfilenamedialog.cpp" line="94"/>
         <source>The following characters are not allowed on the system: \ / : ? * &quot;  &lt; &gt; | leading/trailing spaces</source>
-        <translation>De volgende tekens zijn niet toegestaan op het systeem: \ / : ? * &quot;  &lt; &gt; | spaties aan begin/einde</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/invalidfilenamedialog.cpp" line="98"/>
@@ -4315,12 +4298,12 @@ Terugschakelen naar een eerdere versie is niet direct mogelijk: overstappen van 
     <message>
         <location filename="../src/gui/legacyaccountselectiondialog.cpp" line="21"/>
         <source>Legacy import</source>
-        <translation>Import uit oude client</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/legacyaccountselectiondialog.cpp" line="24"/>
         <source>Select the accounts to import from the legacy configuration:</source>
-        <translation>Selecteer de accounts die je wilt importeren uit de oude configuratie:</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4410,7 +4393,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/gui/macOS/fileprovidereditlocallyjob.cpp" line="40"/>
         <source>Could not find a file for local editing. Make sure its path is valid and it is synced locally.</source>
-        <translation>Kon geen bestand vinden om lokaal te bewerken. Zorg ervoor dat het pad juist is en dat het lokaal gesynchroniseerd is.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/macOS/fileprovidereditlocallyjob.cpp" line="69"/>
@@ -4628,12 +4611,12 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="173"/>
         <source>You are using the %1 update channel. Your installation is the latest version.</source>
-        <translation>Je gebruikt het updatekanaal %1. Je installatie is de nieuwste versie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="177"/>
         <source>No updates available. Your installation is the latest version.</source>
-        <translation>Geen updates beschikbaar. Je installatie is de nieuwste versie.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="197"/>
@@ -4647,17 +4630,17 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="201"/>
         <source>Unable to claim the sync root for files on demand, the folder is already claimed by %1</source>
         <extracomment>%1: system user name who is the owner of the sync root directory</extracomment>
-        <translation>Kan de synchronisatiehoofdmap voor bestanden op aanvraag niet claimen, de map is al geclaimd door %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="204"/>
         <source>Unable to retrieve registration info. Error: %1</source>
-        <translation>Kan registratiegegevens niet ophalen. Fout: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="466"/>
         <source>Cannot dehydrate a placeholder because the file changed</source>
-        <translation>Kan een placeholder niet dehydrateren omdat het bestand is gewijzigd</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4665,32 +4648,32 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="289"/>
         <source>Failed to read /proc/self/mountinfo</source>
-        <translation>Kan /proc/self/mountinfo niet lezen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="302"/>
         <source>Failed to unmount the OpenVFS mount %1 Error:%2</source>
-        <translation>Kan de OpenVFS-koppeling %1 niet ontkoppelen Fout:%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="311"/>
         <source>The filesystem for %1 does not support xattributes.</source>
-        <translation>Het bestandssysteem voor %1 ondersteunt geen xattributes.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="314"/>
         <source>The sync path is already claimed by %1</source>
-        <translation>Het synchronisatiepad is al geclaimd door %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="318"/>
         <source>OpenVFS executable not found, please install it</source>
-        <translation>Uitvoerbaar bestand van OpenVFS niet gevonden, installeer het</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="324"/>
         <source>Failed to find the OpenVFS config file, please check your installation.</source>
-        <translation>Kan het OpenVFS-configuratiebestand niet vinden, controleer je installatie.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4733,7 +4716,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="412"/>
         <source>File is locked by another application.</source>
-        <translation>Bestand is vergrendeld door een andere toepassing.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="415"/>
@@ -4749,13 +4732,13 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/discovery.cpp" line="431"/>
         <source>Folder names containing the character &quot;%1&quot; are not supported on this file system.</source>
         <comment>%1: the invalid character</comment>
-        <translation>Mapnamen met het teken &quot;%1&quot; worden niet ondersteund op dit bestandssysteem.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="432"/>
         <source>File names containing the character &quot;%1&quot; are not supported on this file system.</source>
         <comment>%1: the invalid character</comment>
-        <translation>Bestandsnamen met het teken &quot;%1&quot; worden niet ondersteund op dit bestandssysteem.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="435"/>
@@ -4770,12 +4753,12 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="439"/>
         <source>Folder name is a reserved name on this file system.</source>
-        <translation>Mapnaam is een gereserveerde naam op dit bestandssysteem.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="440"/>
         <source>File name is a reserved name on this file system.</source>
-        <translation>Bestandsnaam is een gereserveerde naam op dit bestandssysteem.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="446"/>
@@ -4788,7 +4771,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/discovery.cpp" line="463"/>
         <location filename="../src/libsync/discovery.cpp" line="505"/>
         <source>Cannot be renamed or uploaded.</source>
-        <translation>Kan niet worden hernoemd of geüpload.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="453"/>
@@ -4823,7 +4806,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="481"/>
         <source>Case Clash Conflict: Server file downloaded and renamed to avoid clash.</source>
-        <translation>Hoofdletterconflict: serverbestand gedownload en hernoemd om conflict te voorkomen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="485"/>
@@ -4838,22 +4821,22 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="491"/>
         <source>Reason: the entire filename is forbidden.</source>
-        <translation>Reden: de volledige bestandsnaam is niet toegestaan.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="494"/>
         <source>Reason: the filename has a forbidden base name (filename start).</source>
-        <translation>Reden: de bestandsnaam heeft een niet-toegestane basisnaam (begin van de bestandsnaam).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="497"/>
         <source>Reason: the file has a forbidden extension (.%1).</source>
-        <translation>Reden: het bestand heeft een niet-toegestane extensie (.%1).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="500"/>
         <source>Reason: the filename contains a forbidden character (%1).</source>
-        <translation>Reden: de bestandsnaam bevat een niet-toegestaan teken (%1).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="656"/>
@@ -4864,13 +4847,13 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/discovery.cpp" line="859"/>
         <source>Folder is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>Map is niet toegankelijk op de server.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="860"/>
         <source>File is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>Bestand is niet toegankelijk op de server.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1321"/>
@@ -4880,12 +4863,12 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1337"/>
         <source>Upload of %1 exceeds %2 of space left in personal files.</source>
-        <translation>Upload van %1 overschrijdt de %2 resterende ruimte in persoonlijke bestanden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1340"/>
         <source>Upload of %1 exceeds %2 of space left in folder %3.</source>
-        <translation>Upload van %1 overschrijdt de %2 resterende ruimte in map %3.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1356"/>
@@ -4895,7 +4878,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1392"/>
         <source>Could not read local file. It will be checked again on a later sync.</source>
-        <translation>Kan lokaal bestand niet lezen. Het wordt bij een volgende synchronisatie opnieuw gecontroleerd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1421"/>
@@ -4911,7 +4894,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/discovery.cpp" line="2100"/>
         <source>Cannot modify encrypted item because the selected certificate is not valid.</source>
-        <translation>Kan versleuteld item niet wijzigen omdat het geselecteerde certificaat niet geldig is.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="2170"/>
@@ -4949,7 +4932,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="1504"/>
         <source>Could not delete file %1 from local DB</source>
-        <translation>Kan bestand %1 niet verwijderen uit lokale DB</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="1524"/>
@@ -4970,7 +4953,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/owncloudpropagator.cpp" line="1567"/>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="1604"/>
         <source>unknown exception</source>
-        <translation>onbekende uitzondering</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="1611"/>
@@ -4988,7 +4971,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/propagatedownload.cpp" line="468"/>
         <source>Could not get file %1 from local DB</source>
-        <translation>Kan bestand %1 niet ophalen uit lokale DB</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagatedownload.cpp" line="485"/>
@@ -5060,7 +5043,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/owncloudpropagator.cpp" line="237"/>
         <source>%1. Restoration failed: %2</source>
         <comment>%1 is the generic error string, the file restoration error (%2) will be appended here</comment>
-        <translation>%1. Herstellen mislukt: %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="304"/>
@@ -5119,7 +5102,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/propagatorjobs.cpp" line="219"/>
         <location filename="../src/libsync/propagatorjobs.cpp" line="229"/>
         <source>Temporary error when removing local item removed from server.</source>
-        <translation>Tijdelijke fout bij het verwijderen van een lokaal item dat van de server is verwijderd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="238"/>
@@ -5143,7 +5126,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/propagatorjobs.cpp" line="563"/>
         <location filename="../src/libsync/propagatorjobs.cpp" line="652"/>
         <source>Could not get file %1 from local DB</source>
-        <translation>Kan bestand %1 niet ophalen uit lokale DB</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="576"/>
@@ -5164,7 +5147,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="629"/>
         <source>Failed to propagate directory rename in hierarchy</source>
-        <translation>Kan het hernoemen van de map niet doorvoeren in de hiërarchie</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="634"/>
@@ -5208,7 +5191,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/propagateremotemkdir.cpp" line="220"/>
         <source>Failed to create encrypted folder.</source>
-        <translation>Kan versleutelde map niet aanmaken.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateremotemkdir.cpp" line="259"/>
@@ -5253,7 +5236,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/libsync/propagateremotemove.cpp" line="259"/>
         <source>Could not get file %1 from local DB</source>
-        <translation>Kan bestand %1 niet ophalen uit lokale DB</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateremotemove.cpp" line="271"/>
@@ -5338,7 +5321,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/propagateuploadng.cpp" line="365"/>
         <source>File is locked preventing syncing it</source>
         <comment>Generic warning message when a locked file cannot be synced</comment>
-        <translation>Bestand is vergrendeld, waardoor het niet kan worden gesynchroniseerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadng.cpp" line="461"/>
@@ -5369,13 +5352,13 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/propagateuploadng.cpp" line="554"/>
         <source>Folder is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>Map is niet toegankelijk op de server.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadng.cpp" line="555"/>
         <source>File is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>Bestand is niet toegankelijk op de server.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -5384,7 +5367,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
         <location filename="../src/libsync/propagateuploadv1.cpp" line="142"/>
         <source>File is locked preventing syncing it</source>
         <comment>Generic warning message when a locked file cannot be synced</comment>
-        <translation>Bestand is vergrendeld, waardoor het niet kan worden gesynchroniseerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadv1.cpp" line="235"/>
@@ -5512,13 +5495,13 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/gui/settingsdialog.cpp" line="186"/>
         <source>Advanced</source>
-        <translation>Geavanceerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/settingsdialog.cpp" line="190"/>
         <source>Info</source>
         <extracomment>Name of the Info settings page.</extracomment>
-        <translation>Info</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/settingsdialog.cpp" line="383"/>
@@ -5540,17 +5523,17 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="559"/>
         <source>%1 days</source>
-        <translation>%1 dagen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="561"/>
         <source>%1 day</source>
-        <translation>%1 dag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="562"/>
         <source>Today</source>
-        <translation>Vandaag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="737"/>
@@ -5566,7 +5549,7 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="749"/>
         <source>Link share</source>
-        <translation>Deellink</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="751"/>
@@ -5639,77 +5622,77 @@ Merk op dat het gebruik van logging-opdrachtregel opties deze instelling zal ove
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="235"/>
         <source>Lock File</source>
-        <translation>Vergrendel bestand</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="236"/>
         <source>Unlock File</source>
-        <translation>Ontgrendel bestand</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="237"/>
         <source>Share Options</source>
-        <translation>Deelopties</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="238"/>
         <source>Open in Browser</source>
-        <translation>Open in browser</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="239"/>
         <source>Copy Internal Link</source>
-        <translation>Kopieer interne link</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="240"/>
         <source>File Actions</source>
-        <translation>Bestandsacties</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="241"/>
         <source>Leave This Share</source>
-        <translation>Deze deling verlaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="242"/>
         <source>Apply Labels</source>
-        <translation>Labels toepassen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="243"/>
         <source>Resolve Conflict …</source>
-        <translation>Conflict oplossen …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="244"/>
         <source>Move and Rename …</source>
-        <translation>Verplaatsen en hernoemen …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="245"/>
         <source>Move, Rename and Upload …</source>
-        <translation>Verplaatsen, hernoemen en uploaden …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="246"/>
         <source>Delete Local Changes</source>
-        <translation>Verwijder lokale aanpassingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="247"/>
         <source>Move and Upload …</source>
-        <translation>Verplaatsen en uploaden …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="248"/>
         <source>Copy Private Link to Clipboard</source>
-        <translation>Privélink naar klembord kopiëren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="249"/>
         <source>Send Private Link by Email …</source>
-        <translation>Privélink per e-mail versturen …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="652"/>
@@ -5748,7 +5731,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="224"/>
         <source>File actions</source>
-        <translation>Bestandsacties</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="1282"/>
@@ -5796,12 +5779,12 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="1412"/>
         <source>Expires in %1 minutes</source>
         <comment>remaining time before lock expires</comment>
-        <translation><numerusform>Verloopt over %1 minuut</numerusform><numerusform>Verloopt over %1 minuten</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="226"/>
         <source>Apply labels</source>
-        <translation>Labels toepassen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="227"/>
@@ -6135,7 +6118,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/common/syncjournaldb.cpp" line="1078"/>
         <source>Failed to connect database.</source>
-        <translation>Kan geen verbinding maken met de database.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6152,18 +6135,18 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="164"/>
         <location filename="../src/gui/tray/usermodel.cpp" line="1574"/>
         <source>You need to accept the terms of service</source>
-        <translation>Je moet de servicevoorwaarden accepteren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="175"/>
         <location filename="../src/gui/tray/usermodel.cpp" line="1566"/>
         <source>Reauthorization required</source>
-        <translation>Opnieuw autoriseren vereist</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="176"/>
         <source>Please grant access to your sync folders</source>
-        <translation>Verleen toegang tot je synchronisatiemappen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="237"/>
@@ -6234,7 +6217,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="482"/>
         <source>No synchronisation configured</source>
-        <translation>Geen synchronisatie geconfigureerd</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6256,7 +6239,7 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/systray.cpp" line="573"/>
         <source>Open %1 Desktop</source>
         <comment>Open Nextcloud main window. Placeholer will be the application name. Please keep it.</comment>
-        <translation>Open %1 Desktop</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/systray.cpp" line="576"/>
@@ -6301,7 +6284,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="923"/>
         <source>Quit</source>
-        <translation>Stoppen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6310,7 +6293,7 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/libsync/theme.cpp" line="471"/>
         <source>%1 Desktop Client Version %2</source>
         <comment>%1 is application name. %2 is the human version string.</comment>
-        <translation>%1 Desktopclient versie %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/theme.cpp" line="688"/>
@@ -6331,12 +6314,12 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="130"/>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="156"/>
         <source>People search is unavailable.</source>
-        <translation>Personen zoeken is niet beschikbaar.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="192"/>
         <source>Could not load people. Try again.</source>
-        <translation>Kan personen niet laden. Probeer het opnieuw.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6348,7 +6331,7 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="320"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="617"/>
         <source>Search is unavailable while this account is offline.</source>
-        <translation>Zoeken is niet beschikbaar terwijl dit account offline is.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="457"/>
@@ -6374,87 +6357,87 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="613"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="660"/>
         <source>Failed to fetch search providers.</source>
-        <translation>Kan zoekbronnen niet ophalen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="737"/>
         <source>No search providers are available.</source>
-        <translation>Er zijn geen zoekbronnen beschikbaar.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="771"/>
         <source>Search cleared</source>
-        <translation>Zoekopdracht gewist</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="811"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1314"/>
         <source>Searching</source>
-        <translation>Zoeken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1033"/>
         <source>Partial matches</source>
-        <translation>Gedeeltelijke overeenkomsten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1302"/>
         <source>Search failed for all available sources. Please try again.</source>
-        <translation>Zoeken is mislukt voor alle beschikbare bronnen. Probeer het opnieuw.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1325"/>
         <source>%1 results in %2</source>
         <extracomment>%1 is the number of search results. %2 is the search provider name, for example &quot;Files&quot;.</extracomment>
-        <translation>%1 resultaten in %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1327"/>
         <source>No matching results</source>
-        <translation>Geen overeenkomende resultaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1330"/>
         <source>%1 results. Some sources are unavailable.</source>
         <extracomment>%1 is the number of search results.</extracomment>
-        <translation>%1 resultaten. Sommige bronnen zijn niet beschikbaar.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1333"/>
         <source>%1 results</source>
         <extracomment>%1 is the number of search results.</extracomment>
-        <translation>%1 resultaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1507"/>
         <source>Today</source>
-        <translation>Vandaag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1510"/>
         <source>Last 7 days</source>
-        <translation>Afgelopen 7 dagen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1513"/>
         <source>Last 30 days</source>
-        <translation>Afgelopen 30 dagen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1517"/>
         <source>This year</source>
-        <translation>Dit jaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1521"/>
         <source>Last year</source>
-        <translation>Vorig jaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1542"/>
         <source>%1 – %2</source>
         <extracomment>%1 is the start date and %2 is the end date of a custom search date range. Both use the locale's short date format.</extracomment>
-        <translation>%1 – %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6516,12 +6499,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="441"/>
         <source>End-to-end certificate needs to be migrated to a new one</source>
-        <translation>Begin-tot-eind certificaat moet worden gemigreerd naar een nieuw certificaat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="443"/>
         <source>Trigger the migration</source>
-        <translation>Migratie starten</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/tray/usermodel.cpp" line="540"/>
@@ -6532,27 +6515,27 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/tray/usermodel.cpp" line="783"/>
         <location filename="../src/gui/tray/usermodel.cpp" line="822"/>
         <source>“%1” was not synchronized</source>
-        <translation>“%1” is niet gesynchroniseerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="824"/>
         <source>Insufficient storage on the server. The file requires %1 but only %2 are available.</source>
-        <translation>Onvoldoende opslagruimte op de server. Het bestand vereist %1, maar er is slechts %2 beschikbaar.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="827"/>
         <source>Insufficient storage on the server. The file requires %1.</source>
-        <translation>Onvoldoende opslagruimte op de server. Het bestand vereist %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="830"/>
         <source>Insufficient storage on the server.</source>
-        <translation>Onvoldoende opslagruimte op de server.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="866"/>
         <source>There is insufficient space available on the server for some uploads.</source>
-        <translation>Onvoldoende schijfruimte op de server voor sommige uploads.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="882"/>
@@ -6574,57 +6557,57 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1558"/>
         <source>Sync conflicts</source>
-        <translation>Synchronisatieconflicten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1701"/>
         <source>Public Share Link</source>
-        <translation>Openbare deellink</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1918"/>
         <source>Quota is updated; %1 percent of the total space is used.</source>
-        <translation>Quotum is bijgewerkt; %1 procent van de totale ruimte is in gebruik.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1938"/>
         <source>Quota Warning - %1 percent or more storage in use</source>
-        <translation>Quotumwaarschuwing - %1 procent of meer van de opslag in gebruik</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1968"/>
         <source>Assistant is not available for this account.</source>
-        <translation>Assistent is niet beschikbaar voor dit account.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1974"/>
         <source>Assistant is already processing a request.</source>
-        <translation>Assistent verwerkt al een verzoek.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2011"/>
         <source>Sending your request …</source>
-        <translation>Je verzoek wordt verstuurd …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2084"/>
         <source>No response yet. Please try again later.</source>
-        <translation>Nog geen antwoord. Probeer het later opnieuw.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2103"/>
         <source>No supported assistant task types were returned.</source>
-        <translation>Er zijn geen ondersteunde assistent-taaktypen ontvangen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2185"/>
         <source>Waiting for the assistant response…</source>
-        <translation>Wachten op het antwoord van de assistent…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2207"/>
         <source>Assistant request failed (%1).</source>
-        <translation>Verzoek aan de assistent mislukt (%1).</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6652,12 +6635,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2390"/>
         <source>Leave share</source>
-        <translation>Deling verlaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2390"/>
         <source>Remove account</source>
-        <translation>Account verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6733,17 +6716,17 @@ Server antwoordde met fout: %2</translation>
     <message numerus="yes">
         <location filename="../src/gui/userstatusselectormodel.cpp" line="506"/>
         <source>%n minute(s)</source>
-        <translation><numerusform>%n minuut</numerusform><numerusform>%n minuten</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/userstatusselectormodel.cpp" line="509"/>
         <source>%n hour(s)</source>
-        <translation><numerusform>%n uur</numerusform><numerusform>%n uur</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/userstatusselectormodel.cpp" line="512"/>
         <source>%n day(s)</source>
-        <translation><numerusform>%n dag</numerusform><numerusform>%n dagen</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
 </context>
 <context>
@@ -6751,17 +6734,17 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/common/vfs.cpp" line="70"/>
         <source>Please choose a different location. %1 is a drive. It doesn&apos;t support virtual files.</source>
-        <translation>Kies een andere locatie. %1 is een station. Dit ondersteunt geen virtuele bestanden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/common/vfs.cpp" line="74"/>
         <source>Please choose a different location. %1 isn&apos;t a NTFS file system. It doesn&apos;t support virtual files.</source>
-        <translation>Kies een andere locatie. %1 is geen NTFS-bestandssysteem. Dit ondersteunt geen virtuele bestanden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/common/vfs.cpp" line="78"/>
         <source>Please choose a different location. %1 is a network drive. It doesn&apos;t support virtual files.</source>
-        <translation>Kies een andere locatie. %1 is een netwerkstation. Dit ondersteunt geen virtuele bestanden.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6779,7 +6762,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/vfsdownloaderrordialog.ui" line="39"/>
         <source>Could not be downloaded</source>
-        <translation>Kon niet worden gedownload</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/vfsdownloaderrordialog.ui" line="61"/>
@@ -6858,38 +6841,38 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="320"/>
         <source>Terms of service</source>
-        <translation>Servicevoorwaarden</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="321"/>
         <source>Your account %1 requires you to accept the terms of service of your server. You will be redirected to %2 to acknowledge that you have read it and agrees with it.</source>
-        <translation>Je account %1 vereist dat je de servicevoorwaarden van je server accepteert. Je wordt doorgestuurd naar %2 om te bevestigen dat je deze hebt gelezen en ermee akkoord gaat.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="512"/>
         <source>%1: %2</source>
         <extracomment>Example text: &quot;Nextcloud: Syncing 25MB (3 minutes left)&quot; (%1 is the folder name to be synced, %2 a status message for that folder)</extracomment>
-        <translation>%1: %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="516"/>
         <source>macOS VFS for %1: Sync is running.</source>
-        <translation>macOS VFS voor %1: synchronisatie loopt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="519"/>
         <source>macOS VFS for %1: Last sync was successful.</source>
-        <translation>macOS VFS voor %1: laatste synchronisatie was geslaagd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="522"/>
         <source>macOS VFS for %1: A problem was encountered.</source>
-        <translation>macOS VFS voor %1: er is een probleem opgetreden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="525"/>
         <source>macOS VFS for %1: An error was encountered.</source>
-        <translation>macOS VFS voor %1: er is een fout opgetreden.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="591"/>
@@ -6904,17 +6887,17 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="845"/>
         <source>Select new location …</source>
-        <translation>Nieuwe locatie selecteren …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="917"/>
         <source>Internal link copied</source>
-        <translation>Interne link gekopieerd</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="917"/>
         <source>The internal link has been copied to the clipboard.</source>
-        <translation>De interne link is naar het klembord gekopieerd.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="424"/>
@@ -6945,77 +6928,77 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="77"/>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="80"/>
         <source>Proxy settings</source>
-        <translation>Proxy-instellingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="88"/>
         <source>No proxy</source>
-        <translation>Geen proxy</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="98"/>
         <source>Use system proxy</source>
-        <translation>Gebruik systeem proxy</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="108"/>
         <source>Manually specify proxy</source>
-        <translation>Proxy handmatig opgeven</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="123"/>
         <source>HTTP(S) proxy</source>
-        <translation>HTTP(S) proxy</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="123"/>
         <source>SOCKS5 proxy</source>
-        <translation>SOCKS5 proxy</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="127"/>
         <source>Proxy type</source>
-        <translation>Proxytype</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="138"/>
         <source>Hostname of proxy server</source>
-        <translation>Hostnaam van proxyserver</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="150"/>
         <source>Proxy port</source>
-        <translation>Proxypoort</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="159"/>
         <source>Proxy server requires authentication</source>
-        <translation>Proxyserver heeft verificatie nodig</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="175"/>
         <source>Username for proxy server</source>
-        <translation>Gebruikersnaam voor proxyserver</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="182"/>
         <source>Password for proxy server</source>
-        <translation>Wachtwoord voor proxyserver</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="191"/>
         <source>Note: proxy settings have no effects for accounts on localhost</source>
-        <translation>Let op: proxy-instellingen hebben geen effect voor accounts op localhost</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="208"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="215"/>
         <source>Done</source>
-        <translation>Klaar</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7046,13 +7029,13 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/common/utility.cpp" line="418"/>
         <source>1min</source>
         <comment>one minute after activity date and time</comment>
-        <translation>1 min</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="421"/>
         <source>%nmin</source>
         <comment>delay in minutes after an activity</comment>
-        <translation><numerusform>%n min</numerusform><numerusform>%n min</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/common/utility.cpp" line="425"/>
@@ -7085,23 +7068,23 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="192"/>
         <source>Could not create debug archive in temporary location!</source>
-        <translation>Kan foutopsporingsarchief niet aanmaken op de tijdelijke locatie!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="204"/>
         <source>Could not remove existing file at destination!</source>
-        <translation>Kan bestaand bestand op de bestemming niet verwijderen!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="216"/>
         <source>Could not move debug archive to selected location!</source>
-        <translation>Kan foutopsporingsarchief niet naar de geselecteerde locatie verplaatsen!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="361"/>
         <source>Answer</source>
         <extracomment>Action for answering an incoming Talk call.</extracomment>
-        <translation>Antwoord</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1379"/>
@@ -7131,142 +7114,142 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/libsync/filesystem.cpp" line="576"/>
         <source>Error deleting the file</source>
-        <translation>Fout bij het verwijderen van het bestand</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/cfapi/cfapiwrapper.cpp" line="62"/>
         <source>Paths beginning with &apos;#&apos; character are not supported in VFS mode.</source>
-        <translation>Paden die beginnen met het teken &apos;#&apos; worden niet ondersteund in VFS-modus.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="478"/>
         <source>We couldn’t process your request. Please try syncing again later. If this keeps happening, contact your server administrator for help.</source>
-        <translation>We konden je verzoek niet verwerken. Probeer later opnieuw te synchroniseren. Neem contact op met je serverbeheerder als dit blijft gebeuren.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="481"/>
         <source>You need to sign in to continue. If you have trouble with your credentials, please reach out to your server administrator.</source>
-        <translation>Je moet inloggen om door te gaan. Neem contact op met je serverbeheerder als je problemen hebt met je inloggegevens.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="484"/>
         <source>You don’t have access to this resource. If you think this is a mistake, please contact your server administrator.</source>
-        <translation>Je hebt geen toegang tot deze bron. Neem contact op met je serverbeheerder als je denkt dat dit een vergissing is.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="487"/>
         <source>We couldn’t find what you were looking for. It might have been moved or deleted. If you need help, contact your server administrator.</source>
-        <translation>We konden niet vinden wat je zocht. Het is mogelijk verplaatst of verwijderd. Neem contact op met je serverbeheerder als je hulp nodig hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="490"/>
         <source>It seems you are using a proxy that required authentication. Please check your proxy settings and credentials. If you need help, contact your server administrator.</source>
-        <translation>Het lijkt erop dat je een proxy gebruikt die authenticatie vereist. Controleer je proxy-instellingen en inloggegevens. Neem contact op met je serverbeheerder als je hulp nodig hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="493"/>
         <source>The request is taking longer than usual. Please try syncing again. If it still doesn’t work, reach out to your server administrator.</source>
-        <translation>Het verzoek duurt langer dan normaal. Probeer opnieuw te synchroniseren. Neem contact op met je serverbeheerder als het nog steeds niet werkt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="496"/>
         <source>Server files changed while you were working. Please try syncing again. Contact your server administrator if the issue persists.</source>
-        <translation>Bestanden op de server zijn gewijzigd terwijl je aan het werk was. Probeer opnieuw te synchroniseren. Neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="499"/>
         <source>This folder or file isn’t available anymore. If you need assistance, please contact your server administrator.</source>
-        <translation>Deze map of dit bestand is niet meer beschikbaar. Neem contact op met je serverbeheerder als je hulp nodig hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="502"/>
         <source>The request could not be completed because some required conditions were not met. Please try syncing again later. If you need assistance, please contact your server administrator.</source>
-        <translation>Het verzoek kon niet worden voltooid omdat niet aan enkele vereiste voorwaarden is voldaan. Probeer later opnieuw te synchroniseren. Neem contact op met je serverbeheerder als je hulp nodig hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="505"/>
         <source>The file is too big to upload. You might need to choose a smaller file or contact your server administrator for assistance.</source>
-        <translation>Het bestand is te groot om te uploaden. Kies een kleiner bestand of neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="508"/>
         <source>The address used to make the request is too long for the server to handle. Please try shortening the information you’re sending or contact your server administrator for assistance.</source>
-        <translation>Het adres van het verzoek is te lang om door de server te worden verwerkt. Probeer de gegevens die je verstuurt in te korten of neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="511"/>
         <source>This file type isn’t supported. Please contact your server administrator for assistance.</source>
-        <translation>Dit bestandstype wordt niet ondersteund. Neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="514"/>
         <source>The server couldn’t process your request because some information was incorrect or incomplete. Please try syncing again later, or contact your server administrator for assistance.</source>
-        <translation>De server kon je verzoek niet verwerken omdat sommige gegevens onjuist of onvolledig waren. Probeer later opnieuw te synchroniseren of neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="517"/>
         <source>The resource you are trying to access is currently locked and cannot be modified. Please try changing it later, or contact your server administrator for assistance.</source>
-        <translation>De bron die je probeert te openen is momenteel vergrendeld en kan niet worden gewijzigd. Probeer het later te wijzigen of neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="520"/>
         <source>This request could not be completed because it is missing some required conditions. Please try again later, or contact your server administrator for help.</source>
-        <translation>Dit verzoek kon niet worden voltooid omdat enkele vereiste voorwaarden ontbreken. Probeer het later opnieuw of neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="523"/>
         <source>You made too many requests. Please wait and try again. If you keep seeing this, your server administrator can help.</source>
-        <translation>Je hebt te veel verzoeken gedaan. Wacht even en probeer het opnieuw. Als je dit blijft zien, kan je serverbeheerder je helpen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="526"/>
         <source>Something went wrong on the server. Please try syncing again later, or contact your server administrator if the issue persists.</source>
-        <translation>Er is iets misgegaan op de server. Probeer later opnieuw te synchroniseren of neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="529"/>
         <source>The server does not recognize the request method. Please contact your server administrator for help.</source>
-        <translation>De server herkent de verzoekmethode niet. Neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="532"/>
         <source>We’re having trouble connecting to the server. Please try again soon. If the issue persists, your server administrator can help you.</source>
-        <translation>We hebben problemen met het verbinden met de server. Probeer het binnenkort opnieuw. Als het probleem aanhoudt, kan je serverbeheerder je helpen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="535"/>
         <source>The server is busy right now. Please try connecting again in a few minutes or contact your server administrator if it’s urgent.</source>
-        <translation>De server is momenteel bezet. Probeer over een paar minuten opnieuw verbinding te maken of neem contact op met je serverbeheerder als het dringend is.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="538"/>
         <source>It’s taking too long to connect to the server. Please try again later. If you need help, contact your server administrator.</source>
-        <translation>Het verbinden met de server duurt te lang. Probeer het later opnieuw. Neem contact op met je serverbeheerder als je hulp nodig hebt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="541"/>
         <source>The server does not support the version of the connection being used. Contact your server administrator for help.</source>
-        <translation>De server ondersteunt de gebruikte versie van de verbinding niet. Neem contact op met je serverbeheerder voor hulp.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="544"/>
         <source>The server does not have enough space to complete your request. Please check how much quota your user has by contacting your server administrator.</source>
-        <translation>De server heeft niet genoeg ruimte om je verzoek te voltooien. Vraag je serverbeheerder hoeveel quotum je gebruiker heeft.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="547"/>
         <source>Your network needs extra authentication. Please check your connection. Contact your server administrator for help if the issue persists.</source>
-        <translation>Je netwerk vereist extra authenticatie. Controleer je verbinding. Neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="550"/>
         <source>You don’t have permission to access this resource. If you believe this is an error, contact your server administrator to ask for assistance.</source>
-        <translation>Je hebt geen toestemming om deze bron te openen. Neem contact op met je serverbeheerder voor hulp als je denkt dat dit een fout is.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="553"/>
         <source>An unexpected error occurred. Please try syncing again or contact your server administrator if the issue continues.</source>
-        <translation>Er is een onverwachte fout opgetreden. Probeer opnieuw te synchroniseren of neem contact op met je serverbeheerder als het probleem aanhoudt.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7274,17 +7257,17 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="51"/>
         <source>Permissions for %1</source>
-        <translation>Rechten voor %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="51"/>
         <source>Recipient permissions</source>
-        <translation>Rechten van ontvanger</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="90"/>
         <source>Close</source>
-        <translation>Sluiten</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7292,12 +7275,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/sharing/RecipientSearchField.qml" line="48"/>
         <source>Search for recipients</source>
-        <translation>Ontvangers zoeken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientSearchField.qml" line="48"/>
         <source>Sharing is not available for this folder</source>
-        <translation>Delen is niet beschikbaar voor deze map</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7311,7 +7294,7 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/ResolveConflictsDialog.qml" line="53"/>
         <source>%1 files in conflict</source>
         <comment>indicate the number of conflicts to resolve</comment>
-        <translation><numerusform>%1 bestand met conflict</numerusform><numerusform>%1 bestanden met conflict</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/ResolveConflictsDialog.qml" line="60"/>
@@ -7347,54 +7330,54 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/accountsettings.cpp" line="186"/>
         <source>Search</source>
         <extracomment>Name of the Search feature.</extracomment>
-        <translation>Zoeken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="125"/>
         <source>Search is available when this account is connected</source>
-        <translation>Zoeken is beschikbaar wanneer dit account verbonden is</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="126"/>
         <source>Search files, messages, events …</source>
-        <translation>Zoeken in bestanden, berichten, afspraken …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="150"/>
         <source>Search results list</source>
-        <translation>Lijst met zoekresultaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="171"/>
         <source>Remove %1 filter</source>
         <extracomment>%1 is an active search filter label, such as a provider name, date range, or person name.</extracomment>
-        <translation>Filter %1 verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="195"/>
         <location filename="../src/gui/search/SearchWindow.qml" line="264"/>
         <source>Retry</source>
-        <translation>Opnieuw proberen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="228"/>
         <source>Search results</source>
-        <translation>Zoekresultaten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="263"/>
         <source>Some sources unavailable</source>
-        <translation>Sommige bronnen niet beschikbaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="271"/>
         <source>Less from connected services</source>
-        <translation>Minder uit verbonden diensten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="271"/>
         <source>More from connected services</source>
-        <translation>Meer uit verbonden diensten</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7402,22 +7385,22 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="29"/>
         <source>Log in to %1</source>
-        <translation>Inloggen bij %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="38"/>
         <source>Enter the link to your %1 web interface from the browser or the link to a folder shared with you.</source>
-        <translation>Voer de link naar je %1-webinterface uit de browser in, of de link naar een map die met je is gedeeld.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="181"/>
         <source>Log in</source>
-        <translation>Inloggen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="196"/>
         <source>Server address</source>
-        <translation>Serveradres</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7425,7 +7408,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/sharing/ShareAdvancedSettingsPage.qml" line="71"/>
         <source>No advanced settings are available for this share.</source>
-        <translation>Er zijn geen geavanceerde instellingen beschikbaar voor deze deling.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7441,37 +7424,37 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="115"/>
         <source>Changes to this share are applied immediately.</source>
-        <translation>Wijzigingen in deze deling worden direct toegepast.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="125"/>
         <source>Delete share</source>
-        <translation>Deling verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="137"/>
         <source>Close</source>
-        <translation>Sluiten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="143"/>
         <source>Cancelling…</source>
-        <translation>Annuleren…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="143"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="151"/>
         <source>Saving…</source>
-        <translation>Opslaan…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="151"/>
         <source>Save</source>
-        <translation>Opslaan</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7520,7 +7503,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/filedetails/ShareDetailsPage.qml" line="459"/>
         <source>Password protection</source>
-        <translation>Wachtwoordbeveiliging</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/ShareDetailsPage.qml" line="569"/>
@@ -7535,7 +7518,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/filedetails/ShareDetailsPage.qml" line="700"/>
         <source>Enter a note for the recipient</source>
-        <translation>Voer een notitie in voor de ontvanger</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/ShareDetailsPage.qml" line="721"/>
@@ -7560,52 +7543,52 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="119"/>
         <source>Added by %1</source>
-        <translation>Toegevoegd door %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="138"/>
         <source>Configure recipient permissions</source>
-        <translation>Rechten van ontvanger configureren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="159"/>
         <source>Copy recipient link</source>
-        <translation>Link van ontvanger kopiëren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="175"/>
         <source>Regenerate recipient link</source>
-        <translation>Link van ontvanger opnieuw genereren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="175"/>
         <source>Generate recipient link</source>
-        <translation>Link voor ontvanger genereren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="193"/>
         <source>Remove recipient</source>
-        <translation>Ontvanger verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="223"/>
         <source>Can view</source>
-        <translation>Kan bekijken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="227"/>
         <source>Can edit</source>
-        <translation>Kan bewerken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="231"/>
         <source>Custom permissions</source>
-        <translation>Aangepaste rechten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="273"/>
         <source>Sharing settings</source>
-        <translation>Deelinstellingen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7614,51 +7597,51 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="43"/>
         <source>Share &quot;%1&quot;</source>
         <extracomment>%1 is the name of the item. &quot;Share&quot; is a verb.</extracomment>
-        <translation>&quot;%1&quot; delen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="36"/>
         <source>File</source>
         <extracomment>Generic fallback name for a shared item when its name is unavailable.</extracomment>
-        <translation>Bestand</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="65"/>
         <source>Share settings</source>
         <extracomment>&quot;Share&quot; is a noun referring to the share whose settings are shown.</extracomment>
-        <translation>Deelinstellingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="79"/>
         <source>Share with %1</source>
         <extracomment>%1 is a list of recipient names. &quot;Share&quot; is a verb.</extracomment>
-        <translation>Delen met %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="82"/>
         <source>New share</source>
         <extracomment>&quot;Share&quot; is a noun referring to a newly created share.</extracomment>
-        <translation>Nieuwe deling</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="185"/>
         <source>Back to share details</source>
-        <translation>Terug naar details van deling</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="185"/>
         <source>Back to shares</source>
-        <translation>Terug naar delingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="205"/>
         <source>Sharing settings</source>
-        <translation>Deelinstellingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="237"/>
         <source>Advanced sharing settings</source>
-        <translation>Geavanceerde deelinstellingen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7666,28 +7649,28 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="78"/>
         <source>Creating share…</source>
-        <translation>Deling aanmaken…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="150"/>
         <source>Internal link</source>
-        <translation>Interne link</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="151"/>
         <source>For people who already have access</source>
-        <translation>Voor personen die al toegang hebben</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="153"/>
         <source>Copy internal link</source>
-        <translation>Kopieer interne link</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="164"/>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="167"/>
         <source>Create public link</source>
-        <translation>Openbare link aanmaken</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7696,44 +7679,44 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/sharing/ShareRow.qml" line="49"/>
         <source>Share link</source>
         <extracomment>&quot;Share link&quot; is a noun phrase referring to a public link that grants access to the shared item.</extracomment>
-        <translation>Deellink</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="56"/>
         <source>Unfinished share</source>
         <extracomment>&quot;Unfinished share&quot; is a noun phrase referring to a share entry that has not been sent yet.</extracomment>
-        <translation>Onvoltooide deling</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="59"/>
         <source>Share</source>
         <extracomment>&quot;Share&quot; is a noun referring to a share entry without a recipient name.</extracomment>
-        <translation>Delen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="69"/>
         <source>Not active — select to finish</source>
-        <translation>Niet actief — selecteer om te voltooien</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/sharing/ShareRow.qml" line="74"/>
         <source>%n recipient(s)</source>
-        <translation><numerusform>%n ontvanger(s)</numerusform><numerusform>%n ontvanger(s)</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="91"/>
         <source>Copy public link</source>
-        <translation>Openbare link kopiëren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="104"/>
         <source>Configure share</source>
-        <translation>Deling configureren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="120"/>
         <source>Delete share</source>
-        <translation>Deling verwijderen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7751,12 +7734,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/filedetails/ShareView.qml" line="148"/>
         <source>Shared with you by %1</source>
-        <translation>Met je gedeeld door %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/ShareView.qml" line="154"/>
         <source>Expires in %1</source>
-        <translation>Verloopt over %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/ShareView.qml" line="304"/>
@@ -7792,47 +7775,47 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>Virtual files</source>
-        <translation>Virtuele bestanden</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>File Provider</source>
-        <translation>File Provider</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>Virtual files (beta)</source>
-        <translation>Virtuele bestanden (bèta)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="92"/>
         <source>Download files on-demand. This feature is in an early preview. Recommended only for testing.</source>
-        <translation>Bestanden op aanvraag downloaden. Deze functie is een vroege preview. Alleen aanbevolen om te testen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="93"/>
         <source>Download files on-demand</source>
-        <translation>Bestanden op aanvraag downloaden</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="101"/>
         <source>Synchronize everything</source>
-        <translation>Alles synchroniseren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="110"/>
         <source>Choose what to sync</source>
-        <translation>Kies wat je wilt synchroniseren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="124"/>
         <source>Local sync folder</source>
-        <translation>Lokale synchronisatiemap</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="156"/>
         <source>Choose</source>
-        <translation>Kies</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7850,7 +7833,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/activity/qml/SyncStatus.qml" line="141"/>
         <source>Open browser</source>
-        <translation>Browser openen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/qml/SyncStatus.qml" line="152"/>
@@ -7876,47 +7859,47 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="596"/>
         <source>No apps available</source>
-        <translation>Geen apps beschikbaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="636"/>
         <source>Notifications</source>
-        <translation>Meldingen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="660"/>
         <source>Open</source>
-        <translation>Openen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="673"/>
         <source>Recent activity</source>
-        <translation>Recente activiteit</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="680"/>
         <source>No recent activity</source>
-        <translation>Geen recente activiteit</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="698"/>
         <source>More activity…</source>
-        <translation>Meer activiteit…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="767"/>
         <source>Resolve: %1</source>
-        <translation>Oplossen: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="774"/>
         <source>User status</source>
-        <translation>Gebruikersstatus</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="807"/>
         <source>Search</source>
-        <translation>Zoeken</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7925,7 +7908,7 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="737"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="790"/>
         <source>Local folder</source>
-        <translation>Lokale map</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7933,7 +7916,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="814"/>
         <source>Apps</source>
-        <translation>Apps</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7941,38 +7924,38 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="22"/>
         <source>Custom date range</source>
-        <translation>Aangepast datumbereik</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="34"/>
         <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="40"/>
         <source>Apply</source>
-        <translation>Toepassen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="52"/>
         <source>Start date (YYYY-MM-DD)</source>
-        <translation>Begindatum (JJJJ-MM-DD)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="59"/>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="70"/>
         <source>YYYY-MM-DD</source>
-        <translation>JJJJ-MM-DD</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="63"/>
         <source>End date (YYYY-MM-DD)</source>
-        <translation>Einddatum (JJJJ-MM-DD)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="75"/>
         <source>Enter valid dates with the start date before the end date.</source>
-        <translation>Voer geldige datums in, met de begindatum vóór de einddatum.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7980,12 +7963,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/search/UnifiedSearchDetailHeader.qml" line="28"/>
         <source>Back</source>
-        <translation>Terug</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchDetailHeader.qml" line="35"/>
         <source>Back to all search results</source>
-        <translation>Terug naar alle zoekresultaten</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7994,79 +7977,79 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="51"/>
         <source>Type</source>
         <extracomment>Search filter for selecting a result provider type.</extracomment>
-        <translation>Type</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="58"/>
         <source>Filter by type</source>
-        <translation>Filteren op type</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="103"/>
         <source>Date</source>
         <extracomment>Search filter for restricting results by date.</extracomment>
-        <translation>Datum</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="111"/>
         <source>Filter by date</source>
-        <translation>Filteren op datum</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="112"/>
         <source>No search source supports date filtering</source>
-        <translation>Geen enkele zoekbron ondersteunt filteren op datum</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="123"/>
         <source>Today</source>
-        <translation>Vandaag</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="127"/>
         <source>Last 7 days</source>
-        <translation>Afgelopen 7 dagen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="131"/>
         <source>Last 30 days</source>
-        <translation>Afgelopen 30 dagen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="135"/>
         <source>This year</source>
-        <translation>Dit jaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="139"/>
         <source>Last year</source>
-        <translation>Vorig jaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="144"/>
         <source>Custom range …</source>
-        <translation>Aangepast bereik …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="148"/>
         <source>Clear date</source>
-        <translation>Datum wissen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="160"/>
         <source>People</source>
         <extracomment>Search filter for restricting results to a person.</extracomment>
-        <translation>Personen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="168"/>
         <source>Filter by person</source>
-        <translation>Filteren op persoon</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="169"/>
         <source>No search source supports people filtering</source>
-        <translation>Geen enkele zoekbron ondersteunt filteren op personen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8079,12 +8062,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/search/UnifiedSearchInputContainer.qml" line="85"/>
         <source>Clear search</source>
-        <translation>Zoekopdracht wissen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchInputContainer.qml" line="86"/>
         <source>Keeps the active filters</source>
-        <translation>Behoudt de actieve filters</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8092,12 +8075,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPeoplePopup.qml" line="45"/>
         <source>Search people</source>
-        <translation>Personen zoeken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPeoplePopup.qml" line="57"/>
         <source>Retry</source>
-        <translation>Opnieuw proberen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8105,7 +8088,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPlaceholderView.qml" line="31"/>
         <source>Start typing to search</source>
-        <translation>Begin met typen om te zoeken</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8114,27 +8097,27 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="84"/>
         <source>More from %1  →</source>
         <extracomment>%1 is the name of a search provider, for example &quot;Files&quot;.</extracomment>
-        <translation>Meer uit %1  →</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="131"/>
         <source>Partial matches</source>
-        <translation>Gedeeltelijke overeenkomsten</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="194"/>
         <source>Loading more results …</source>
-        <translation>Meer resultaten laden …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="196"/>
         <source>Retry loading more results</source>
-        <translation>Opnieuw proberen meer resultaten te laden</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="196"/>
         <source>Load more results</source>
-        <translation>Meer resultaten laden</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8183,12 +8166,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/urischemehandler.cpp" line="124"/>
         <source>Could not handle link</source>
-        <translation>Kan link niet verwerken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/urischemehandler.cpp" line="192"/>
         <source>Adding another account is not allowed in this client.</source>
-        <translation>Het toevoegen van een ander account is niet toegestaan in deze client.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8197,79 +8180,79 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/UserStatusWindow.qml" line="22"/>
         <location filename="../src/gui/accountsettings.cpp" line="184"/>
         <source>Online status</source>
-        <translation>Onlinestatus</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="99"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="213"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="225"/>
         <source>Online</source>
-        <translation>Online</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="108"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="215"/>
         <source>Away</source>
-        <translation>Afwezig</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="118"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="217"/>
         <source>Busy</source>
-        <translation>Bezet</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="127"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="219"/>
         <source>Do not disturb</source>
-        <translation>Niet storen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="128"/>
         <source>Mute all notifications</source>
-        <translation>Alle meldingen dempen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="139"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="221"/>
         <source>Invisible</source>
-        <translation>Onzichtbaar</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="140"/>
         <source>Appear offline</source>
-        <translation>Offline weergeven</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="156"/>
         <source>Status message</source>
-        <translation>Statusbericht</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="182"/>
         <source>Choose emoji</source>
-        <translation>Emoji kiezen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="204"/>
         <source>What is your status?</source>
-        <translation>Wat is je status?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="290"/>
         <location filename="../src/gui/UserStatusWindow.qml" line="311"/>
         <source>Clear status after</source>
-        <translation>Status wissen na</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="343"/>
         <source>Clear status message</source>
-        <translation>Statusbericht wissen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="354"/>
         <source>Set status message</source>
-        <translation>Statusbericht instellen</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8278,7 +8261,7 @@ Server antwoordde met fout: %2</translation>
         <location filename="../src/gui/UserStatusWindowPredefinedStatusRow.qml" line="30"/>
         <source>%1, resets after %2</source>
         <extracomment>%1 is the status text and %2 is a time string.</extracomment>
-        <translation>%1, wordt gewist na %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8311,32 +8294,32 @@ Server antwoordde met fout: %2</translation>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="289"/>
         <source>%n year(s)</source>
-        <translation><numerusform>%n jaar</numerusform><numerusform>%n jaar</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="290"/>
         <source>%n month(s)</source>
-        <translation><numerusform>%n maand</numerusform><numerusform>%n maanden</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="291"/>
         <source>%n day(s)</source>
-        <translation><numerusform>%n dag</numerusform><numerusform>%n dagen</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="292"/>
         <source>%n hour(s)</source>
-        <translation><numerusform>%n uur</numerusform><numerusform>%n uur</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="293"/>
         <source>%n minute(s)</source>
-        <translation><numerusform>%n minuut</numerusform><numerusform>%n minuten</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="294"/>
         <source>%n second(s)</source>
-        <translation><numerusform>%n seconde</numerusform><numerusform>%n seconden</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
 </context>
 <context>
@@ -8363,7 +8346,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/WindowAccountHeader.qml" line="63"/>
         <source>Account avatar</source>
-        <translation>Accountavatar</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8459,7 +8442,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/libsync/progressdispatcher.cpp" line="56"/>
         <source>Updated end-to-end encryption metadata</source>
-        <translation>Metadata van begin-tot-eind versleuteling bijgewerkt</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/progressdispatcher.cpp" line="59"/>
@@ -8505,7 +8488,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/libsync/progressdispatcher.cpp" line="92"/>
         <source>Updating end-to-end encryption metadata</source>
-        <translation>Metadata van begin-tot-eind versleuteling bijwerken</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8611,7 +8594,7 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="109"/>
         <source>Make Always Available Locally</source>
-        <translation>Altijd lokaal beschikbaar maken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="117"/>
@@ -8621,12 +8604,12 @@ Server antwoordde met fout: %2</translation>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="119"/>
         <source>Free Up Local Space</source>
-        <translation>Lokale ruimte vrijmaken</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="143"/>
         <source>Enable experimental feature?</source>
-        <translation>Experimentele functie inschakelen?</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="144"/>
@@ -8637,23 +8620,17 @@ The virtual files mode is mutually exclusive with selective sync. Currently unse
 Switching to this mode will abort any currently running synchronization.
 
 This is a new, experimental mode. If you decide to use it, please report any issues that come up.</source>
-        <translation>Wanneer de modus &quot;virtuele bestanden&quot; is ingeschakeld, worden in eerste instantie geen bestanden gedownload. In plaats daarvan wordt voor elk bestand op de server een klein &quot;%1&quot;-bestand aangemaakt. De inhoud kan worden gedownload door deze bestanden te openen of via hun contextmenu.
-
-De modus virtuele bestanden is niet te combineren met selectieve synchronisatie. Momenteel niet-geselecteerde mappen worden omgezet naar alleen-online-mappen en je instellingen voor selectieve synchronisatie worden teruggezet.
-
-Overschakelen naar deze modus breekt een lopende synchronisatie af.
-
-Dit is een nieuwe, experimentele modus. Als je besluit deze te gebruiken, meld dan eventuele problemen.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="159"/>
         <source>Enable experimental placeholder mode</source>
-        <translation>Experimentele placeholder-modus inschakelen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="160"/>
         <source>Stay safe</source>
-        <translation>Blijf veilig</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 </TS>

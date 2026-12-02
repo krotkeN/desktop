@@ -4,7 +4,7 @@
     <message>
         <location filename="../src/gui/wizard/browserreauthcontroller.cpp" line="131"/>
         <source>Unable to open the Browser, please copy the link to your Browser.</source>
-        <translation>تعذّر فتح المتصفح، يرجى نسخ الرابط إلى متصفحك.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -12,94 +12,94 @@
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="135"/>
         <source>Secure connection failed</source>
-        <translation>فشل الاتصال الآمن</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="138"/>
         <source>Connect to %1?</source>
-        <translation>الاتصال بـ %1؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="148"/>
         <source>The secure connection failed. You can retry without encryption, or add a client certificate and try again.</source>
-        <translation>فشل الاتصال الآمن. يمكنك إعادة المحاولة دون تشفير، أو إضافة شهادة عميل والمحاولة مجددًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="149"/>
         <source>The secure connection failed. You can add a client certificate and try again.</source>
-        <translation>فشل الاتصال الآمن. يمكنك إضافة شهادة عميل والمحاولة مجددًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="170"/>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="248"/>
         <location filename="../src/gui/wizard/qml/BrowserAuthFooter.qml" line="20"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="180"/>
         <source>Connect without TLS</source>
-        <translation>الاتصال دون TLS</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="192"/>
         <source>Use client certificate</source>
-        <translation>استخدام شهادة العميل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="249"/>
         <source>Back</source>
-        <translation>رجوع</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="262"/>
         <source>Set up later</source>
-        <translation>الإعداد لاحقًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="273"/>
         <source>Advanced</source>
-        <translation>متقدم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="285"/>
         <source>Sign up</source>
-        <translation>إنشاء حساب</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="297"/>
         <source>Self-host</source>
-        <translation>استضافة ذاتية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="312"/>
         <source>Proxy settings</source>
-        <translation>إعدادات الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BrowserAuthFooter.qml" line="27"/>
         <source>Copy link</source>
-        <translation>نسخ الرابط</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BrowserAuthFooter.qml" line="37"/>
         <source>Open</source>
-        <translation>فتح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="363"/>
         <source>Connect</source>
-        <translation>اتصال</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="365"/>
         <source>Done</source>
-        <translation>تم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="367"/>
         <source>Log in</source>
-        <translation>تسجيل الدخول</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -108,12 +108,12 @@
         <location filename="../src/gui/activity/qml/ActivitiesWindow.qml" line="20"/>
         <location filename="../src/gui/accountsettings.cpp" line="183"/>
         <source>Activities</source>
-        <translation>الأنشطة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/qml/ActivitiesWindow.qml" line="136"/>
         <source>New activities</source>
-        <translation>أنشطة جديدة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -121,12 +121,12 @@
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenu.qml" line="25"/>
         <source>File details</source>
-        <translation>تفاصيل الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenu.qml" line="32"/>
         <source>File actions</source>
-        <translation>إجراءات الملف</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -134,7 +134,7 @@
     <message>
         <location filename="../src/gui/activity/qml/ActivityFileMenuButton.qml" line="34"/>
         <source>Open file details</source>
-        <translation>فتح تفاصيل الملف</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -183,32 +183,32 @@
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="32"/>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="35"/>
         <source>Advanced options</source>
-        <translation>خيارات متقدمة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="44"/>
         <source>Ask before syncing folders larger than</source>
-        <translation>السؤال قبل مزامنة المجلدات الأكبر من</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="62"/>
         <source>Large folder threshold</source>
-        <translation>حدّ المجلدات الكبيرة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="64"/>
         <source>%1 MB</source>
-        <translation>%1 ميغابايت</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="71"/>
         <source>Ask before syncing external storage</source>
-        <translation>السؤال قبل مزامنة وحدات التخزين الخارجية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AdvancedOptionsDialog.qml" line="90"/>
         <source>Done</source>
-        <translation>تم</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -216,22 +216,22 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="44"/>
         <source>New conversation</source>
-        <translation>محادثة جديدة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="70"/>
         <source>Reload conversations</source>
-        <translation>إعادة تحميل المحادثات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="100"/>
         <source>Assistant is thinking…</source>
-        <translation>المساعد يفكّر…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantChatView.qml" line="110"/>
         <source>Retry response generation</source>
-        <translation>إعادة توليد الرد</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -239,12 +239,12 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantConversationPicker.qml" line="24"/>
         <source>No conversation selected</source>
-        <translation>لم يتم تحديد أي محادثة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantConversationPicker.qml" line="27"/>
         <source>Selected conversation</source>
-        <translation>المحادثة المحددة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -253,22 +253,22 @@
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="37"/>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="40"/>
         <source>Delete assistant task?</source>
-        <translation>حذف مهمة المساعد؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="49"/>
         <source>This removes the task from the server.</source>
-        <translation>سيؤدي هذا إلى حذف المهمة من الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="66"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantDeleteTaskDialog.qml" line="73"/>
         <source>Delete</source>
-        <translation>حذف</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -276,7 +276,7 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantMessageList.qml" line="50"/>
         <source>Start a conversation with Nextcloud Assistant.</source>
-        <translation>ابدأ محادثة مع مساعد Nextcloud.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -285,17 +285,17 @@
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="27"/>
         <source>%1 · %2</source>
         <extracomment>%1 is the assistant task status and %2 is the task's date and time in the locale's short format.</extracomment>
-        <translation>%1 · %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="60"/>
         <source>Retry</source>
-        <translation>إعادة المحاولة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskDelegate.qml" line="67"/>
         <source>Delete</source>
-        <translation>حذف</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -303,7 +303,7 @@
     <message>
         <location filename="../src/gui/assistant/qml/AssistantTaskList.qml" line="52"/>
         <source>No assistant tasks for this type.</source>
-        <translation>لا توجد مهام للمساعد من هذا النوع.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -312,7 +312,7 @@
         <location filename="../src/gui/assistant/qml/AssistantTaskTypeDelegate.qml" line="101"/>
         <source>Select assistant task type %1</source>
         <extracomment>%1 is the name of an assistant task type, for example &quot;Chat&quot;.</extracomment>
-        <translation>تحديد نوع مهمة المساعد %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -321,59 +321,59 @@
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="24"/>
         <location filename="../src/gui/accountsettings.cpp" line="185"/>
         <source>Assistant</source>
-        <translation>المساعد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="65"/>
         <source>Type a message</source>
-        <translation>اكتب رسالة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="66"/>
         <source>Describe the task</source>
-        <translation>صِف المهمة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="138"/>
         <source>AI can make mistakes. Review generated content before using it.</source>
-        <translation>قد يرتكب الذكاء الاصطناعي أخطاء. راجع المحتوى المُولَّد قبل استخدامه.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/qml/AssistantWindow.qml" line="76"/>
         <source>Send</source>
-        <translation>إرسال</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="19"/>
         <source>Nextcloud Assistant</source>
-        <translation>مساعد Nextcloud</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="91"/>
         <location filename="../src/gui/AssistantWindow.qml" line="95"/>
         <source>Start new conversation?</source>
-        <translation>بدء محادثة جديدة؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="104"/>
         <source>This will clear the existing conversation.</source>
-        <translation>سيؤدي هذا إلى مسح المحادثة الحالية.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="119"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="125"/>
         <location filename="../src/gui/AssistantWindow.qml" line="245"/>
         <source>New conversation</source>
-        <translation>محادثة جديدة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/AssistantWindow.qml" line="236"/>
         <source>Ask Assistant …</source>
-        <translation>اسأل المساعد …</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -381,32 +381,32 @@
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="27"/>
         <source>Connect public share</source>
-        <translation>الاتصال بمشاركة عامة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="27"/>
         <source>Enter credentials</source>
-        <translation>إدخال بيانات الاعتماد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="37"/>
         <source>Enter the share password if the link is password protected.</source>
-        <translation>أدخل كلمة مرور المشاركة إذا كان الرابط محميًا بكلمة مرور.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="38"/>
         <source>Enter the username and password for this server.</source>
-        <translation>أدخل اسم المستخدم وكلمة المرور لهذا الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="50"/>
         <source>Username</source>
-        <translation>اسم المستخدم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="60"/>
         <source>Password</source>
-        <translation>كلمة المرور</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -414,7 +414,7 @@
     <message>
         <location filename="../src/gui/wizard/qml/BrowserAuthPage.qml" line="39"/>
         <source>Switch to your browser</source>
-        <translation>انتقل إلى متصفحك</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -446,37 +446,37 @@
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="35"/>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="38"/>
         <source>Client certificate</source>
-        <translation>شهادة العميل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="46"/>
         <source>Select a PKCS#12 certificate file and enter its password.</source>
-        <translation>اختر ملف شهادة PKCS#12 وأدخل كلمة المرور الخاصة به.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="59"/>
         <source>Certificate file</source>
-        <translation>ملف الشهادة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="65"/>
         <source>Choose</source>
-        <translation>اختيار</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="72"/>
         <source>Certificate password</source>
-        <translation>كلمة مرور الشهادة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="96"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ClientCertificateDialog.qml" line="106"/>
         <source>Connect</source>
-        <translation>اتصال</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -532,17 +532,17 @@
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="239"/>
         <source>Open %1 Desktop</source>
         <comment>Open Nextcloud main window. Placeholer will be the application name. Please keep it.</comment>
-        <translation>فتح %1 Desktop</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="246"/>
         <source>Open in Browser</source>
-        <translation>فتح في المتصفح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="246"/>
         <source>Open in browser</source>
-        <translation>فتح في المتصفح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/cloudproviders/cloudproviderwrapper.cpp" line="258"/>
@@ -581,13 +581,13 @@
         <location filename="../src/libsync/configfile.cpp" line="750"/>
         <source>Managed by your organization</source>
         <comment>User label when setting is enforced and cannot be changed.</comment>
-        <translation>تتم إدارته من قِبَل مؤسستك</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/configfile.cpp" line="752"/>
         <source>Managed by your system administrator</source>
         <comment>User label when setting is enforced and cannot be changed.</comment>
-        <translation>تتم إدارته من قِبَل مسؤول النظام</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -608,22 +608,22 @@
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="17"/>
         <source>Delete share?</source>
-        <translation>حذف المشاركة؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="21"/>
         <source>This removes the share and its access for all recipients.</source>
-        <translation>سيؤدي هذا إلى حذف المشاركة وإلغاء وصول جميع المستلمين إليها.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="28"/>
         <source>Delete</source>
-        <translation>حذف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/DeleteShareConfirmation.qml" line="34"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -639,7 +639,7 @@
     <message>
         <location filename="../src/gui/EmojiPicker.qml" line="71"/>
         <source>Search emoji</source>
-        <translation>البحث عن رمز تعبيري</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/EmojiPicker.qml" line="200"/>
@@ -649,7 +649,7 @@
     <message>
         <location filename="../src/gui/EmojiPicker.qml" line="200"/>
         <source>No emojis found</source>
-        <translation>لم يتم العثور على رموز تعبيرية</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -673,28 +673,28 @@
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="25"/>
         <source>%1 (required)</source>
-        <translation>%1 (مطلوب)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="103"/>
         <source>YYYY-MM-DD</source>
-        <translation>YYYY-MM-DD</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="133"/>
         <source>Enter a valid date within the allowed range.</source>
-        <translation>أدخل تاريخًا صالحًا ضمن النطاق المسموح به.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="288"/>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="347"/>
         <source>This value is shorter than the minimum length.</source>
-        <translation>هذه القيمة أقصر من الحد الأدنى للطول.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/FieldDelegate.qml" line="363"/>
         <source>This setting is not supported by this version of the desktop client.</source>
-        <translation>هذا الإعداد غير مدعوم في هذا الإصدار من عميل سطح المكتب.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -702,7 +702,7 @@
     <message>
         <location filename="../src/gui/integration/FileActionsWindow.qml" line="33"/>
         <source>File actions for %1</source>
-        <translation>إجراءات الملف %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -742,7 +742,7 @@
     <message>
         <location filename="../src/libsync/filesystem.cpp" line="519"/>
         <source>Error removing &quot;%1&quot;: %2</source>
-        <translation>حدث خطأ في إزالة &quot;%1&quot;: %2</translation>
+        <translation>حدث خطاٌ في نقل &quot;%1&quot;: %2</translation>
     </message>
     <message>
         <location filename="../src/libsync/filesystem.cpp" line="587"/>
@@ -791,52 +791,52 @@
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="49"/>
         <source>Apply labels</source>
-        <translation>تطبيق التصنيفات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="201"/>
         <source>Assign labels to the file to manage its sensitivity, retention, and legal hold policies.</source>
-        <translation>عيّن تصنيفات للملف لإدارة سياسات الحساسية والاحتفاظ والحجز القانوني الخاصة به.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="219"/>
         <source>Sensitivity labels</source>
-        <translation>تصنيفات الحساسية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="246"/>
         <source>Retention labels</source>
-        <translation>تصنيفات الاحتفاظ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="273"/>
         <source>Legal hold labels</source>
-        <translation>تصنيفات الحجز القانوني</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="321"/>
         <source>Reset</source>
-        <translation>إعادة تعيين</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="326"/>
         <source>Apply</source>
-        <translation>تطبيق</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="229"/>
         <source>Select sensitivity label</source>
-        <translation>تحديد تصنيف الحساسية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="256"/>
         <source>Select retention label</source>
-        <translation>تحديد تصنيف الاحتفاظ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/GovernanceLabelsDialog.qml" line="282"/>
         <source>Select legal hold label</source>
-        <translation>تحديد تصنيف الحجز القانوني</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -844,7 +844,7 @@
     <message>
         <location filename="../src/gui/localnetworkpermission.cpp" line="21"/>
         <source>Local Network access is disabled. Enable it to connect to the server.</source>
-        <translation>الوصول إلى الشبكة المحلية معطّل. قم بتفعيله للاتصال بالخادم.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -852,7 +852,7 @@
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="799"/>
         <source>Assistant</source>
-        <translation>المساعد</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -860,37 +860,37 @@
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="20"/>
         <source>Undo</source>
-        <translation>تراجع</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="26"/>
         <source>Redo</source>
-        <translation>إعادة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="34"/>
         <source>Cut</source>
-        <translation>قص</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="40"/>
         <source>Copy</source>
-        <translation>نسخ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="46"/>
         <source>Paste</source>
-        <translation>لصق</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="52"/>
         <source>Delete</source>
-        <translation>حذف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/common/NCContextMenuTextField.qml" line="60"/>
         <source>Select All</source>
-        <translation>تحديد الكل</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -898,17 +898,17 @@
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="346"/>
         <source>The server took too long to respond. Check your connection and try syncing again. If it still doesn’t work, reach out to your server administrator.</source>
-        <translation>استغرق الخادم وقتًا طويلًا للرد. تحقق من اتصالك وحاول المزامنة مجددًا. إذا استمرت المشكلة، تواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="352"/>
         <source>An unexpected error occurred. Please try syncing again or contact your server administrator if the issue continues.</source>
-        <translation>حدث خطأ غير متوقع. يرجى محاولة المزامنة مجددًا أو التواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="593"/>
         <source>The server enforces strict transport security and does not accept untrusted certificates.</source>
-        <translation>يفرض الخادم أمان النقل الصارم (HSTS) ولا يقبل الشهادات غير الموثوقة.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -916,12 +916,12 @@
     <message>
         <location filename="../src/libsync/account.cpp" line="240"/>
         <source>Public Share Link</source>
-        <translation>رابط مشاركة عامة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/account.cpp" line="1107"/>
         <source>File %1 is already locked by %2.</source>
-        <translation>الملف %1 مُقفلٌ مُسبقاً من قِبَل %2.</translation>
+        <translation>الملف %1 مُشفّرٌ مُسبقاً من قِبَل %2.</translation>
     </message>
     <message>
         <location filename="../src/libsync/account.cpp" line="1109"/>
@@ -940,8 +940,7 @@
         <location filename="../src/gui/accountmanager.cpp" line="215"/>
         <source>An account was detected from a legacy desktop client.
 Should the account be imported?</source>
-        <translation>تم اكتشاف حساب من عميل سطح مكتب قديم.
-هل تريد استيراد الحساب؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountmanager.cpp" line="217"/>
@@ -970,17 +969,17 @@ Should the account be imported?</source>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="165"/>
         <source>Classic sync</source>
-        <translation>المزامنة الكلاسيكية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="200"/>
         <source>File Provider is enabled, but this account still has classic sync folders. The Finder integration stays unavailable until this is resolved.</source>
-        <translation>تم تفعيل File Provider، لكن هذا الحساب لا يزال يحتوي على مجلدات مزامنة كلاسيكية. سيبقى التكامل مع Finder غير متاح إلى أن يتم حل ذلك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="216"/>
         <source>Resolve…</source>
-        <translation>حل…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="286"/>
@@ -1012,19 +1011,19 @@ Should the account be imported?</source>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="575"/>
         <source>If this account&apos;s files appear stuck, missing, or out of sync in Finder, reset its File Provider storage. Unsynced local changes are preserved.</source>
-        <translation>إذا بدت ملفات هذا الحساب عالقة أو مفقودة أو غير متزامنة في Finder، فأعد تعيين مساحة تخزين File Provider الخاصة به. يتم الاحتفاظ بالتغييرات المحلية غير المتزامنة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="591"/>
         <location filename="../src/gui/accountsettings.cpp" line="2119"/>
         <source>Reset File Provider Domain</source>
-        <translation>إعادة تعيين نطاق File Provider</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="640"/>
         <location filename="../src/gui/accountsettings.cpp" line="1580"/>
         <source>Log out, log back in, or remove this account from the client.</source>
-        <translation>تسجيل الخروج، أو تسجيل الدخول مجددًا، أو إزالة هذا الحساب من العميل.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="656"/>
@@ -1036,7 +1035,7 @@ Should the account be imported?</source>
         <location filename="../src/gui/accountsettings.ui" line="669"/>
         <location filename="../src/gui/accountsettings.cpp" line="1577"/>
         <source>Remove account</source>
-        <translation>إزالة الحساب</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.ui" line="338"/>
@@ -1098,12 +1097,12 @@ Should the account be imported?</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="369"/>
         <source>End-to-end encryption has not been initialized on this account.</source>
-        <translation>لم تتم تهيئة التشفير الطرفي على هذا الحساب.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="396"/>
         <source>Forget encryption setup</source>
-        <translation>نسيان إعداد التشفير</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="406"/>
@@ -1113,7 +1112,7 @@ Should the account be imported?</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="412"/>
         <source>Encryption is set-up. Remember to &lt;b&gt;Encrypt&lt;/b&gt; a folder to end-to-end encrypt any new files added to it.</source>
-        <translation>تم إعداد التشفير. تذكّر &lt;b&gt;تشفير&lt;/b&gt; مجلد لتشفير أي ملفات جديدة تضاف إليه تشفيرًا طرفيًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="445"/>
@@ -1139,8 +1138,7 @@ Should the account be imported?</source>
         <location filename="../src/gui/accountsettings.cpp" line="521"/>
         <source>You cannot encrypt this folder because the end-to-end encryption is not set-up yet on this device.
 Would you like to do this now?</source>
-        <translation>لا يمكنك تشفير هذا المجلد لأن التشفير الطرفي لم يتم إعداده بعد على هذا الجهاز.
-هل تريد القيام بذلك الآن؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="545"/>
@@ -1226,7 +1224,7 @@ Wait for the new sync, then encrypt it.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="987"/>
         <source>&lt;p&gt;Could not add the folder sync connection for &lt;i&gt;%1&lt;/i&gt;.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;تعذّرت إضافة اتصال مزامنة المجلد لـ &lt;i&gt;%1&lt;/i&gt;.&lt;/p&gt;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1010"/>
@@ -1241,33 +1239,33 @@ Wait for the new sync, then encrypt it.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1053"/>
         <source>Grant access to sync folder</source>
-        <translation>منح الوصول إلى مجلد المزامنة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1062"/>
         <source>Wrong Folder</source>
-        <translation>مجلد خاطئ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1063"/>
         <source>Please select the original sync folder: %1</source>
-        <translation>يرجى تحديد مجلد المزامنة الأصلي: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1069"/>
         <location filename="../src/gui/accountsettings.cpp" line="1077"/>
         <source>Bookmark Error</source>
-        <translation>خطأ في الإشارة المرجعية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1070"/>
         <source>Could not create a security bookmark for the folder. Please try again.</source>
-        <translation>تعذّر إنشاء إشارة مرجعية أمنية للمجلد. يرجى المحاولة مجددًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1077"/>
         <source>Could not resolve the security bookmark. Please try again.</source>
-        <translation>تعذّر حل الإشارة المرجعية الأمنية. يرجى المحاولة مجددًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1179"/>
@@ -1298,22 +1296,22 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1276"/>
         <source>To protect your Cryptographic Identity, we encrypt it with a mnemonic of 12 dictionary words. Please note it down and keep it safe. You will need it to set-up the synchronization of encrypted folders on your other devices.</source>
-        <translation>لحماية هويتك التشفيرية، نقوم بتشفيرها بعبارة استذكارية من 12 كلمة من القاموس. يرجى تدوينها والاحتفاظ بها في مكان آمن. ستحتاج إليها لإعداد مزامنة المجلدات المشفرة على أجهزتك الأخرى.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1305"/>
         <source>Forget the end-to-end encryption on this device</source>
-        <translation>نسيان التشفير الطرفي على هذا الجهاز</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1306"/>
         <source>Do you want to forget the end-to-end encryption settings for %1 on this device?</source>
-        <translation>هل تريد نسيان إعدادات التشفير الطرفي لـ %1 على هذا الجهاز؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1307"/>
         <source>Forgetting end-to-end encryption will remove the sensitive data and all the encrypted files from this device.&lt;br&gt;However, the encrypted files will remain on the server and all your other devices, if configured.</source>
-        <translation>سيؤدي نسيان التشفير الطرفي إلى إزالة البيانات الحساسة وجميع الملفات المشفرة من هذا الجهاز.&lt;br&gt;ومع ذلك، ستبقى الملفات المشفرة على الخادم وعلى جميع أجهزتك الأخرى، إن كانت مهيأة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1412"/>
@@ -1335,7 +1333,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/accountsettings.cpp" line="1529"/>
         <source>Connected to %1 (%2).</source>
         <extracomment>%1 is the server and user description. %2 is the storage usage description.</extracomment>
-        <translation>متصل بـ %1 (%2).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1576"/>
@@ -1346,12 +1344,12 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1577"/>
         <source>Leave share</source>
-        <translation>مغادرة المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1579"/>
         <source>Remove this public share connection from the client.</source>
-        <translation>إزالة اتصال المشاركة العامة هذا من العميل.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1767"/>
@@ -1366,32 +1364,32 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="1949"/>
         <source>End-to-end encryption has been initialized on this account with another device.&lt;br&gt;Enter the unique mnemonic to have the encrypted folders synchronize on this device as well.</source>
-        <translation>تمت تهيئة التشفير الطرفي على هذا الحساب من جهاز آخر.&lt;br&gt;أدخل العبارة الاستذكارية الفريدة لتتم مزامنة المجلدات المشفرة على هذا الجهاز أيضًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2022"/>
         <source>This account supports end-to-end encryption, but it needs to be set up first.</source>
-        <translation>يدعم هذا الحساب التشفير الطرفي، لكن يجب إعداده أولًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2105"/>
         <source>This resets the File Provider for %1 to its initial state. Use it when this account&apos;s files appear stuck, missing, or out of sync in Finder.</source>
-        <translation>يؤدي هذا إلى إعادة File Provider لـ %1 إلى حالته الأولية. استخدمه عندما تبدو ملفات هذا الحساب عالقة أو مفقودة أو غير متزامنة في Finder.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2109"/>
         <source>The location will briefly disappear from and reappear in Finder. Any local changes that have not been uploaded yet are preserved and revealed in a folder in Finder.</source>
-        <translation>سيختفي الموقع من Finder لفترة وجيزة ثم يظهر مجددًا. يتم الاحتفاظ بأي تغييرات محلية لم يتم رفعها بعد، وتظهر في مجلد في Finder.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2114"/>
         <source>Reset File Provider Domain for this account?</source>
-        <translation>إعادة تعيين نطاق File Provider لهذا الحساب؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2017"/>
         <source>The File Provider extension does not support end-to-end encryption yet.</source>
-        <translation>لا يدعم امتداد File Provider التشفير الطرفي بعد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/accountsettings.cpp" line="2024"/>
@@ -1588,203 +1586,202 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="330"/>
         <source>Will require local storage</source>
-        <translation>سيتطلب مساحة تخزين محلية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="740"/>
         <source>Proxy settings are incomplete.</source>
-        <translation>إعدادات الوكيل غير مكتملة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="747"/>
         <source>Server address does not seem to be valid</source>
-        <translation>يبدو أن عنوان الخادم غير صالح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="768"/>
         <source>Username must not be empty.</source>
-        <translation>يجب ألا يكون اسم المستخدم فارغًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="774"/>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1096"/>
         <source>Checking account access</source>
-        <translation>جارٍ التحقق من الوصول إلى الحساب</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="852"/>
         <source>Checking server address</source>
-        <translation>جارٍ التحقق من عنوان الخادم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="921"/>
         <source>Preparing browser login</source>
-        <translation>جارٍ تحضير تسجيل الدخول عبر المتصفح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="942"/>
         <source>Invalid URL</source>
-        <translation>عنوان URL غير صالح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="944"/>
         <source>Failed to connect to %1 at %2:
 %3</source>
-        <translation>فشل الاتصال بـ %1 على %2:
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="960"/>
         <source>Timeout while trying to connect to %1 at %2.</source>
-        <translation>انتهت المهلة أثناء محاولة الاتصال بـ %1 على %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1047"/>
         <source>Unable to open the Browser, please copy the link to your Browser.</source>
-        <translation>تعذّر فتح المتصفح، يرجى نسخ الرابط إلى متصفحك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1072"/>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1077"/>
         <source>Waiting for authorization</source>
-        <translation>في انتظار التفويض</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1082"/>
         <source>Starting authorization</source>
-        <translation>جارٍ بدء التفويض</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1087"/>
         <source>Link copied to clipboard.</source>
-        <translation>تم نسخ الرابط إلى الحافظة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1142"/>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1172"/>
         <source>There was an invalid response to an authenticated WebDAV request</source>
-        <translation>هنالك استجابة غير صالحة لطلب WebDAV مُصادَق عليه</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1159"/>
         <source>The authenticated request to the server was redirected to &quot;%1&quot;. The URL is bad, the server is misconfigured.</source>
-        <translation>تمت إعادة توجيه الطلب المُصادَق عليه إلى الخادم إلى &quot;%1&quot;. عنوان URL غير صحيح، والخادم غير مهيأ بشكل صحيح.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1167"/>
         <source>Access forbidden by server. To verify that you have proper access, open the service in your browser.</source>
-        <translation>رفض الخادم الوصول. للتحقق من امتلاكك صلاحية الوصول المناسبة، افتح الخدمة في متصفحك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1185"/>
         <source>Account connected.</source>
-        <translation>تم ربط الحساب.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1295"/>
         <source>Will require %1 of storage</source>
-        <translation>سيتطلب %1 من مساحة التخزين</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1475"/>
         <source>%1 free space</source>
         <comment>%1 gets replaced with the size and a matching unit. Example: 3 MB or 5 GB</comment>
-        <translation>%1 مساحة خالية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1485"/>
         <source>There isn&apos;t enough free space in the local folder!</source>
-        <translation>لا توجد مساحة خالية كافية في المجلد المحلي!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1502"/>
         <source>Please choose a local sync folder.</source>
-        <translation>يرجى اختيار مجلد مزامنة محلي.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1507"/>
         <source>Please choose an empty local sync folder.</source>
-        <translation>يرجى اختيار مجلد مزامنة محلي فارغ.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1572"/>
         <source>Could not create local folder %1</source>
-        <translation>تعذّر إنشاء المجلد المحلي %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1586"/>
         <source>Checking remote folder</source>
-        <translation>جارٍ التحقق من المجلد البعيد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1632"/>
         <source>No remote folder specified!</source>
-        <translation>لم يتم تحديد أي مجلد بعيد!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1641"/>
         <source>Error: %1</source>
-        <translation>خطأ: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1646"/>
         <source>Creating remote folder</source>
-        <translation>جارٍ إنشاء المجلد البعيد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1665"/>
         <source>The folder creation resulted in HTTP error code %1</source>
-        <translation>نتج عن إنشاء المجلد رمز خطأ HTTP %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1667"/>
         <source>The remote folder creation failed because the provided credentials are wrong. Please go back and check your credentials.</source>
-        <translation>فشل إنشاء المجلد البعيد لأن بيانات الاعتماد المقدمة خاطئة. يرجى الرجوع والتحقق من بيانات الاعتماد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1669"/>
         <source>Remote folder %1 creation failed with error &lt;tt&gt;%2&lt;/tt&gt;.</source>
-        <translation>فشل إنشاء المجلد البعيد %1 بسبب الخطأ &lt;tt&gt;%2&lt;/tt&gt;.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1716"/>
         <source>Account setup failed while creating the sync folder.</source>
-        <translation>فشل إعداد الحساب أثناء إنشاء مجلد المزامنة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1728"/>
         <source>Could not create the sync folder.</source>
-        <translation>تعذّر إنشاء مجلد المزامنة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="1838"/>
         <source>Local Sync Folder</source>
-        <translation>مجلد المزامنة المحلي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2123"/>
         <source>Select a certificate</source>
-        <translation>تحديد شهادة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2130"/>
         <source>Certificate files (*.p12 *.pfx)</source>
-        <translation>ملفات الشهادات (*.p12 *.pfx)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2143"/>
         <source>Could not access the selected certificate file.</source>
-        <translation>تعذّر الوصول إلى ملف الشهادة المحدد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2148"/>
         <source>The selected certificate file is empty.</source>
-        <translation>ملف الشهادة المحدد فارغ.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/accountwizardcontroller.cpp" line="2182"/>
         <source>Could not load certificate. Maybe wrong password?</source>
-        <translation>تعذّر تحميل الشهادة. ربما كلمة المرور خاطئة؟</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1810,64 +1807,64 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="50"/>
         <source>Ask for confirmation before synchronizing new folders larger than</source>
-        <translation>طلب التأكيد قبل مزامنة المجلدات الجديدة الأكبر من</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="70"/>
         <source>MB</source>
         <extracomment>Trailing part of &quot;Ask confirmation before syncing folder larger than&quot;</extracomment>
-        <translation>ميغابايت</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="105"/>
         <source>Notify when synchronised folders grow larger than specified limit</source>
-        <translation>الإشعار عندما يتجاوز حجم المجلدات المتزامنة الحد المحدد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="139"/>
         <source>Automatically disable synchronisation of folders that overcome limit</source>
-        <translation>تعطيل مزامنة المجلدات التي تتجاوز الحد تلقائيًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="193"/>
         <source>Server poll interval</source>
-        <translation>الفاصل الزمني لاستطلاع الخادم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="210"/>
         <source>seconds (if &lt;a href=&quot;https://github.com/nextcloud/notify_push&quot;&gt;Client Push&lt;/a&gt; is unavailable)</source>
-        <translation>ثانية (إذا كان &lt;a href=&quot;https://github.com/nextcloud/notify_push&quot;&gt;Client Push&lt;/a&gt; غير متاح)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="250"/>
         <source>Ask for confirmation before synchronizing external storages</source>
-        <translation>طلب التأكيد قبل مزامنة وحدات التخزين الخارجية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="291"/>
         <source>Move removed files to trash</source>
-        <translation>نقل الملفات المحذوفة إلى سلة المهملات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="353"/>
         <source>With Virtual Files, files and folders may be permanently deleted from this device if they cannot be moved to the trash.</source>
-        <translation>مع الملفات الافتراضية، قد يتم حذف الملفات والمجلدات نهائيًا من هذا الجهاز إذا تعذّر نقلها إلى سلة المهملات.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="391"/>
         <source>Show sync folders in &amp;Explorer&apos;s navigation pane</source>
-        <translation>إظهار مجلدات المزامنة في جزء التنقل في &amp;Explorer</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="430"/>
         <source>Edit &amp;Ignored Files</source>
-        <translation>تحرير الملفات &amp;المتجاهلة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.ui" line="437"/>
         <location filename="../src/gui/advancedsettings.cpp" line="420"/>
         <source>Create Debug Archive</source>
-        <translation>إنشاء أرشيف التصحيح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="274"/>
@@ -1875,32 +1872,32 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/settingsdialog.cpp" line="188"/>
         <source>Advanced</source>
         <extracomment>Name of the Advanced settings feature.</extracomment>
-        <translation>متقدم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="428"/>
         <source>Zip Archives</source>
-        <translation>أرشيفات Zip</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="398"/>
         <source>Failed to Access File</source>
-        <translation>تعذّر الوصول إلى الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="399"/>
         <source>Could not access the selected location. Please try again or choose a different location.</source>
-        <translation>تعذّر الوصول إلى الموقع المحدد. يرجى المحاولة مجددًا أو اختيار موقع آخر.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="441"/>
         <source>Debug Archive Created</source>
-        <translation>تم إنشاء أرشيف التصحيح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="442"/>
         <source>Redact information deemed sensitive before sharing! Debug archive created at %1</source>
-        <translation>احذف المعلومات التي تُعدّ حساسة قبل المشاركة! تم إنشاء أرشيف التصحيح في %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1986,7 +1983,7 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/application.cpp" line="835"/>
         <source>There was an error while accessing the configuration file at %1. Please make sure the file can be accessed by your system account.</source>
-        <translation>حدث خطأ أثناء الوصول إلى ملف التهيئة في %1. يرجى التأكد من إمكانية الوصول إلى الملف من خلال حسابك في النظام.</translation>
+        <translation>حدث خطأ أثناء الوصول إلى ملف التهيئة في٪ 1. يرجى التأكد من إمكانية الوصول إلى الملف من خلال حسابك في النظام.</translation>
     </message>
 </context>
 <context>
@@ -1995,39 +1992,39 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="219"/>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="337"/>
         <source>Assistant is not available for this account.</source>
-        <translation>المساعد غير متاح لهذا الحساب.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="342"/>
         <source>Assistant is already processing a request.</source>
-        <translation>المساعد يعالج طلبًا بالفعل.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="431"/>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="451"/>
         <source>No response yet. Please try again later.</source>
-        <translation>لا يوجد رد بعد. يرجى المحاولة لاحقًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="480"/>
         <source>No supported assistant task types were returned.</source>
-        <translation>لم يتم إرجاع أي أنواع مدعومة من مهام المساعد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="557"/>
         <source>Assistant task scheduled.</source>
-        <translation>تمت جدولة مهمة المساعد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="770"/>
         <source>Scheduling assistant task…</source>
-        <translation>جارٍ جدولة مهمة المساعد…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistantcontroller.cpp" line="840"/>
         <source>Assistant request failed (%1).</source>
         <extracomment>%1 is the HTTP status code returned by the server.</extracomment>
-        <translation>فشل طلب المساعد (%1).</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2035,27 +2032,27 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="106"/>
         <source>Unknown</source>
-        <translation>غير معروف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="108"/>
         <source>Scheduled</source>
-        <translation>مجدولة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="110"/>
         <source>In progress</source>
-        <translation>قيد التنفيذ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="112"/>
         <source>Completed</source>
-        <translation>مكتملة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/assistant/assistanttaskmodel.cpp" line="114"/>
         <source>Failed</source>
-        <translation>فشلت</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2064,7 +2061,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/assistant/assistanttasktypemodel.cpp" line="98"/>
         <source>Chat</source>
         <extracomment>Name of the Chat assistant task type.</extracomment>
-        <translation>دردشة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2109,23 +2106,23 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="94"/>
         <source>File %1 can not be downloaded because of a local file name clash!</source>
-        <translation>تعذّر تنزيل الملف %1 بسبب تعارض مع اسم ملف محلي!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="116"/>
         <source>Unable to update metadata of new file %1.</source>
         <comment>error with update metadata of new Win VFS file</comment>
-        <translation>تعذّر تحديث البيانات الوصفية للملف الجديد %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="139"/>
         <source>Error updating metadata: %1</source>
-        <translation>خطأ في تحديث البيانات الوصفية: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatordownloadjob.cpp" line="142"/>
         <source>The file %1 is currently in use</source>
-        <translation>الملف %1 قيد الاستخدام حاليًا</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2133,12 +2130,12 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/libsync/bulkpropagatorjob.cpp" line="141"/>
         <source>File %1 cannot be uploaded because another file with the same name, differing only in case, exists</source>
-        <translation>لا يمكن تحميل الملف %1 نظرًا لوجود ملف آخر يحمل نفس الاسم. يختلف فقط في حالة  الحروف الصغيرة و الكبيرة.</translation>
+        <translation>لا يمكن تحميل الملف٪ 1 نظرًا لوجود ملف آخر يحمل نفس الاسم. يختلف فقط في حالة  الحروف الصغيرة و الكبيرة.</translation>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatorjob.cpp" line="182"/>
         <source>File contains leading or trailing spaces and couldn&apos;t be renamed</source>
-        <translation>يحتوي الملف على مسافات في بداية اسمه أو نهايته وتعذّرت إعادة تسميته</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/bulkpropagatorjob.cpp" line="200"/>
@@ -2212,7 +2209,7 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/libsync/caseclashconflictsolver.cpp" line="169"/>
         <source>Failed to fetch permissions with error %1</source>
-        <translation>فشل إحضار الأذونات بسبب الخطأ %1</translation>
+        <translation>فشل إحضار الأذونات بسبب الخطأ٪ 1</translation>
     </message>
     <message>
         <location filename="../src/libsync/caseclashconflictsolver.cpp" line="190"/>
@@ -2309,12 +2306,12 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/caseclashfilenamedialog.cpp" line="93"/>
         <source>The file &quot;%1&quot; could not be synced because of a case clash conflict with an existing file on this system.</source>
-        <translation>تعذرت مزامنة الملف &quot;%1&quot; بسبب تعارض الحالة مع ملف موجود على هذا النظام.</translation>
+        <translation>تعذرت مزامنة الملف &quot;٪ 1&quot; بسبب تعارض الحالة مع ملف موجود على هذا النظام.</translation>
     </message>
     <message>
         <location filename="../src/gui/caseclashfilenamedialog.cpp" line="94"/>
         <source>%1 does not support equal file names with only letter casing differences.</source>
-        <translation>لا يعتبر %1 أسماء الملفات متطابقة إذا وُجدت اختلافات في حالة الأحرف الصغيرة و الكبيرة.</translation>
+        <translation>لا يعتبر٪ 1 أسماء الملفات متطابقة إذا وُجدت اختلافات في حالة الأحرف الصغيرة و الكبيرة.</translation>
     </message>
     <message>
         <location filename="../src/gui/caseclashfilenamedialog.cpp" line="239"/>
@@ -2499,7 +2496,7 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/gui/conflictsolver.cpp" line="199"/>
         <source>Do you want to delete the file &lt;i&gt;%1&lt;/i&gt; permanently?</source>
-        <translation>هل ترغب في حذف الملف &lt;i&gt;%1&lt;/i&gt; بشكل نهائي؟</translation>
+        <translation>هل ترغب في حذف الدليل &lt;i&gt;%1&lt;/i&gt; بشكل نهائي؟</translation>
     </message>
     <message>
         <location filename="../src/gui/conflictsolver.cpp" line="200"/>
@@ -2513,7 +2510,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/connectionvalidator.cpp" line="48"/>
         <source>No %1 account configured</source>
         <comment>The placeholder will be the application name. Please keep it</comment>
-        <translation>لم تتم تهيئة أي حساب %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/connectionvalidator.cpp" line="191"/>
@@ -2554,7 +2551,7 @@ This action will abort any currently running synchronization.</source>
     <message>
         <location filename="../src/libsync/discoveryphase.cpp" line="627"/>
         <source>The server returned an unexpected response that couldn’t be read. Please reach out to your server administrator.”</source>
-        <translation>أرجع الخادم استجابة غير متوقعة تعذّرت قراءتها. يرجى التواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discoveryphase.cpp" line="658"/>
@@ -2672,7 +2669,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/editlocallyjob.cpp" line="524"/>
         <location filename="../src/gui/editlocallyjob.cpp" line="538"/>
         <source>Lock has no expiry. You can unlock this file manually once you are finished editing.</source>
-        <translation>القفل ليس له تاريخ انتهاء. يمكنك إلغاء قفل هذا الملف يدويًا بعد الانتهاء من التحرير.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/editlocallyjob.cpp" line="527"/>
@@ -2683,7 +2680,7 @@ This action will abort any currently running synchronization.</source>
         <location filename="../src/gui/editlocallyjob.cpp" line="525"/>
         <location filename="../src/gui/editlocallyjob.cpp" line="539"/>
         <source>Lock will last for %1 minutes. You can also unlock this file manually once you are finished editing.</source>
-        <translation>سيستمر القفل لمدة %1 دقيقة. يمكنك أيضًا إلغاء قفل هذا الملف يدويًا بمجرد الانتهاء من التحرير.</translation>
+        <translation>سيستمر القفل لمدة٪ 1 دقيقة. يمكنك أيضًا إلغاء قفل هذا الملف يدويًا بمجرد الانتهاء من التحرير.</translation>
     </message>
     <message>
         <location filename="../src/gui/editlocallyjob.cpp" line="541"/>
@@ -2770,7 +2767,7 @@ This can be an issue with your OpenSSL libraries.</source>
         <location filename="../src/libsync/encryptedfoldermetadatahandler.cpp" line="131"/>
         <location filename="../src/libsync/encryptedfoldermetadatahandler.cpp" line="232"/>
         <source>Error locking folder.</source>
-        <translation>خطأ في قفل المجلد.</translation>
+        <translation>خطأ في قفل الجلد.</translation>
     </message>
     <message>
         <location filename="../src/libsync/encryptedfoldermetadatahandler.cpp" line="158"/>
@@ -2794,38 +2791,38 @@ This can be an issue with your OpenSSL libraries.</source>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="260"/>
         <source>Your account is offline %1.</source>
         <comment>account url</comment>
-        <translation>حسابك غير متصل %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="269"/>
         <source>The file ID is empty for %1.</source>
         <comment>file name</comment>
-        <translation>معرّف الملف فارغ لـ %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="277"/>
         <source>The file type for %1 is not valid.</source>
         <comment>file name</comment>
-        <translation>نوع الملف لـ %1 غير صالح.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="289"/>
         <source>No file actions were returned by the server for %1 files.</source>
         <comment>file mimetype, e.g text/plain files</comment>
         <extracomment>TRANSLATOR Placeholder contains file MIME type</extracomment>
-        <translation>لم يُرجع الخادم أي إجراءات للملفات من نوع %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="372"/>
         <source>%1 did not succeed, please try again later. If you need help, contact your server administrator.</source>
         <comment>file action error message</comment>
-        <translation>لم ينجح %1، يرجى المحاولة لاحقًا. إذا كنت بحاجة إلى مساعدة، تواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/integration/fileactionsmodel.cpp" line="388"/>
         <source>%1 done.</source>
         <comment>file action success message</comment>
-        <translation>تم %1.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2858,19 +2855,19 @@ This can be an issue with your OpenSSL libraries.</source>
         <location filename="../src/gui/filedetails/filedetails.cpp" line="128"/>
         <source>%1 month(s) ago</source>
         <comment>months elapsed since file last modified</comment>
-        <translation><numerusform>قبل %1 شهر</numerusform><numerusform>قبل %1 شهر</numerusform><numerusform>قبل %1 شهرين</numerusform><numerusform>قبل %1 أشهر</numerusform><numerusform>قبل %1 شهرًا</numerusform><numerusform>قبل %1 شهر</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/filedetails/filedetails.cpp" line="131"/>
         <source>%1 year(s) ago</source>
         <comment>years elapsed since file last modified</comment>
-        <translation><numerusform>قبل %1 سنة</numerusform><numerusform>قبل %1 سنة</numerusform><numerusform>قبل %1 سنتين</numerusform><numerusform>قبل %1 سنوات</numerusform><numerusform>قبل %1 سنةً</numerusform><numerusform>قبل %1 سنة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/filedetails/filedetails.cpp" line="163"/>
         <source>Locked by %1 - Expires in %2 minute(s)</source>
         <comment>remaining time before lock expires</comment>
-        <translation><numerusform>مقفل من قِبَل %1 - ينتهي خلال %2 دقيقة</numerusform><numerusform>مقفل من قِبَل %1 - ينتهي خلال %2 دقيقة</numerusform><numerusform>مقفل من قِبَل %1 - ينتهي خلال %2 دقيقتين</numerusform><numerusform>مقفل من قِبَل %1 - ينتهي خلال %2 دقائق</numerusform><numerusform>مقفل من قِبَل %1 - ينتهي خلال %2 دقيقةً</numerusform><numerusform>مقفل من قِبَل %1 - ينتهي خلال %2 دقيقة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
 </context>
 <context>
@@ -2883,23 +2880,23 @@ This can be an issue with your OpenSSL libraries.</source>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="262"/>
         <source>The server is temporarily unavailable because it is in maintenance mode. Please try again once maintenance has finished.</source>
-        <translation>الخادم غير متاح مؤقتًا لأنه في وضع الصيانة. يرجى المحاولة مجددًا بعد انتهاء الصيانة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="266"/>
         <location filename="../src/gui/creds/flow2auth.cpp" line="274"/>
         <source>An unexpected error occurred when trying to access the server. Please try to access it again later or contact your server administrator if the issue continues.</source>
-        <translation>حدث خطأ غير متوقع أثناء محاولة الوصول إلى الخادم. يرجى المحاولة لاحقًا أو التواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="279"/>
         <source>We couldn&apos;t parse the server response. Please try connecting again later or contact your server administrator if the issue continues.</source>
-        <translation>تعذّر تحليل استجابة الخادم. يرجى محاولة الاتصال لاحقًا أو التواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="283"/>
         <source>The server did not reply with the expected data. Please try connecting again later or contact your server administrator if the issue continues.</source>
-        <translation>لم يرد الخادم بالبيانات المتوقعة. يرجى محاولة الاتصال لاحقًا أو التواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2930,7 +2927,7 @@ This can be an issue with your OpenSSL libraries.</source>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="517"/>
         <source>%1 and %n other file(s) have been removed.</source>
-        <translation><numerusform>تمت إزالة %1 و%n ملف آخر.</numerusform><numerusform>تمت إزالة %1 وملف آخر.</numerusform><numerusform>تمت إزالة %1 و%n ملفين آخرين.</numerusform><numerusform>تمت إزالة %1 و%n ملفات أخرى.</numerusform><numerusform>تمت إزالة %1 و%n ملفًا آخر.</numerusform><numerusform>تمت إزالة %1 و%n ملف آخر.</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="244"/>
@@ -2966,17 +2963,17 @@ This can be an issue with your OpenSSL libraries.</source>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="538"/>
         <source>%1 has been renamed to %2 and %n other file(s) have been renamed.</source>
-        <translation><numerusform>تمت إعادة تسمية %1 إلى %2 وتمت إعادة تسمية %n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية %1 إلى %2 وتمت إعادة تسمية %n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية %1 إلى %2 وتمت إعادة تسمية %n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية %1 إلى %2 وتمت إعادة تسمية %n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية %1 إلى %2 وتمت إعادة تسمية %n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية %1 إلى %2 وتمت إعادة تسمية %n ملف (ملفات) أخرى.</numerusform></translation>
+        <translation><numerusform>تمت إعادة تسمية٪ 1 إلى٪ 2 وتمت إعادة تسمية٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية٪ 1 إلى٪ 2 وتمت إعادة تسمية٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية٪ 1 إلى٪ 2 وتمت إعادة تسمية٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية٪ 1 إلى٪ 2 وتمت إعادة تسمية٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية٪ 1 إلى٪ 2 وتمت إعادة تسمية٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تمت إعادة تسمية٪ 1 إلى٪ 2 وتمت إعادة تسمية٪ n ملف (ملفات) أخرى.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="545"/>
         <source>%1 has been moved to %2 and %n other file(s) have been moved.</source>
-        <translation><numerusform>تم نقل %1 إلى %2 وتم نقل %n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل %1 إلى %2 وتم نقل %n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل %1 إلى %2 وتم نقل %n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل %1 إلى %2 وتم نقل %n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل %1 إلى %2 وتم نقل %n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل %1 إلى %2 وتم نقل %n ملف (ملفات) أخرى.</numerusform></translation>
+        <translation><numerusform>تم نقل٪ 1 إلى٪ 2 وتم نقل٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل٪ 1 إلى٪ 2 وتم نقل٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل٪ 1 إلى٪ 2 وتم نقل٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل٪ 1 إلى٪ 2 وتم نقل٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل٪ 1 إلى٪ 2 وتم نقل٪ n ملف (ملفات) أخرى.</numerusform><numerusform>تم نقل٪ 1 إلى٪ 2 وتم نقل٪ n ملف (ملفات) أخرى.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="552"/>
         <source>%1 has and %n other file(s) have sync conflicts.</source>
-        <translation><numerusform>%1 و%n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>%1 و%n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>%1 و%n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>%1 و%n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>%1 و%n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>%1 و%n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform></translation>
+        <translation><numerusform>٪ 1 و٪ n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>٪ 1 و٪ n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>٪ 1 و٪ n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>٪ 1 و٪ n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>٪ 1 و٪ n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform><numerusform>٪ 1 و٪ n ملف (ملفات) أخري بها تعارضات في المزامنة.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="554"/>
@@ -2986,7 +2983,7 @@ This can be an issue with your OpenSSL libraries.</source>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="559"/>
         <source>%1 and %n other file(s) could not be synced due to errors. See the log for details.</source>
-        <translation><numerusform>تعذرت مزامنة %1 و%n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة %1 و%n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة %1 و%n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة %1 و%n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة %1 و%n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة %1 و%n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform></translation>
+        <translation><numerusform>تعذرت مزامنة٪ 1 و٪ n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة٪ 1 و٪ n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة٪ 1 و٪ n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة٪ 1 و٪ n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة٪ 1 و٪ n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform><numerusform>تعذرت مزامنة٪ 1 و٪ n ملف (ملفات) أخرى بسبب الأخطاء. راجع السجل للحصول على التفاصيل.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="561"/>
@@ -3062,12 +3059,12 @@ This can be an issue with your OpenSSL libraries.</source>
     <message>
         <location filename="../src/gui/folder.cpp" line="1670"/>
         <source>The folder %1 was created but was excluded from synchronization previously. Data inside it will not be synchronized.</source>
-        <translation>تم إنشاء المجلد %1 ولكن لأنه قد سبق استبعاده من المزامنةفلن تتم مزامنة البيانات الموجودة بداخله.</translation>
+        <translation>تم إنشاء المجلد٪ 1 ولكن لأنه قد سبق استبعاده من المزامنةفلن تتم مزامنة البيانات الموجودة بداخله.</translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1673"/>
         <source>The file %1 was created but was excluded from synchronization previously. It will not be synchronized.</source>
-        <translation>تم إنشاء الملف %1 ولكن لأنه قد سبق استبعاده من المزامنة فلن تتم مزامنته.</translation>
+        <translation>تم إنشاء الملف٪ 1 ولكن لأنه قد سبق استبعاده من المزامنة فلن تتم مزامنته.</translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1684"/>
@@ -3078,7 +3075,7 @@ This means that the synchronization client might not upload local changes immedi
 %1</source>
         <translation>لا يمكن تتبع التغييرات في المجلدات المتزامنة بشكل موثوق. هذا يعني أن عميل المزامنة قد لا يقوم بتحميل التغييرات المحلية على الفور و بدلاً من ذلك سيقوم فقط بالبحث عن التغييرات المحلية وتحميلها من حين لآخر (كل ساعتين بشكل افتراضي)
 
-%1</translation>
+٪ 1</translation>
     </message>
     <message>
         <location filename="../src/gui/folder.cpp" line="1722"/>
@@ -3158,7 +3155,7 @@ Alternatively, you can restore all deleted files by downloading them from the se
     <message>
         <location filename="../src/gui/folderman.cpp" line="519"/>
         <source>An old sync journal &quot;%1&quot; was found, but could not be removed. Please make sure that no application is currently using it.</source>
-        <translation>تم ّالعثور على سجل مزامنة قديم &quot;%1&quot; ، ولكن لا يمكن إزالته. يرجى التأكد من عدم وجود تطبيق يستخدمه حاليًا.</translation>
+        <translation>تم ّالعثور على سجل مزامنة قديم &quot;٪ 1&quot; ، ولكن لا يمكن إزالته. يرجى التأكد من عدم وجود تطبيق يستخدمه حاليًا.</translation>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1907"/>
@@ -3288,7 +3285,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/folderman.cpp" line="431"/>
         <source>Please open the app settings to grant access to the sync folders.</source>
-        <translation>يرجى فتح إعدادات التطبيق لمنح الوصول إلى مجلدات المزامنة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1971"/>
@@ -3309,7 +3306,7 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/folderstatusdelegate.cpp" line="324"/>
         <location filename="../src/gui/folderstatusdelegate.cpp" line="467"/>
         <source>Grant access</source>
-        <translation>منح الوصول</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderstatusdelegate.cpp" line="348"/>
@@ -3350,7 +3347,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/folderstatusmodel.cpp" line="256"/>
         <source>Due to recent security improvements, the client no longer has access to the folder. Your approval is required one time to restore access. Please select the synchronization folder root.</source>
-        <translation>بسبب تحسينات أمنية حديثة، لم يعد لدى العميل وصول إلى المجلد. موافقتك مطلوبة مرة واحدة لاستعادة الوصول. يرجى تحديد المجلد الجذر للمزامنة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/folderstatusmodel.cpp" line="263"/>
@@ -3469,7 +3466,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message numerus="yes">
         <location filename="../src/gui/folderstatusmodel.cpp" line="1195"/>
         <source>Waiting for %n other folder(s) …</source>
-        <translation><numerusform>في انتظار %n مجلد آخر …</numerusform><numerusform>في انتظار مجلد آخر …</numerusform><numerusform>في انتظار %n مجلدين آخرين …</numerusform><numerusform>في انتظار %n مجلدات أخرى …</numerusform><numerusform>في انتظار %n مجلدًا آخر …</numerusform><numerusform>في انتظار %n مجلد آخر …</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/folderstatusmodel.cpp" line="1195"/>
@@ -3576,7 +3573,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/folderwizard.cpp" line="551"/>
         <source>You are already syncing the subfolder %1 at %2.</source>
-        <translation>أنت تقوم بالفعل بمزامنة المجلد الفرعي %1 في %2.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3585,7 +3582,7 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/folderwizard.cpp" line="618"/>
         <location filename="../src/gui/folderwizard.cpp" line="661"/>
         <source>Use virtual files instead of downloading content immediately %1</source>
-        <translation>إستعمل الملفات الظاهرية virtual files بدلاً من تنزيل المحتوى فورًا %1</translation>
+        <translation>إستعمل الملفات الظاهرية virtual files بدلاً من تنزيل المحتوى فورًا ٪ 1</translation>
     </message>
     <message>
         <location filename="../src/gui/folderwizard.cpp" line="618"/>
@@ -3667,17 +3664,17 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/generalsettings.ui" line="134"/>
         <source>Enable &amp;File Provider</source>
-        <translation>تفعيل &amp;File Provider</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.ui" line="165"/>
         <source>Files appear in Finder under the &quot;Locations&quot; section and do not use local storage space; contents download automatically when you open a file. Applies to all accounts and replaces classic sync folders and their Finder integration.</source>
-        <translation>تظهر الملفات في Finder ضمن قسم &quot;المواقع&quot; ولا تستخدم مساحة التخزين المحلية؛ ويتم تنزيل المحتوى تلقائيًا عند فتح الملف. ينطبق على جميع الحسابات ويحل محل مجلدات المزامنة الكلاسيكية وتكاملها مع Finder.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.ui" line="293"/>
         <source>Show &amp;Quota Warning Notifications</source>
-        <translation>إظهار إشعارات تحذير &amp;الحصة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="42"/>
@@ -3697,7 +3694,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="53"/>
         <source>Show notification when quota usage exceeds 80%.</source>
-        <translation>إظهار إشعار عندما يتجاوز استخدام الحصة 80%.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="58"/>
@@ -3707,42 +3704,42 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="181"/>
         <source>Login Item Requires Approval</source>
-        <translation>عنصر تسجيل الدخول يتطلب الموافقة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="182"/>
         <source>The login item has been registered but needs your approval to become active. Please open System Settings → General → Login Items and enable %1 there.</source>
-        <translation>تم تسجيل عنصر تسجيل الدخول لكنه يحتاج إلى موافقتك ليصبح نشطًا. يرجى فتح إعدادات النظام ← عام ← عناصر تسجيل الدخول وتفعيل %1 هناك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="252"/>
         <source>Unknown account</source>
-        <translation>حساب غير معروف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="259"/>
         <source>File Provider will be enabled for all accounts. Your files will appear in Finder under the &quot;Locations&quot; section. Accounts added later will also be set up as File Providers.</source>
-        <translation>سيتم تفعيل File Provider لجميع الحسابات. ستظهر ملفاتك في Finder ضمن قسم &quot;المواقع&quot;. سيتم أيضًا إعداد الحسابات المضافة لاحقًا كـ File Provider.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="268"/>
         <source>This removes classic sync folder connections from the following accounts:</source>
-        <translation>يؤدي هذا إلى إزالة اتصالات مجلدات المزامنة الكلاسيكية من الحسابات التالية:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="272"/>
         <source>Synced files stay on your computer, but they will no longer be kept up to date and settings such as selective sync are discarded.</source>
-        <translation>تبقى الملفات المتزامنة على جهازك، لكن لن يتم تحديثها بعد الآن، وسيتم تجاهل إعدادات مثل المزامنة الانتقائية.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="276"/>
         <source>Enable File Provider?</source>
-        <translation>تفعيل File Provider؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="281"/>
         <source>Enable File Provider</source>
-        <translation>تفعيل File Provider</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="282"/>
@@ -3753,22 +3750,22 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="293"/>
         <source>File Provider will be turned off for all accounts, and your files will no longer be available in Finder under the &quot;Locations&quot; section.</source>
-        <translation>سيتم إيقاف File Provider لجميع الحسابات، ولن تكون ملفاتك متاحة بعد الآن في Finder ضمن قسم &quot;المواقع&quot;.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="295"/>
         <source>Items that were not uploaded yet will be preserved and shown to you. Classic sync folders are not set up again automatically — you can add folder sync connections afterwards in each account&apos;s settings.</source>
-        <translation>سيتم الاحتفاظ بالعناصر التي لم يتم رفعها بعد وعرضها لك. لا يتم إعداد مجلدات المزامنة الكلاسيكية مجددًا تلقائيًا — يمكنك إضافة اتصالات مزامنة المجلدات لاحقًا من إعدادات كل حساب.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="298"/>
         <source>Disable File Provider?</source>
-        <translation>تعطيل File Provider؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/generalsettings.cpp" line="303"/>
         <source>Disable File Provider</source>
-        <translation>تعطيل File Provider</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3803,12 +3800,12 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/sharing/unifiedshare.cpp" line="80"/>
         <source>View only</source>
-        <translation>عرض فقط</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/unifiedshare.cpp" line="83"/>
         <source>Can edit</source>
-        <translation>يمكنه التعديل</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3816,35 +3813,35 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="172"/>
         <source>The server did not generate a valid public-link identifier.</source>
-        <translation>لم يُنشئ الخادم معرّفًا صالحًا للرابط العام.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="178"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="181"/>
         <source>Could not create the public link.</source>
-        <translation>تعذّر إنشاء الرابط العام.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="217"/>
         <source>Could not retrieve the internal link.</source>
-        <translation>تعذّر جلب الرابط الداخلي.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="263"/>
         <source>The server returned an invalid share.</source>
-        <translation>أرجع الخادم مشاركة غير صالحة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="272"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="275"/>
         <source>Could not create the share.</source>
-        <translation>تعذّر إنشاء المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="320"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="324"/>
         <source>Could not delete the share.</source>
-        <translation>تعذّر حذف المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="353"/>
@@ -3852,30 +3849,30 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="763"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="766"/>
         <source>Could not add the recipient.</source>
-        <translation>تعذّرت إضافة المستلم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="384"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="387"/>
         <source>Could not remove the recipient.</source>
-        <translation>تعذّرت إزالة المستلم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="412"/>
         <source>The server did not generate a valid sharing link.</source>
-        <translation>لم يُنشئ الخادم رابط مشاركة صالحًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="423"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="426"/>
         <source>Could not update the sharing link.</source>
-        <translation>تعذّر تحديث رابط المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="431"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="434"/>
         <source>Could not generate a sharing link.</source>
-        <translation>تعذّر إنشاء رابط مشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="464"/>
@@ -3883,30 +3880,30 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="571"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="579"/>
         <source>Could not update the permissions.</source>
-        <translation>تعذّر تحديث الأذونات.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="528"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="536"/>
         <source>Could not update the recipient permissions.</source>
-        <translation>تعذّر تحديث أذونات المستلم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="612"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="616"/>
         <source>Could not update the sharing setting.</source>
-        <translation>تعذّر تحديث إعداد المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="666"/>
         <source>The server did not activate the share.</source>
-        <translation>لم يقم الخادم بتفعيل المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="669"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="672"/>
         <source>Could not send the share.</source>
-        <translation>تعذّر إرسال المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="713"/>
@@ -3915,18 +3912,18 @@ For advanced users: this issue might be related to multiple sync database files 
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="757"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="774"/>
         <source>The newly created share is no longer available.</source>
-        <translation>المشاركة التي تم إنشاؤها للتو لم تعد متاحة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="735"/>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="738"/>
         <source>Could not attach the item to the share.</source>
-        <translation>تعذّر إرفاق العنصر بالمشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/sharingcontroller.cpp" line="834"/>
         <source>Could not save all changes to the share.</source>
-        <translation>تعذّر حفظ جميع التغييرات على المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3939,7 +3936,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/creds/httpcredentialsgui.cpp" line="67"/>
         <source>Reading from keychain failed with error: &quot;%1&quot;</source>
-        <translation>فشلت القراءة من سلسلة المفاتيح keychain بسبب الخطأ: &quot;%1&quot;</translation>
+        <translation>فشلت القراءة من سلسلة المفاتيح keychain بسبب الخطأ: &quot;٪ 1&quot;</translation>
     </message>
     <message>
         <location filename="../src/gui/creds/httpcredentialsgui.cpp" line="74"/>
@@ -3957,13 +3954,13 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/libsync/hydrationjob.cpp" line="37"/>
         <source>Failed to find fileId: %1 in db</source>
-        <translation>تعذّر العثور على fileId: %1 في قاعدة البيانات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/hydrationjob.cpp" line="63"/>
         <source>Unexpected file size transferred. Expected %1 received %2</source>
         <extracomment>%1: expected file size in bytes, %2: actual file size in bytes</extracomment>
-        <translation>حجم الملف المنقول غير متوقع. المتوقع %1، والمستلَم %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3991,7 +3988,7 @@ For advanced users: this issue might be related to multiple sync database files 
     <message>
         <location filename="../src/gui/ignorelisteditor.cpp" line="62"/>
         <source>This entry is provided by the system at &quot;%1&quot; and cannot be modified in this view.</source>
-        <translation>هذا المَدخَل تمّ توفيره من قِبَل النظام في &quot;%1&quot; ولا يمكن تعديله في هذا العرض.</translation>
+        <translation>هذا المَدخَل تمّ توفيره من قِبَل النظام في &quot;٪ 1&quot; ولا يمكن تعديله في هذا العرض.</translation>
     </message>
 </context>
 <context>
@@ -4055,77 +4052,77 @@ Items where deletion is allowed will be deleted if they prevent a directory from
     <message>
         <location filename="../src/gui/infosettings.ui" line="51"/>
         <source>Desktop client x.x.x</source>
-        <translation>عميل سطح المكتب x.x.x</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="74"/>
         <source>Usage Documentation</source>
-        <translation>توثيق الاستخدام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="81"/>
         <source>Legal Notice</source>
-        <translation>ملاحظة قانونية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="152"/>
         <source>Update channel</source>
-        <translation>قناة التحديث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="172"/>
         <source>Restore &amp;Default</source>
-        <translation>استعادة &amp;الافتراضي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="193"/>
         <source>&amp;Automatically check for updates</source>
-        <translation>التحقق من التحديثات &amp;تلقائيًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="216"/>
         <source>&amp;Restart &amp;&amp; Update</source>
-        <translation>&amp;إعادة التشغيل &amp;&amp; التحديث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.ui" line="229"/>
         <source>Check Now</source>
-        <translation>التحقق الآن</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="111"/>
         <source>Restore to &amp;%1</source>
-        <translation>الاستعادة إلى &amp;%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="156"/>
         <location filename="../src/gui/infosettings.cpp" line="182"/>
         <source>Connected to an enterprise system. Update channel (%1) cannot be changed.</source>
-        <translation>متصل بنظام مؤسسي. لا يمكن تغيير قناة التحديث (%1).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="218"/>
         <source>stable</source>
         <extracomment>Name of the stable update channel.</extracomment>
-        <translation>مستقرة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="223"/>
         <source>beta</source>
         <extracomment>Name of the beta update channel.</extracomment>
-        <translation>تجريبية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="228"/>
         <source>daily</source>
         <extracomment>Name of the daily update channel.</extracomment>
-        <translation>يومية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="233"/>
         <source>enterprise</source>
         <extracomment>Name of the enterprise update channel.</extracomment>
-        <translation>مؤسسية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="268"/>
@@ -4134,10 +4131,7 @@ Items where deletion is allowed will be deleted if they prevent a directory from
 
 Downgrading versions is not possible immediately: changing from beta to stable means waiting for the new stable version.</source>
         <comment>list of available update channels to non enterprise users and downgrading warning</comment>
-        <translation>- التجريبية: تحتوي على إصدارات بميزات جديدة قد لا تكون مختبرة بشكل كامل
-- اليومية: تحتوي على إصدارات تُنشأ يوميًا لأغراض الاختبار والتطوير فقط
-
-لا يمكن الرجوع إلى إصدار أقدم فورًا: التحويل من التجريبية إلى المستقرة يعني انتظار الإصدار المستقر الجديد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="273"/>
@@ -4145,14 +4139,12 @@ Downgrading versions is not possible immediately: changing from beta to stable m
 
 Downgrading versions is not possible immediately: changing from stable to enterprise means waiting for the new enterprise version.</source>
         <comment>list of available update channels to enterprise users and downgrading warning</comment>
-        <translation>- المؤسسية: تحتوي على إصدارات مستقرة للعملاء.
-
-لا يمكن الرجوع إلى إصدار أقدم فورًا: التحويل من المستقرة إلى المؤسسية يعني انتظار الإصدار المؤسسي الجديد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="280"/>
         <source>Changing update channel?</source>
-        <translation>تغيير قناة التحديث؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="281"/>
@@ -4160,19 +4152,17 @@ Downgrading versions is not possible immediately: changing from stable to enterp
 - stable: contains tested versions considered reliable
 </source>
         <comment>starts list of available update channels, stable is always available</comment>
-        <translation>تحدد القناة الترقيات التي سيتم عرضها للتثبيت:
-- المستقرة: تحتوي على إصدارات مختبرة تُعدّ موثوقة
-</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="287"/>
         <source>Change update channel</source>
-        <translation>تغيير قناة التحديث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/infosettings.cpp" line="288"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4210,12 +4200,12 @@ Downgrading versions is not possible immediately: changing from stable to enterp
     <message>
         <location filename="../src/gui/invalidfilenamedialog.cpp" line="93"/>
         <source>The file &quot;%1&quot; could not be synced because the name contains characters which are not allowed on this system.</source>
-        <translation>تعذّرت مُزامنة الملف &quot;%1&quot; لأن الاسم يحتوي على أحرفٍ غير مسموح بها في هذا النظام.</translation>
+        <translation>تعذّرت مُزامنة الملف &quot;٪ 1&quot; لأن الاسم يحتوي على أحرفٍ غير مسموح بها في هذا النظام.</translation>
     </message>
     <message>
         <location filename="../src/gui/invalidfilenamedialog.cpp" line="94"/>
         <source>The following characters are not allowed on the system: \ / : ? * &quot;  &lt; &gt; | leading/trailing spaces</source>
-        <translation>الأحرف التالية غير مسموح بها على النظام: \ / : ? * &quot;  &lt; &gt; | والمسافات في البداية أو النهاية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/invalidfilenamedialog.cpp" line="98"/>
@@ -4303,12 +4293,12 @@ Downgrading versions is not possible immediately: changing from stable to enterp
     <message>
         <location filename="../src/gui/legacyaccountselectiondialog.cpp" line="21"/>
         <source>Legacy import</source>
-        <translation>استيراد قديم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/legacyaccountselectiondialog.cpp" line="24"/>
         <source>Select the accounts to import from the legacy configuration:</source>
-        <translation>حدد الحسابات المراد استيرادها من الإعدادات القديمة:</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4326,7 +4316,7 @@ Downgrading versions is not possible immediately: changing from stable to enterp
     <message>
         <location filename="../src/gui/legalnotice.cpp" line="47"/>
         <source>&lt;p&gt;Copyright 2017-2026 Nextcloud GmbH&lt;br /&gt;Copyright 2012-2023 ownCloud GmbH&lt;/p&gt;</source>
-        <translation>&lt;p&gt;حقوق النشر 2017-2026 Nextcloud GmbH&lt;br /&gt;حقوق النشر 2012-2023 ownCloud GmbH&lt;/p&gt;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/legalnotice.cpp" line="50"/>
@@ -4346,7 +4336,7 @@ Downgrading versions is not possible immediately: changing from stable to enterp
         <source>The client can write debug logs to a temporary folder. These logs are very helpful for diagnosing problems.
 Since log files can get large, the client will start a new one for each sync run and compress older ones. It will also delete log files after a couple of hours to avoid consuming too much disk space.
 If enabled, logs will be written to %1</source>
-        <translation>يمكن للعميل كتابة سجلات التصحيح debug logs إلى مجلد مؤقت. تُعد هذه السجلات مفيدة جدًا في تشخيص المشكلات. نظرًا لإمكانية زيادة حجمها، سيبدأ العميل ملفًا جديدًا لكل عملية مزامنة و سيقوم بضغط الملفات القديمة. سيؤدي أيضًا إلى حذف ملفات السجل بعد بضع ساعات لتجنب استهلاك مساحة كبيرة جدًا على القرص. في حالة التمكين، ستتم كتابة السجلات إلى %1.</translation>
+        <translation>يمكن للعميل كتابة سجلات التصحيح debug logs إلى مجلد مؤقت. تُعد هذه السجلات مفيدة جدًا في تشخيص المشكلات. نظرًا لإمكانية زيادة حجمها، سيبدأ العميل ملفًا جديدًا لكل عملية مزامنة و سيقوم بضغط الملفات القديمة. سيؤدي أيضًا إلى حذف ملفات السجل بعد بضع ساعات لتجنب استهلاك مساحة كبيرة جدًا على القرص. في حالة التمكين، ستتم كتابة السجلات إلى٪ 1.</translation>
     </message>
     <message>
         <location filename="../src/gui/logbrowser.cpp" line="56"/>
@@ -4423,7 +4413,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="415"/>
         <source>&lt;p&gt;A new version of the %1 Client is available.&lt;/p&gt;&lt;p&gt;&lt;b&gt;%2&lt;/b&gt; is available for download. The installed version is %3.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;يتوفر إصدار جديد من %1 عميل. &lt;/p&gt;&lt;p&gt;&lt;b&gt;%2 &lt;/b&gt;متاح للتنزيل. الإصدار المثبت هو %3.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;يتوفر إصدار جديد من 1% عميل. &lt;/p&gt;&lt;p&gt;&lt;b&gt;2% &lt;/b&gt;متاح للتنزيل. الإصدار المثبت هو 3%.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="456"/>
@@ -4593,7 +4583,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="154"/>
         <source>Could not download update. Please open %1 to download the update manually.</source>
-        <translation>تعذر تنزيل التحديث. الرجاء فتح %1 لتنزيل التحديث يدويًا.</translation>
+        <translation>تعذر تنزيل التحديث. الرجاء فتح٪ 1 لتنزيل التحديث يدويًا.</translation>
     </message>
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="160"/>
@@ -4613,12 +4603,12 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="173"/>
         <source>You are using the %1 update channel. Your installation is the latest version.</source>
-        <translation>أنت تستخدم قناة التحديث %1. التثبيت لديك هو أحدث إصدار.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="177"/>
         <source>No updates available. Your installation is the latest version.</source>
-        <translation>لا توجد تحديثات متاحة. التثبيت لديك هو أحدث إصدار.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/updater/ocupdater.cpp" line="197"/>
@@ -4632,17 +4622,17 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="201"/>
         <source>Unable to claim the sync root for files on demand, the folder is already claimed by %1</source>
         <extracomment>%1: system user name who is the owner of the sync root directory</extracomment>
-        <translation>تعذّر الاستحواذ على جذر المزامنة للملفات عند الطلب، فالمجلد مستحوَذ عليه بالفعل من قِبَل %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="204"/>
         <source>Unable to retrieve registration info. Error: %1</source>
-        <translation>تعذّر جلب معلومات التسجيل. خطأ: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="466"/>
         <source>Cannot dehydrate a placeholder because the file changed</source>
-        <translation>تعذّر تحويل عنصر نائب إلى ملف افتراضي لأن الملف تغيّر</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4650,32 +4640,32 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="289"/>
         <source>Failed to read /proc/self/mountinfo</source>
-        <translation>تعذّرت قراءة /proc/self/mountinfo</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="302"/>
         <source>Failed to unmount the OpenVFS mount %1 Error:%2</source>
-        <translation>تعذّر إلغاء تحميل نقطة تحميل OpenVFS %1 خطأ:%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="311"/>
         <source>The filesystem for %1 does not support xattributes.</source>
-        <translation>نظام الملفات لـ %1 لا يدعم السمات الموسعة (xattributes).</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="314"/>
         <source>The sync path is already claimed by %1</source>
-        <translation>مسار المزامنة مستحوَذ عليه بالفعل من قِبَل %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="318"/>
         <source>OpenVFS executable not found, please install it</source>
-        <translation>لم يتم العثور على الملف التنفيذي لـ OpenVFS، يرجى تثبيته</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/openvfs/vfs_openvfs.cpp" line="324"/>
         <source>Failed to find the OpenVFS config file, please check your installation.</source>
-        <translation>تعذّر العثور على ملف إعدادات OpenVFS، يرجى التحقق من التثبيت.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4684,7 +4674,7 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/owncloudpropagator.cpp" line="989"/>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="1068"/>
         <source>Impossible to get modification time for file in conflict %1</source>
-        <translation>يستحيل الحصول على وقت تعديل file in conflict الملف المتعارض %1</translation>
+        <translation>يستحيل الحصول على وقت تعديل file in conflict الملف المتعارض 1%</translation>
     </message>
 </context>
 <context>
@@ -4718,7 +4708,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/discovery.cpp" line="412"/>
         <source>File is locked by another application.</source>
-        <translation>الملف مقفل من قِبَل تطبيق آخر.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="415"/>
@@ -4734,18 +4724,18 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/discovery.cpp" line="431"/>
         <source>Folder names containing the character &quot;%1&quot; are not supported on this file system.</source>
         <comment>%1: the invalid character</comment>
-        <translation>أسماء المجلدات التي تحتوي على الحرف &quot;%1&quot; غير مدعومة في نظام الملفات هذا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="432"/>
         <source>File names containing the character &quot;%1&quot; are not supported on this file system.</source>
         <comment>%1: the invalid character</comment>
-        <translation>أسماء الملفات التي تحتوي على الحرف &quot;%1&quot; غير مدعومة في نظام الملفات هذا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="435"/>
         <source>Folder name contains at least one invalid character</source>
-        <translation>اسم المجلد يحتوي على حرف واحد غير صالح على الأقل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="436"/>
@@ -4755,12 +4745,12 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/discovery.cpp" line="439"/>
         <source>Folder name is a reserved name on this file system.</source>
-        <translation>اسم المجلد اسم محجوز في نظام الملفات هذا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="440"/>
         <source>File name is a reserved name on this file system.</source>
-        <translation>اسم الملف اسم محجوز في نظام الملفات هذا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="446"/>
@@ -4849,13 +4839,13 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/discovery.cpp" line="859"/>
         <source>Folder is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>لا يمكن الوصول إلى المجلد على الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="860"/>
         <source>File is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>لا يمكن الوصول إلى الملف على الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1321"/>
@@ -4865,12 +4855,12 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1337"/>
         <source>Upload of %1 exceeds %2 of space left in personal files.</source>
-        <translation>رفع %1 يتجاوز المساحة المتبقية في الملفات الشخصية وهي %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1340"/>
         <source>Upload of %1 exceeds %2 of space left in folder %3.</source>
-        <translation>رفع %1 يتجاوز المساحة المتبقية في المجلد %3 وهي %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1356"/>
@@ -4880,7 +4870,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1392"/>
         <source>Could not read local file. It will be checked again on a later sync.</source>
-        <translation>تعذّرت قراءة الملف المحلي. سيتم التحقق منه مجددًا في مزامنة لاحقة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1421"/>
@@ -5045,12 +5035,12 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/owncloudpropagator.cpp" line="237"/>
         <source>%1. Restoration failed: %2</source>
         <comment>%1 is the generic error string, the file restoration error (%2) will be appended here</comment>
-        <translation>%1. فشلت الاستعادة: %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/owncloudpropagator.cpp" line="304"/>
         <source>A file or folder was removed from a read only share, but restoring failed: %1</source>
-        <translation>تمت إزالة ملف أو مجلد من مشاركة للقراءة فقط، لكن الاستعادة فشلت: %1</translation>
+        <translation>تمت إزالة ملف أو مجلد من مشاركة للقراءة فقط، لكن الاستعادة فشلت: 1%</translation>
     </message>
 </context>
 <context>
@@ -5058,7 +5048,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="277"/>
         <source>could not delete file %1, error: %2</source>
-        <translation>تعذر حذف الملف %1، الخطأ: %2</translation>
+        <translation>تعذر حذف الملف1%، الخطأ: 2%</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="292"/>
@@ -5098,13 +5088,13 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="166"/>
         <source>Could not remove %1 because of a local file name clash</source>
-        <translation>تعذر إزالة %1 بسبب تعارض اسم الملف المحلي</translation>
+        <translation>تعذر إزالة 1% بسبب تعارض اسم الملف المحلي</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="219"/>
         <location filename="../src/libsync/propagatorjobs.cpp" line="229"/>
         <source>Temporary error when removing local item removed from server.</source>
-        <translation>خطأ مؤقت أثناء إزالة عنصر محلي تمت إزالته من الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagatorjobs.cpp" line="238"/>
@@ -5167,7 +5157,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/propagateremotedelete.cpp" line="118"/>
         <source>Wrong HTTP code returned by server. Expected 204, but received &quot;%1 %2&quot;.</source>
-        <translation>أرجع الخادم كود بروتوكول HTTP خاطئ. متوقع 204، ولكن تم تلقي &quot;%1 %2&quot;.</translation>
+        <translation>أرجع الخادم كود بروتوكول HTTP خاطئ. متوقع 204، ولكن تم تلقي &quot;٪ 1٪ 2&quot;.</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagateremotedelete.cpp" line="126"/>
@@ -5188,12 +5178,12 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/propagateremotemkdir.cpp" line="131"/>
         <source>Wrong HTTP code returned by server. Expected 201, but received &quot;%1 %2&quot;.</source>
-        <translation>أرجع الخادم كود بروتوكول HTTP خاطئ. متوقع 201 ، ولكن تم تلقي &quot;%1 %2&quot;.</translation>
+        <translation>أرجع الخادم كود بروتوكول HTTP خاطئ. متوقع 201 ، ولكن تم تلقي &quot;٪ 1٪ 2&quot;.</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagateremotemkdir.cpp" line="220"/>
         <source>Failed to create encrypted folder.</source>
-        <translation>تعذّر إنشاء المجلد المشفر.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateremotemkdir.cpp" line="259"/>
@@ -5261,7 +5251,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/propagateupload.cpp" line="289"/>
         <source>File %1 cannot be uploaded because another file with the same name, differing only in case, exists</source>
-        <translation>لا يمكن رفع الملف %1 نظرًا لوجود ملف آخر يحمل نفس الاسم، ويختلف فقط في نوع الحروف</translation>
+        <translation>لا يمكن رفع الملف1% نظرًا لوجود ملف آخر يحمل نفس الاسم، ويختلف فقط في نوع الحروف</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagateupload.cpp" line="344"/>
@@ -5304,7 +5294,7 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/propagateupload.cpp" line="300"/>
         <location filename="../src/libsync/propagateupload.cpp" line="762"/>
         <source>Upload of %1 exceeds the quota for the folder</source>
-        <translation>رفع  %1 يتجاوز الحصة النسبية للمجلد</translation>
+        <translation>رفع  1% يتجاوز الحصة النسبية للمجلد</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagateupload.cpp" line="254"/>
@@ -5323,7 +5313,7 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/propagateuploadng.cpp" line="365"/>
         <source>File is locked preventing syncing it</source>
         <comment>Generic warning message when a locked file cannot be synced</comment>
-        <translation>الملف مقفل مما يمنع مزامنته</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadng.cpp" line="461"/>
@@ -5343,7 +5333,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/libsync/propagateuploadng.cpp" line="527"/>
         <source>Unexpected return code from server (%1)</source>
-        <translation>كود رجوع غير متوقع من الخادم (%1)</translation>
+        <translation>كود رجوع غير متوقع من الخادم (1%)</translation>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadng.cpp" line="534"/>
@@ -5354,13 +5344,13 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/propagateuploadng.cpp" line="554"/>
         <source>Folder is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>لا يمكن الوصول إلى المجلد على الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadng.cpp" line="555"/>
         <source>File is not accessible on the server.</source>
         <comment>server error</comment>
-        <translation>لا يمكن الوصول إلى الملف على الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -5369,7 +5359,7 @@ Note that using any logging command line options will override this setting.</so
         <location filename="../src/libsync/propagateuploadv1.cpp" line="142"/>
         <source>File is locked preventing syncing it</source>
         <comment>Generic warning message when a locked file cannot be synced</comment>
-        <translation>الملف مقفل مما يمنع مزامنته</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/propagateuploadv1.cpp" line="235"/>
@@ -5497,13 +5487,13 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/settingsdialog.cpp" line="186"/>
         <source>Advanced</source>
-        <translation>متقدم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/settingsdialog.cpp" line="190"/>
         <source>Info</source>
         <extracomment>Name of the Info settings page.</extracomment>
-        <translation>معلومات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/settingsdialog.cpp" line="383"/>
@@ -5530,7 +5520,7 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="561"/>
         <source>%1 day</source>
-        <translation>%1 يوم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/filedetails/sharemodel.cpp" line="562"/>
@@ -5624,77 +5614,77 @@ Note that using any logging command line options will override this setting.</so
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="235"/>
         <source>Lock File</source>
-        <translation>قفل الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="236"/>
         <source>Unlock File</source>
-        <translation>إلغاء قفل الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="237"/>
         <source>Share Options</source>
-        <translation>خيارات المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="238"/>
         <source>Open in Browser</source>
-        <translation>فتح في المتصفح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="239"/>
         <source>Copy Internal Link</source>
-        <translation>نسخ رابط داخلي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="240"/>
         <source>File Actions</source>
-        <translation>إجراءات الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="241"/>
         <source>Leave This Share</source>
-        <translation>غادر هذه المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="242"/>
         <source>Apply Labels</source>
-        <translation>تطبيق التصنيفات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="243"/>
         <source>Resolve Conflict …</source>
-        <translation>حل التعارض …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="244"/>
         <source>Move and Rename …</source>
-        <translation>نقل وإعادة تسمية …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="245"/>
         <source>Move, Rename and Upload …</source>
-        <translation>نقل وإعادة تسمية ورفع …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="246"/>
         <source>Delete Local Changes</source>
-        <translation>حذف التغييرات المحلية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="247"/>
         <source>Move and Upload …</source>
-        <translation>نقل ورفع …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="248"/>
         <source>Copy Private Link to Clipboard</source>
-        <translation>إنسخ الرابط الخاص إلى الحافظة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="249"/>
         <source>Send Private Link by Email …</source>
-        <translation>إرسال الرابط الخاص بالبريد الإلكتروني …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="652"/>
@@ -5731,7 +5721,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="224"/>
         <source>File actions</source>
-        <translation>إجراءات الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="1282"/>
@@ -5753,7 +5743,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="1317"/>
         <source>Resharing this folder is not allowed</source>
-        <translation>إعادة مشاركة هذا المجلد غير مسموحة</translation>
+        <translation>إعادة مشاركة هذا الملف غير مسموحة</translation>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="1378"/>
@@ -5779,12 +5769,12 @@ Server replied with error: %2</source>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="1412"/>
         <source>Expires in %1 minutes</source>
         <comment>remaining time before lock expires</comment>
-        <translation><numerusform>تنتهي الصلاحية خلال %1 دقيقة</numerusform><numerusform>تنتهي الصلاحية خلال %1 دقيقة</numerusform><numerusform>تنتهي الصلاحية خلال %1 دقيقتين</numerusform><numerusform>تنتهي الصلاحية خلال %1 دقائق</numerusform><numerusform>تنتهي الصلاحية خلال %1 دقيقةً</numerusform><numerusform>تنتهي الصلاحية خلال %1 دقيقة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="226"/>
         <source>Apply labels</source>
-        <translation>تطبيق التصنيفات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/socketapi/socketapi.cpp" line="227"/>
@@ -5913,7 +5903,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/sslbutton.cpp" line="132"/>
         <source>%1 (self-signed)</source>
         <extracomment>%1 is the certificate identifier, taken from its common name or organizational unit.</extracomment>
-        <translation>%1 (موقع ذاتيًا)</translation>
+        <translation>٪ 1 (موقع ذاتيًا)</translation>
     </message>
     <message>
         <location filename="../src/gui/sslbutton.cpp" line="135"/>
@@ -5925,7 +5915,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/sslbutton.cpp" line="170"/>
         <source>This connection is encrypted using %1 bit %2.
 </source>
-        <translation>تم تشفير هذا الاتصال باستخدام %1 بت %2.
+        <translation>تم تشفير هذا الاتصال باستخدام 1% بت 2%.
 </translation>
     </message>
     <message>
@@ -5971,7 +5961,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="152"/>
         <source>Cannot connect securely to &lt;i&gt;%1&lt;/i&gt;:</source>
-        <translation>لا يمكن الاتصال بشكل آمن بـ &lt;i&gt;%1&lt;/i&gt;:</translation>
+        <translation>لا يمكن الاتصال بشكل آمن بـ &lt;i&gt;1%&lt;/i&gt;:</translation>
     </message>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="171"/>
@@ -5981,7 +5971,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="197"/>
         <source>with Certificate %1</source>
-        <translation>بموجب الشهادة %1</translation>
+        <translation>بموجب الشهادة٪ 1</translation>
     </message>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="206"/>
@@ -6026,17 +6016,17 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="231"/>
         <source>Effective Date: %1</source>
-        <translation>تاريخ السريان: %1</translation>
+        <translation>تاريخ السريان:٪ 1</translation>
     </message>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="232"/>
         <source>Expiration Date: %1</source>
-        <translation>تاريخ انتهاء تاريخ انتهاء الصلاحية: %1</translation>
+        <translation>تاريخ انتهاء تاريخ انتهاء الصلاحية:٪ 1</translation>
     </message>
     <message>
         <location filename="../src/gui/sslerrordialog.cpp" line="236"/>
         <source>Issuer: %1</source>
-        <translation>المُصدر: %1</translation>
+        <translation>المُصدر:٪ 1</translation>
     </message>
 </context>
 <context>
@@ -6044,13 +6034,13 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/libsync/syncengine.cpp" line="189"/>
         <source>%1 (skipped due to earlier error, trying again in %2)</source>
-        <translation>%1 (تم تخطيه بسبب خطأ سابق، حاول مرة أخرى في %2)</translation>
+        <translation>1% (تم تخطيه بسبب خطأ سابق، حاول مرة أخرى في 2%)</translation>
     </message>
     <message>
         <location filename="../src/libsync/syncengine.cpp" line="561"/>
         <source>Only %1 are available, need at least %2 to start</source>
         <comment>Placeholders are postfixed with file sizes using Utility::octetsToString()</comment>
-        <translation>يتوفر فقط %1، وتحتاج إلى %2 على الأقل للبدء</translation>
+        <translation>يتوفر فقط 1%، وتحتاج إلى 2% على الأقل للبدء</translation>
     </message>
     <message>
         <location filename="../src/libsync/syncengine.cpp" line="594"/>
@@ -6060,7 +6050,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/libsync/syncengine.cpp" line="1493"/>
         <source>Disk space is low: Downloads that would reduce free space below %1 were skipped.</source>
-        <translation>مساحة القرص منخفضة: تم تخطي التنزيلات التي من شأنها أن تقلل المساحة الخالية عن %1.</translation>
+        <translation>مساحة القرص منخفضة: تم تخطي التنزيلات التي من شأنها أن تقلل المساحة الخالية عن٪ 1.</translation>
     </message>
     <message>
         <location filename="../src/libsync/syncengine.cpp" line="1500"/>
@@ -6118,7 +6108,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/common/syncjournaldb.cpp" line="1078"/>
         <source>Failed to connect database.</source>
-        <translation>تعذّر الاتصال بقاعدة البيانات.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6141,12 +6131,12 @@ Server replied with error: %2</source>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="175"/>
         <location filename="../src/gui/tray/usermodel.cpp" line="1566"/>
         <source>Reauthorization required</source>
-        <translation>إعادة التفويض مطلوبة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="176"/>
         <source>Please grant access to your sync folders</source>
-        <translation>يرجى منح الوصول إلى مجلدات المزامنة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="237"/>
@@ -6217,7 +6207,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/activity/syncstatussummary.cpp" line="482"/>
         <source>No synchronisation configured</source>
-        <translation>لم تتم تهيئة أي مزامنة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6239,7 +6229,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/systray.cpp" line="573"/>
         <source>Open %1 Desktop</source>
         <comment>Open Nextcloud main window. Placeholer will be the application name. Please keep it.</comment>
-        <translation>فتح %1 Desktop</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/systray.cpp" line="576"/>
@@ -6284,7 +6274,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="923"/>
         <source>Quit</source>
-        <translation>خروج</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6293,7 +6283,7 @@ Server replied with error: %2</source>
         <location filename="../src/libsync/theme.cpp" line="471"/>
         <source>%1 Desktop Client Version %2</source>
         <comment>%1 is application name. %2 is the human version string.</comment>
-        <translation>إصدار عميل سطح المكتب %1 %2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/theme.cpp" line="688"/>
@@ -6314,12 +6304,12 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="130"/>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="156"/>
         <source>People search is unavailable.</source>
-        <translation>البحث عن الأشخاص غير متاح.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchpeoplemodel.cpp" line="192"/>
         <source>Could not load people. Try again.</source>
-        <translation>تعذّر تحميل الأشخاص. حاول مجددًا.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6331,7 +6321,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="320"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="617"/>
         <source>Search is unavailable while this account is offline.</source>
-        <translation>البحث غير متاح أثناء عدم اتصال هذا الحساب.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="457"/>
@@ -6357,87 +6347,87 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="613"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="660"/>
         <source>Failed to fetch search providers.</source>
-        <translation>تعذّر جلب مزوّدي البحث.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="737"/>
         <source>No search providers are available.</source>
-        <translation>لا يتوفر أي مزوّد بحث.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="771"/>
         <source>Search cleared</source>
-        <translation>تم مسح البحث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="811"/>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1314"/>
         <source>Searching</source>
-        <translation>جارٍ البحث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1033"/>
         <source>Partial matches</source>
-        <translation>تطابقات جزئية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1302"/>
         <source>Search failed for all available sources. Please try again.</source>
-        <translation>فشل البحث في جميع المصادر المتاحة. يرجى المحاولة مجددًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1325"/>
         <source>%1 results in %2</source>
         <extracomment>%1 is the number of search results. %2 is the search provider name, for example &quot;Files&quot;.</extracomment>
-        <translation>عدد النتائج في %2: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1327"/>
         <source>No matching results</source>
-        <translation>لا توجد نتائج مطابقة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1330"/>
         <source>%1 results. Some sources are unavailable.</source>
         <extracomment>%1 is the number of search results.</extracomment>
-        <translation>عدد النتائج: %1. بعض المصادر غير متاحة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1333"/>
         <source>%1 results</source>
         <extracomment>%1 is the number of search results.</extracomment>
-        <translation>عدد النتائج: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1507"/>
         <source>Today</source>
-        <translation>اليوم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1510"/>
         <source>Last 7 days</source>
-        <translation>آخر 7 أيام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1513"/>
         <source>Last 30 days</source>
-        <translation>آخر 30 يومًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1517"/>
         <source>This year</source>
-        <translation>هذا العام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1521"/>
         <source>Last year</source>
-        <translation>العام الماضي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/unifiedsearchresultslistmodel.cpp" line="1542"/>
         <source>%1 – %2</source>
         <extracomment>%1 is the start date and %2 is the end date of a custom search date range. Both use the locale's short date format.</extracomment>
-        <translation>%1 – %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6509,33 +6499,33 @@ Server replied with error: %2</source>
     <message numerus="yes">
         <location filename="../src/gui/tray/usermodel.cpp" line="540"/>
         <source>%n notification(s)</source>
-        <translation><numerusform>%n إشعار</numerusform><numerusform>إشعار واحد</numerusform><numerusform>%n إشعاران</numerusform><numerusform>%n إشعارات</numerusform><numerusform>%n إشعارًا</numerusform><numerusform>%n إشعار</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="783"/>
         <location filename="../src/gui/tray/usermodel.cpp" line="822"/>
         <source>“%1” was not synchronized</source>
-        <translation>لم تتم مزامنة “%1”</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="824"/>
         <source>Insufficient storage on the server. The file requires %1 but only %2 are available.</source>
-        <translation>مساحة التخزين على الخادم غير كافية. يتطلب الملف %1 لكن المتاح %2 فقط.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="827"/>
         <source>Insufficient storage on the server. The file requires %1.</source>
-        <translation>مساحة التخزين على الخادم غير كافية. يتطلب الملف %1.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="830"/>
         <source>Insufficient storage on the server.</source>
-        <translation>مساحة التخزين على الخادم غير كافية.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="866"/>
         <source>There is insufficient space available on the server for some uploads.</source>
-        <translation>لا توجد مساحة كافية على الخادم لبعض عمليات الرفع.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="882"/>
@@ -6557,57 +6547,57 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1558"/>
         <source>Sync conflicts</source>
-        <translation>تعارضات المزامنة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1701"/>
         <source>Public Share Link</source>
-        <translation>رابط مشاركة عامة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1918"/>
         <source>Quota is updated; %1 percent of the total space is used.</source>
-        <translation>تم تحديث الحصة؛ تم استخدام %1 بالمئة من المساحة الإجمالية.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1938"/>
         <source>Quota Warning - %1 percent or more storage in use</source>
-        <translation>تحذير الحصة - تم استخدام %1 بالمئة أو أكثر من مساحة التخزين</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1968"/>
         <source>Assistant is not available for this account.</source>
-        <translation>المساعد غير متاح لهذا الحساب.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1974"/>
         <source>Assistant is already processing a request.</source>
-        <translation>المساعد يعالج طلبًا بالفعل.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2011"/>
         <source>Sending your request …</source>
-        <translation>جارٍ إرسال طلبك …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2084"/>
         <source>No response yet. Please try again later.</source>
-        <translation>لا يوجد رد بعد. يرجى المحاولة لاحقًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2103"/>
         <source>No supported assistant task types were returned.</source>
-        <translation>لم يتم إرجاع أي أنواع مدعومة من مهام المساعد.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2185"/>
         <source>Waiting for the assistant response…</source>
-        <translation>في انتظار رد المساعد…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2207"/>
         <source>Assistant request failed (%1).</source>
-        <translation>فشل طلب المساعد (%1).</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6635,12 +6625,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2390"/>
         <source>Leave share</source>
-        <translation>مغادرة المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="2390"/>
         <source>Remove account</source>
-        <translation>إزالة الحساب</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -6716,17 +6706,17 @@ Server replied with error: %2</source>
     <message numerus="yes">
         <location filename="../src/gui/userstatusselectormodel.cpp" line="506"/>
         <source>%n minute(s)</source>
-        <translation><numerusform>%n دقيقة</numerusform><numerusform>دقيقة واحدة</numerusform><numerusform>%n دقيقتان</numerusform><numerusform>%n دقائق</numerusform><numerusform>%n دقيقةً</numerusform><numerusform>%n دقيقة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/userstatusselectormodel.cpp" line="509"/>
         <source>%n hour(s)</source>
-        <translation><numerusform>%n ساعة</numerusform><numerusform>ساعة واحدة</numerusform><numerusform>%n ساعتان</numerusform><numerusform>%n ساعات</numerusform><numerusform>%n ساعةً</numerusform><numerusform>%n ساعة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/userstatusselectormodel.cpp" line="512"/>
         <source>%n day(s)</source>
-        <translation><numerusform>%n يوم</numerusform><numerusform>يوم واحد</numerusform><numerusform>%n يومان</numerusform><numerusform>%n أيام</numerusform><numerusform>%n يومًا</numerusform><numerusform>%n يوم</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
 </context>
 <context>
@@ -6762,7 +6752,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/vfsdownloaderrordialog.ui" line="39"/>
         <source>Could not be downloaded</source>
-        <translation>تعذّر التنزيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/vfsdownloaderrordialog.ui" line="61"/>
@@ -6872,7 +6862,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="525"/>
         <source>macOS VFS for %1: An error was encountered.</source>
-        <translation>macOS VFS لـ %1: حدث خطأ.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="591"/>
@@ -6887,17 +6877,17 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="845"/>
         <source>Select new location …</source>
-        <translation>تحديد موقع جديد …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="917"/>
         <source>Internal link copied</source>
-        <translation>تم نسخ الرابط الداخلي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="917"/>
         <source>The internal link has been copied to the clipboard.</source>
-        <translation>تم نسخ الرابط الداخلي إلى الحافظة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/owncloudgui.cpp" line="424"/>
@@ -6928,77 +6918,77 @@ Server replied with error: %2</source>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="77"/>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="80"/>
         <source>Proxy settings</source>
-        <translation>إعدادات الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="88"/>
         <source>No proxy</source>
-        <translation>لا وكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="98"/>
         <source>Use system proxy</source>
-        <translation>استخدام وكيل النظام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="108"/>
         <source>Manually specify proxy</source>
-        <translation>تحديد الوكيل يدويًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="123"/>
         <source>HTTP(S) proxy</source>
-        <translation>وكيل HTTP(S)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="123"/>
         <source>SOCKS5 proxy</source>
-        <translation>وكيل SOCKS5</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="127"/>
         <source>Proxy type</source>
-        <translation>نوع الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="138"/>
         <source>Hostname of proxy server</source>
-        <translation>اسم مضيف الخادم الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="150"/>
         <source>Proxy port</source>
-        <translation>منفذ الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="159"/>
         <source>Proxy server requires authentication</source>
-        <translation>يتطلب الخادم الوكيل المصادقة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="175"/>
         <source>Username for proxy server</source>
-        <translation>اسم المستخدم للخادم الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="182"/>
         <source>Password for proxy server</source>
-        <translation>كلمة المرور للخادم الوكيل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="191"/>
         <source>Note: proxy settings have no effects for accounts on localhost</source>
-        <translation>ملاحظة: لا تؤثر إعدادات الوكيل على الحسابات الموجودة على localhost</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="208"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ProxySettingsDialog.qml" line="215"/>
         <source>Done</source>
-        <translation>تم</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7029,13 +7019,13 @@ Server replied with error: %2</source>
         <location filename="../src/common/utility.cpp" line="418"/>
         <source>1min</source>
         <comment>one minute after activity date and time</comment>
-        <translation>1 د</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="421"/>
         <source>%nmin</source>
         <comment>delay in minutes after an activity</comment>
-        <translation><numerusform>%n د</numerusform><numerusform>%n د</numerusform><numerusform>%n د</numerusform><numerusform>%n د</numerusform><numerusform>%n د</numerusform><numerusform>%n د</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/common/utility.cpp" line="425"/>
@@ -7046,7 +7036,7 @@ Server replied with error: %2</source>
         <location filename="../src/libsync/syncresult.cpp" line="132"/>
         <source>%1: %2</source>
         <extracomment>this displays an error string (%2) for a file %1</extracomment>
-        <translation>%1: %2</translation>
+        <translation>1%: 2%</translation>
     </message>
     <message>
         <location filename="../src/gui/foldercreationdialog.cpp" line="32"/>
@@ -7068,23 +7058,23 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="192"/>
         <source>Could not create debug archive in temporary location!</source>
-        <translation>تعذّر إنشاء أرشيف التصحيح في الموقع المؤقت!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="204"/>
         <source>Could not remove existing file at destination!</source>
-        <translation>تعذّرت إزالة الملف الموجود في الوجهة!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/advancedsettings.cpp" line="216"/>
         <source>Could not move debug archive to selected location!</source>
-        <translation>تعذّر نقل أرشيف التصحيح إلى الموقع المحدد!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="361"/>
         <source>Answer</source>
         <extracomment>Action for answering an incoming Talk call.</extracomment>
-        <translation>رد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/tray/usermodel.cpp" line="1379"/>
@@ -7114,7 +7104,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/libsync/filesystem.cpp" line="576"/>
         <source>Error deleting the file</source>
-        <translation>خطأ في حذف الملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/vfs/cfapi/cfapiwrapper.cpp" line="62"/>
@@ -7124,132 +7114,132 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="478"/>
         <source>We couldn’t process your request. Please try syncing again later. If this keeps happening, contact your server administrator for help.</source>
-        <translation>تعذّرت معالجة طلبك. يرجى محاولة المزامنة مجددًا لاحقًا. إذا تكرر ذلك، تواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="481"/>
         <source>You need to sign in to continue. If you have trouble with your credentials, please reach out to your server administrator.</source>
-        <translation>يجب تسجيل الدخول للمتابعة. إذا واجهت مشكلة في بيانات الاعتماد، يرجى التواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="484"/>
         <source>You don’t have access to this resource. If you think this is a mistake, please contact your server administrator.</source>
-        <translation>ليس لديك وصول إلى هذا المورد. إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="487"/>
         <source>We couldn’t find what you were looking for. It might have been moved or deleted. If you need help, contact your server administrator.</source>
-        <translation>تعذّر العثور على ما تبحث عنه. ربما تم نقله أو حذفه. إذا كنت بحاجة إلى مساعدة، تواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="490"/>
         <source>It seems you are using a proxy that required authentication. Please check your proxy settings and credentials. If you need help, contact your server administrator.</source>
-        <translation>يبدو أنك تستخدم وكيلًا يتطلب المصادقة. يرجى التحقق من إعدادات الوكيل وبيانات الاعتماد. إذا كنت بحاجة إلى مساعدة، تواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="493"/>
         <source>The request is taking longer than usual. Please try syncing again. If it still doesn’t work, reach out to your server administrator.</source>
-        <translation>يستغرق الطلب وقتًا أطول من المعتاد. يرجى محاولة المزامنة مجددًا. إذا استمرت المشكلة، تواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="496"/>
         <source>Server files changed while you were working. Please try syncing again. Contact your server administrator if the issue persists.</source>
-        <translation>تغيرت الملفات على الخادم أثناء عملك. يرجى محاولة المزامنة مجددًا. تواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="499"/>
         <source>This folder or file isn’t available anymore. If you need assistance, please contact your server administrator.</source>
-        <translation>هذا المجلد أو الملف لم يعد متاحًا. إذا كنت بحاجة إلى مساعدة، يرجى التواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="502"/>
         <source>The request could not be completed because some required conditions were not met. Please try syncing again later. If you need assistance, please contact your server administrator.</source>
-        <translation>تعذّر إكمال الطلب لعدم استيفاء بعض الشروط المطلوبة. يرجى محاولة المزامنة مجددًا لاحقًا. إذا كنت بحاجة إلى مساعدة، يرجى التواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="505"/>
         <source>The file is too big to upload. You might need to choose a smaller file or contact your server administrator for assistance.</source>
-        <translation>الملف كبير جدًا بحيث لا يمكن رفعه. قد تحتاج إلى اختيار ملف أصغر أو التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="508"/>
         <source>The address used to make the request is too long for the server to handle. Please try shortening the information you’re sending or contact your server administrator for assistance.</source>
-        <translation>العنوان المستخدم لإرسال الطلب أطول من أن يعالجه الخادم. يرجى محاولة اختصار المعلومات التي ترسلها أو التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="511"/>
         <source>This file type isn’t supported. Please contact your server administrator for assistance.</source>
-        <translation>نوع الملف هذا غير مدعوم. يرجى التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="514"/>
         <source>The server couldn’t process your request because some information was incorrect or incomplete. Please try syncing again later, or contact your server administrator for assistance.</source>
-        <translation>تعذّر على الخادم معالجة طلبك لأن بعض المعلومات غير صحيحة أو غير مكتملة. يرجى محاولة المزامنة مجددًا لاحقًا، أو التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="517"/>
         <source>The resource you are trying to access is currently locked and cannot be modified. Please try changing it later, or contact your server administrator for assistance.</source>
-        <translation>المورد الذي تحاول الوصول إليه مقفل حاليًا ولا يمكن تعديله. يرجى محاولة تغييره لاحقًا، أو التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="520"/>
         <source>This request could not be completed because it is missing some required conditions. Please try again later, or contact your server administrator for help.</source>
-        <translation>تعذّر إكمال هذا الطلب لافتقاره إلى بعض الشروط المطلوبة. يرجى المحاولة لاحقًا، أو التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="523"/>
         <source>You made too many requests. Please wait and try again. If you keep seeing this, your server administrator can help.</source>
-        <translation>لقد أرسلت عددًا كبيرًا جدًا من الطلبات. يرجى الانتظار والمحاولة مجددًا. إذا استمر ظهور هذه الرسالة، يمكن لمسؤول الخادم مساعدتك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="526"/>
         <source>Something went wrong on the server. Please try syncing again later, or contact your server administrator if the issue persists.</source>
-        <translation>حدث خطأ ما على الخادم. يرجى محاولة المزامنة مجددًا لاحقًا، أو التواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="529"/>
         <source>The server does not recognize the request method. Please contact your server administrator for help.</source>
-        <translation>لا يتعرف الخادم على طريقة الطلب. يرجى التواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="532"/>
         <source>We’re having trouble connecting to the server. Please try again soon. If the issue persists, your server administrator can help you.</source>
-        <translation>نواجه مشكلة في الاتصال بالخادم. يرجى المحاولة مجددًا بعد قليل. إذا استمرت المشكلة، يمكن لمسؤول الخادم مساعدتك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="535"/>
         <source>The server is busy right now. Please try connecting again in a few minutes or contact your server administrator if it’s urgent.</source>
-        <translation>الخادم مشغول حاليًا. يرجى محاولة الاتصال مجددًا بعد بضع دقائق أو التواصل مع مسؤول الخادم إذا كان الأمر عاجلًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="538"/>
         <source>It’s taking too long to connect to the server. Please try again later. If you need help, contact your server administrator.</source>
-        <translation>يستغرق الاتصال بالخادم وقتًا طويلًا جدًا. يرجى المحاولة لاحقًا. إذا كنت بحاجة إلى مساعدة، تواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="541"/>
         <source>The server does not support the version of the connection being used. Contact your server administrator for help.</source>
-        <translation>لا يدعم الخادم إصدار الاتصال المستخدم. تواصل مع مسؤول الخادم للحصول على المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="544"/>
         <source>The server does not have enough space to complete your request. Please check how much quota your user has by contacting your server administrator.</source>
-        <translation>لا توجد مساحة كافية على الخادم لإكمال طلبك. يرجى التحقق من حصة المستخدم الخاصة بك بالتواصل مع مسؤول الخادم.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="547"/>
         <source>Your network needs extra authentication. Please check your connection. Contact your server administrator for help if the issue persists.</source>
-        <translation>تحتاج شبكتك إلى مصادقة إضافية. يرجى التحقق من اتصالك. تواصل مع مسؤول الخادم للحصول على المساعدة إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="550"/>
         <source>You don’t have permission to access this resource. If you believe this is an error, contact your server administrator to ask for assistance.</source>
-        <translation>ليس لديك إذن بالوصول إلى هذا المورد. إذا كنت تعتقد أن هذا خطأ، تواصل مع مسؤول الخادم لطلب المساعدة.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="553"/>
         <source>An unexpected error occurred. Please try syncing again or contact your server administrator if the issue continues.</source>
-        <translation>حدث خطأ غير متوقع. يرجى محاولة المزامنة مجددًا أو التواصل مع مسؤول الخادم إذا استمرت المشكلة.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7257,17 +7247,17 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="51"/>
         <source>Permissions for %1</source>
-        <translation>أذونات %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="51"/>
         <source>Recipient permissions</source>
-        <translation>أذونات المستلم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientPermissionDialog.qml" line="90"/>
         <source>Close</source>
-        <translation>إغلاق</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7275,12 +7265,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/RecipientSearchField.qml" line="48"/>
         <source>Search for recipients</source>
-        <translation>البحث عن مستلمين</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/RecipientSearchField.qml" line="48"/>
         <source>Sharing is not available for this folder</source>
-        <translation>المشاركة غير متاحة لهذا المجلد</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7294,7 +7284,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/ResolveConflictsDialog.qml" line="53"/>
         <source>%1 files in conflict</source>
         <comment>indicate the number of conflicts to resolve</comment>
-        <translation><numerusform>%1 ملف متعارض</numerusform><numerusform>%1 ملف متعارض</numerusform><numerusform>%1 ملفان متعارضان</numerusform><numerusform>%1 ملفات متعارضة</numerusform><numerusform>%1 ملفًا متعارضًا</numerusform><numerusform>%1 ملف متعارض</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/ResolveConflictsDialog.qml" line="60"/>
@@ -7330,54 +7320,54 @@ Server replied with error: %2</source>
         <location filename="../src/gui/accountsettings.cpp" line="186"/>
         <source>Search</source>
         <extracomment>Name of the Search feature.</extracomment>
-        <translation>بحث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="125"/>
         <source>Search is available when this account is connected</source>
-        <translation>البحث متاح عندما يكون هذا الحساب متصلًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="126"/>
         <source>Search files, messages, events …</source>
-        <translation>البحث في الملفات والرسائل والأحداث …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="150"/>
         <source>Search results list</source>
-        <translation>قائمة نتائج البحث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="171"/>
         <source>Remove %1 filter</source>
         <extracomment>%1 is an active search filter label, such as a provider name, date range, or person name.</extracomment>
-        <translation>إزالة عامل التصفية %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="195"/>
         <location filename="../src/gui/search/SearchWindow.qml" line="264"/>
         <source>Retry</source>
-        <translation>إعادة المحاولة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="228"/>
         <source>Search results</source>
-        <translation>نتائج البحث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="263"/>
         <source>Some sources unavailable</source>
-        <translation>بعض المصادر غير متاحة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="271"/>
         <source>Less from connected services</source>
-        <translation>عرض أقل من الخدمات المتصلة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/SearchWindow.qml" line="271"/>
         <source>More from connected services</source>
-        <translation>عرض المزيد من الخدمات المتصلة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7385,22 +7375,22 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="29"/>
         <source>Log in to %1</source>
-        <translation>تسجيل الدخول إلى %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="38"/>
         <source>Enter the link to your %1 web interface from the browser or the link to a folder shared with you.</source>
-        <translation>أدخل رابط واجهة الويب لـ %1 من المتصفح أو رابط مجلد تمت مشاركته معك.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="181"/>
         <source>Log in</source>
-        <translation>تسجيل الدخول</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/ServerPage.qml" line="196"/>
         <source>Server address</source>
-        <translation>عنوان الخادم</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7408,7 +7398,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareAdvancedSettingsPage.qml" line="71"/>
         <source>No advanced settings are available for this share.</source>
-        <translation>لا تتوفر إعدادات متقدمة لهذه المشاركة.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7424,37 +7414,37 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="115"/>
         <source>Changes to this share are applied immediately.</source>
-        <translation>يتم تطبيق التغييرات على هذه المشاركة فورًا.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="125"/>
         <source>Delete share</source>
-        <translation>حذف المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="137"/>
         <source>Close</source>
-        <translation>إغلاق</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="143"/>
         <source>Cancelling…</source>
-        <translation>جارٍ الإلغاء…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="143"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="151"/>
         <source>Saving…</source>
-        <translation>جارٍ الحفظ…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsFrame.qml" line="151"/>
         <source>Save</source>
-        <translation>حفظ</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7543,52 +7533,52 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="119"/>
         <source>Added by %1</source>
-        <translation>أضافه %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="138"/>
         <source>Configure recipient permissions</source>
-        <translation>تهيئة أذونات المستلم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="159"/>
         <source>Copy recipient link</source>
-        <translation>نسخ رابط المستلم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="175"/>
         <source>Regenerate recipient link</source>
-        <translation>إعادة إنشاء رابط المستلم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="175"/>
         <source>Generate recipient link</source>
-        <translation>إنشاء رابط المستلم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="193"/>
         <source>Remove recipient</source>
-        <translation>إزالة المستلم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="223"/>
         <source>Can view</source>
-        <translation>يمكنه العرض</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="227"/>
         <source>Can edit</source>
-        <translation>يمكنه التعديل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="231"/>
         <source>Custom permissions</source>
-        <translation>أذونات مخصصة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDetailsPage.qml" line="273"/>
         <source>Sharing settings</source>
-        <translation>إعدادات المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7597,51 +7587,51 @@ Server replied with error: %2</source>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="43"/>
         <source>Share &quot;%1&quot;</source>
         <extracomment>%1 is the name of the item. &quot;Share&quot; is a verb.</extracomment>
-        <translation>مشاركة &quot;%1&quot;</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="36"/>
         <source>File</source>
         <extracomment>Generic fallback name for a shared item when its name is unavailable.</extracomment>
-        <translation>ملف</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="65"/>
         <source>Share settings</source>
         <extracomment>&quot;Share&quot; is a noun referring to the share whose settings are shown.</extracomment>
-        <translation>إعدادات المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="79"/>
         <source>Share with %1</source>
         <extracomment>%1 is a list of recipient names. &quot;Share&quot; is a verb.</extracomment>
-        <translation>مشاركة مع %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="82"/>
         <source>New share</source>
         <extracomment>&quot;Share&quot; is a noun referring to a newly created share.</extracomment>
-        <translation>مشاركة جديدة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="185"/>
         <source>Back to share details</source>
-        <translation>العودة إلى تفاصيل المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="185"/>
         <source>Back to shares</source>
-        <translation>العودة إلى المشاركات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="205"/>
         <source>Sharing settings</source>
-        <translation>إعدادات المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareDialog.qml" line="237"/>
         <source>Advanced sharing settings</source>
-        <translation>إعدادات المشاركة المتقدمة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7649,28 +7639,28 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="78"/>
         <source>Creating share…</source>
-        <translation>جارٍ إنشاء المشاركة…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="150"/>
         <source>Internal link</source>
-        <translation>رابط داخلي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="151"/>
         <source>For people who already have access</source>
-        <translation>للأشخاص الذين لديهم وصول بالفعل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="153"/>
         <source>Copy internal link</source>
-        <translation>نسخ الرابط الداخلي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="164"/>
         <location filename="../src/gui/sharing/ShareListPage.qml" line="167"/>
         <source>Create public link</source>
-        <translation>إنشاء رابط عام</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7679,44 +7669,44 @@ Server replied with error: %2</source>
         <location filename="../src/gui/sharing/ShareRow.qml" line="49"/>
         <source>Share link</source>
         <extracomment>&quot;Share link&quot; is a noun phrase referring to a public link that grants access to the shared item.</extracomment>
-        <translation>رابط المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="56"/>
         <source>Unfinished share</source>
         <extracomment>&quot;Unfinished share&quot; is a noun phrase referring to a share entry that has not been sent yet.</extracomment>
-        <translation>مشاركة غير مكتملة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="59"/>
         <source>Share</source>
         <extracomment>&quot;Share&quot; is a noun referring to a share entry without a recipient name.</extracomment>
-        <translation>مشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="69"/>
         <source>Not active — select to finish</source>
-        <translation>غير نشطة — حدّدها لإكمالها</translation>
+        <translation type="unfinished"/>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/sharing/ShareRow.qml" line="74"/>
         <source>%n recipient(s)</source>
-        <translation><numerusform>%n مستلم</numerusform><numerusform>مستلم واحد</numerusform><numerusform>%n مستلمان</numerusform><numerusform>%n مستلمين</numerusform><numerusform>%n مستلمًا</numerusform><numerusform>%n مستلم</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="91"/>
         <source>Copy public link</source>
-        <translation>نسخ الرابط العام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="104"/>
         <source>Configure share</source>
-        <translation>تهيئة المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/sharing/ShareRow.qml" line="120"/>
         <source>Delete share</source>
-        <translation>حذف المشاركة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7775,47 +7765,47 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>Virtual files</source>
-        <translation>الملفات الافتراضية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>File Provider</source>
-        <translation>File Provider</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
         <source>Virtual files (beta)</source>
-        <translation>الملفات الافتراضية (تجريبية)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="92"/>
         <source>Download files on-demand. This feature is in an early preview. Recommended only for testing.</source>
-        <translation>تنزيل الملفات عند الطلب. هذه الميزة في مرحلة معاينة مبكرة. يوصى بها للاختبار فقط.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="93"/>
         <source>Download files on-demand</source>
-        <translation>تنزيل الملفات عند الطلب</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="101"/>
         <source>Synchronize everything</source>
-        <translation>مزامنة كل شيء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="110"/>
         <source>Choose what to sync</source>
-        <translation>اختيار ما تريد مزامنته</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="124"/>
         <source>Local sync folder</source>
-        <translation>مجلد المزامنة المحلي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="156"/>
         <source>Choose</source>
-        <translation>اختيار</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7838,7 +7828,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/activity/qml/SyncStatus.qml" line="152"/>
         <source>Open settings</source>
-        <translation>فتح الإعدادات</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7859,47 +7849,47 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="596"/>
         <source>No apps available</source>
-        <translation>لا توجد تطبيقات متاحة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="636"/>
         <source>Notifications</source>
-        <translation>الإشعارات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="660"/>
         <source>Open</source>
-        <translation>فتح</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="673"/>
         <source>Recent activity</source>
-        <translation>النشاط الأخير</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="680"/>
         <source>No recent activity</source>
-        <translation>لا يوجد نشاط حديث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="698"/>
         <source>More activity…</source>
-        <translation>المزيد من الأنشطة…</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="767"/>
         <source>Resolve: %1</source>
-        <translation>حل: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="774"/>
         <source>User status</source>
-        <translation>حالة المستخدم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="807"/>
         <source>Search</source>
-        <translation>بحث</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7908,7 +7898,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="737"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="790"/>
         <source>Local folder</source>
-        <translation>المجلد المحلي</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7916,7 +7906,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="814"/>
         <source>Apps</source>
-        <translation>التطبيقات</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7924,38 +7914,38 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="22"/>
         <source>Custom date range</source>
-        <translation>نطاق تاريخ مخصص</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="34"/>
         <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="40"/>
         <source>Apply</source>
-        <translation>تطبيق</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="52"/>
         <source>Start date (YYYY-MM-DD)</source>
-        <translation>تاريخ البدء (YYYY-MM-DD)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="59"/>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="70"/>
         <source>YYYY-MM-DD</source>
-        <translation>YYYY-MM-DD</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="63"/>
         <source>End date (YYYY-MM-DD)</source>
-        <translation>تاريخ الانتهاء (YYYY-MM-DD)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchCustomDateRangeDialog.qml" line="75"/>
         <source>Enter valid dates with the start date before the end date.</source>
-        <translation>أدخل تواريخ صالحة بحيث يكون تاريخ البدء قبل تاريخ الانتهاء.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7963,12 +7953,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchDetailHeader.qml" line="28"/>
         <source>Back</source>
-        <translation>رجوع</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchDetailHeader.qml" line="35"/>
         <source>Back to all search results</source>
-        <translation>العودة إلى جميع نتائج البحث</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -7977,79 +7967,79 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="51"/>
         <source>Type</source>
         <extracomment>Search filter for selecting a result provider type.</extracomment>
-        <translation>النوع</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="58"/>
         <source>Filter by type</source>
-        <translation>التصفية حسب النوع</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="103"/>
         <source>Date</source>
         <extracomment>Search filter for restricting results by date.</extracomment>
-        <translation>التاريخ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="111"/>
         <source>Filter by date</source>
-        <translation>التصفية حسب التاريخ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="112"/>
         <source>No search source supports date filtering</source>
-        <translation>لا يوجد مصدر بحث يدعم التصفية حسب التاريخ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="123"/>
         <source>Today</source>
-        <translation>اليوم</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="127"/>
         <source>Last 7 days</source>
-        <translation>آخر 7 أيام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="131"/>
         <source>Last 30 days</source>
-        <translation>آخر 30 يومًا</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="135"/>
         <source>This year</source>
-        <translation>هذا العام</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="139"/>
         <source>Last year</source>
-        <translation>العام الماضي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="144"/>
         <source>Custom range …</source>
-        <translation>نطاق مخصص …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="148"/>
         <source>Clear date</source>
-        <translation>مسح التاريخ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="160"/>
         <source>People</source>
         <extracomment>Search filter for restricting results to a person.</extracomment>
-        <translation>الأشخاص</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="168"/>
         <source>Filter by person</source>
-        <translation>التصفية حسب الشخص</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchFilterBar.qml" line="169"/>
         <source>No search source supports people filtering</source>
-        <translation>لا يوجد مصدر بحث يدعم التصفية حسب الأشخاص</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8062,12 +8052,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchInputContainer.qml" line="85"/>
         <source>Clear search</source>
-        <translation>مسح البحث</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchInputContainer.qml" line="86"/>
         <source>Keeps the active filters</source>
-        <translation>يحتفظ بعوامل التصفية النشطة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8075,12 +8065,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPeoplePopup.qml" line="45"/>
         <source>Search people</source>
-        <translation>البحث عن أشخاص</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchPeoplePopup.qml" line="57"/>
         <source>Retry</source>
-        <translation>إعادة المحاولة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8097,27 +8087,27 @@ Server replied with error: %2</source>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="84"/>
         <source>More from %1  →</source>
         <extracomment>%1 is the name of a search provider, for example &quot;Files&quot;.</extracomment>
-        <translation>المزيد من %1  ←</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="131"/>
         <source>Partial matches</source>
-        <translation>تطابقات جزئية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="194"/>
         <source>Loading more results …</source>
-        <translation>جارٍ تحميل المزيد من النتائج …</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="196"/>
         <source>Retry loading more results</source>
-        <translation>إعادة محاولة تحميل المزيد من النتائج</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/search/UnifiedSearchResultDelegate.qml" line="196"/>
         <source>Load more results</source>
-        <translation>تحميل المزيد من النتائج</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8166,12 +8156,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/urischemehandler.cpp" line="124"/>
         <source>Could not handle link</source>
-        <translation>تعذّرت معالجة الرابط</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/urischemehandler.cpp" line="192"/>
         <source>Adding another account is not allowed in this client.</source>
-        <translation>لا يُسمح بإضافة حساب آخر في هذا العميل.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8180,79 +8170,79 @@ Server replied with error: %2</source>
         <location filename="../src/gui/UserStatusWindow.qml" line="22"/>
         <location filename="../src/gui/accountsettings.cpp" line="184"/>
         <source>Online status</source>
-        <translation>حالة الاتصال</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="99"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="213"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="225"/>
         <source>Online</source>
-        <translation>متصل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="108"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="215"/>
         <source>Away</source>
-        <translation>بالخارج</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="118"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="217"/>
         <source>Busy</source>
-        <translation>مشغول</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="127"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="219"/>
         <source>Do not disturb</source>
-        <translation>عدم الإزعاج</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="128"/>
         <source>Mute all notifications</source>
-        <translation>كتم جميع الإشعارات</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="139"/>
         <location filename="../src/gui/trayaccountpopup_qt.cpp" line="221"/>
         <source>Invisible</source>
-        <translation>مخفي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="140"/>
         <source>Appear offline</source>
-        <translation>الظهور بمظهر غير المتصل</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="156"/>
         <source>Status message</source>
-        <translation>رسالة الحالة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="182"/>
         <source>Choose emoji</source>
-        <translation>اختيار رمز تعبيري</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="204"/>
         <source>What is your status?</source>
-        <translation>ما هي حالتك؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="290"/>
         <location filename="../src/gui/UserStatusWindow.qml" line="311"/>
         <source>Clear status after</source>
-        <translation>مسح الحالة بعد</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="343"/>
         <source>Clear status message</source>
-        <translation>مسح رسالة الحالة</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/UserStatusWindow.qml" line="354"/>
         <source>Set status message</source>
-        <translation>تعيين رسالة الحالة</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8261,7 +8251,7 @@ Server replied with error: %2</source>
         <location filename="../src/gui/UserStatusWindowPredefinedStatusRow.qml" line="30"/>
         <source>%1, resets after %2</source>
         <extracomment>%1 is the status text and %2 is a time string.</extracomment>
-        <translation>%1، تتم إعادة التعيين بعد %2</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8269,22 +8259,22 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/common/utility.cpp" line="108"/>
         <source>%L1 GB</source>
-        <translation>%L1 جيجا بايت</translation>
+        <translation>٪ L1 ميجا بايت</translation>
     </message>
     <message>
         <location filename="../src/common/utility.cpp" line="112"/>
         <source>%L1 MB</source>
-        <translation>%L1 ميجا بايت</translation>
+        <translation>٪ L1 ميجا بايت</translation>
     </message>
     <message>
         <location filename="../src/common/utility.cpp" line="116"/>
         <source>%L1 KB</source>
-        <translation>%L1 كيلوبايت</translation>
+        <translation>٪ L1 كيلوبايت</translation>
     </message>
     <message>
         <location filename="../src/common/utility.cpp" line="97"/>
         <source>%L1 B</source>
-        <translation>%L1 بايت</translation>
+        <translation>٪ L1 بايت</translation>
     </message>
     <message>
         <location filename="../src/common/utility.cpp" line="104"/>
@@ -8294,32 +8284,32 @@ Server replied with error: %2</source>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="289"/>
         <source>%n year(s)</source>
-        <translation><numerusform>%n سنة</numerusform><numerusform>سنة واحدة</numerusform><numerusform>%n سنتان</numerusform><numerusform>%n سنوات</numerusform><numerusform>%n سنةً</numerusform><numerusform>%n سنة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="290"/>
         <source>%n month(s)</source>
-        <translation><numerusform>%n شهر</numerusform><numerusform>شهر واحد</numerusform><numerusform>%n شهران</numerusform><numerusform>%n أشهر</numerusform><numerusform>%n شهرًا</numerusform><numerusform>%n شهر</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="291"/>
         <source>%n day(s)</source>
-        <translation><numerusform>%n يوم</numerusform><numerusform>يوم واحد</numerusform><numerusform>%n يومان</numerusform><numerusform>%n أيام</numerusform><numerusform>%n يومًا</numerusform><numerusform>%n يوم</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="292"/>
         <source>%n hour(s)</source>
-        <translation><numerusform>%n ساعة</numerusform><numerusform>ساعة واحدة</numerusform><numerusform>%n ساعتان</numerusform><numerusform>%n ساعات</numerusform><numerusform>%n ساعةً</numerusform><numerusform>%n ساعة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="293"/>
         <source>%n minute(s)</source>
-        <translation><numerusform>%n دقيقة</numerusform><numerusform>دقيقة واحدة</numerusform><numerusform>%n دقيقتان</numerusform><numerusform>%n دقائق</numerusform><numerusform>%n دقيقةً</numerusform><numerusform>%n دقيقة</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/common/utility.cpp" line="294"/>
         <source>%n second(s)</source>
-        <translation><numerusform>%n ثانية</numerusform><numerusform>ثانية واحدة</numerusform><numerusform>%n ثانيتان</numerusform><numerusform>%n ثوانٍ</numerusform><numerusform>%n ثانيةً</numerusform><numerusform>%n ثانية</numerusform></translation>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
     </message>
 </context>
 <context>
@@ -8346,7 +8336,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/WindowAccountHeader.qml" line="63"/>
         <source>Account avatar</source>
-        <translation>الصورة الرمزية للحساب</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -8359,7 +8349,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/main.cpp" line="47"/>
         <source>%1 requires on a working system tray. If you are running XFCE, please follow &lt;a href=&quot;http://docs.xfce.org/xfce/xfce4-panel/systray&quot;&gt;these instructions&lt;/a&gt;. Otherwise, please install a system tray application such as &quot;trayer&quot; and try again.</source>
-        <translation>يحتاج %1 أن يعمل على شريط النظام system tray. إذا كنت تقوم تشتغل على XFCE، فيرجى اتّباع &lt;a href=&quot;http://docs.xfce.org/xfce/xfce4-panel/systray&quot;&gt;هذه التعليمات&lt;/a&gt;. و إلاّ فيُرجى تنصيب أحد تطبيقات شريط النظام مثل &quot;trayer&quot; ثم حاول مرة أخرى.</translation>
+        <translation>يحتاج ٪ 1 أن يعمل على شريط النظام system tray. إذا كنت تقوم تشتغل على XFCE، فيرجى اتّباع &lt;a href=&quot;http://docs.xfce.org/xfce/xfce4-panel/systray&quot;&gt;هذه التعليمات&lt;/a&gt;. و إلاّ فيُرجى تنصيب أحد تطبيقات شريط النظام مثل &quot;trayer&quot; ثم حاول مرة أخرى.</translation>
     </message>
 </context>
 <context>
@@ -8411,7 +8401,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/libsync/progressdispatcher.cpp" line="44"/>
         <source>Moved to %1</source>
-        <translation>نُقل إلى %1</translation>
+        <translation>نُقل إلى 1%</translation>
     </message>
     <message>
         <location filename="../src/libsync/progressdispatcher.cpp" line="46"/>
@@ -8554,7 +8544,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="52"/>
         <source>There was an error when launching the browser to go to URL %1. Maybe no default browser is configured?</source>
-        <translation>حدث خطأ عند بدء تشغيل المستعرض للانتقال إلى عنوان URL %1. ربما لم يتم تهيئة متصفح افتراضي؟</translation>
+        <translation>حدث خطأ عند بدء تشغيل المستعرض للانتقال إلى عنوان URL ٪ 1. ربما لم يتم تهيئة متصفح افتراضي؟</translation>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="75"/>
@@ -8594,7 +8584,7 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="109"/>
         <source>Make Always Available Locally</source>
-        <translation>إجعله متاحاً دائماً محلياً</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="117"/>
@@ -8604,12 +8594,12 @@ Server replied with error: %2</source>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="119"/>
         <source>Free Up Local Space</source>
-        <translation>قم بتحرير المساحة المحلية</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="143"/>
         <source>Enable experimental feature?</source>
-        <translation>تفعيل الميزة التجريبية؟</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="144"/>
@@ -8620,23 +8610,17 @@ The virtual files mode is mutually exclusive with selective sync. Currently unse
 Switching to this mode will abort any currently running synchronization.
 
 This is a new, experimental mode. If you decide to use it, please report any issues that come up.</source>
-        <translation>عند تفعيل وضع &quot;الملفات الافتراضية&quot; لن يتم تنزيل أي ملفات في البداية. بدلًا من ذلك، سيتم إنشاء ملف &quot;%1&quot; صغير لكل ملف موجود على الخادم. يمكن تنزيل المحتوى بتشغيل هذه الملفات أو باستخدام قائمة السياق الخاصة بها.
-
-لا يمكن استخدام وضع الملفات الافتراضية مع المزامنة الانتقائية في الوقت نفسه. سيتم تحويل المجلدات غير المحددة حاليًا إلى مجلدات متاحة عبر الإنترنت فقط، وستتم إعادة تعيين إعدادات المزامنة الانتقائية.
-
-سيؤدي التبديل إلى هذا الوضع إلى إيقاف أي مزامنة جارية حاليًا.
-
-هذا وضع جديد وتجريبي. إذا قررت استخدامه، يرجى الإبلاغ عن أي مشكلات تظهر.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="159"/>
         <source>Enable experimental placeholder mode</source>
-        <translation>تفعيل وضع العناصر النائبة التجريبي</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../src/gui/guiutility.cpp" line="160"/>
         <source>Stay safe</source>
-        <translation>البقاء في أمان</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 </TS>

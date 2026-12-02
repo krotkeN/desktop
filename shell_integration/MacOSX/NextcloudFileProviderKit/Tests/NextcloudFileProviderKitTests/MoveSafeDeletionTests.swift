@@ -5,6 +5,7 @@
 @testable import NextcloudFileProviderKit
 import NextcloudFileProviderKitMocks
 import NextcloudKit
+import RealmSwift
 @testable import TestInterface
 import XCTest
 
@@ -15,47 +16,61 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
         user: "testUser", id: "testUserId", serverUrl: "https://mock.nc.com", password: "abcd"
     )
 
-    static let dbManager = try! FilesDatabaseManager(
+    static let dbManager = FilesDatabaseManager(
         account: account,
         databaseDirectory: makeDatabaseDirectory(),
         fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
         log: FileProviderLogMock()
     )
 
+    /// Retains the in-memory Realm for the whole test. Without a live reference the
+    /// store is deallocated once a synchronous write returns, so data written before
+    /// an `await` vanishes when the enumerator reopens the Realm on another thread.
+    private var keepAliveRealm: Realm?
+
     override func setUp() {
         super.setUp()
-        try! Self.dbManager.removeAllRowsForTesting()
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
+        keepAliveRealm = Self.dbManager.ncDatabase()
+    }
+
+    override func tearDown() {
+        keepAliveRealm = nil
+        super.tearDown()
     }
 
     func testDeleteDirectorySkipsChildrenWithPendingUpload() throws {
-        var dir = SendableItemMetadata.rawRow(ocId: "upload-dir")
+        let dir = RealmItemMetadata()
+        dir.ocId = "upload-dir"
         dir.account = "TestAccount"
-        dir.serverUrl = "https://cloud.example.com/files"
-        dir.fileName = "uploads"
+        dir.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "uploads")
         dir.directory = true
 
-        var normalChild = SendableItemMetadata.rawRow(ocId: "normal-child")
+        let normalChild = RealmItemMetadata()
+        normalChild.ocId = "normal-child"
         normalChild.account = "TestAccount"
-        normalChild.serverUrl = "https://cloud.example.com/files/uploads"
-        normalChild.fileName = "synced.txt"
+        normalChild.updateLocation(serverUrl: "https://cloud.example.com/files/uploads", fileName: "synced.txt")
         normalChild.status = Status.normal.rawValue
 
-        var uploadingChild = SendableItemMetadata.rawRow(ocId: "uploading-child")
+        let uploadingChild = RealmItemMetadata()
+        uploadingChild.ocId = "uploading-child"
         uploadingChild.account = "TestAccount"
-        uploadingChild.serverUrl = "https://cloud.example.com/files/uploads"
-        uploadingChild.fileName = "uploading.txt"
+        uploadingChild.updateLocation(serverUrl: "https://cloud.example.com/files/uploads", fileName: "uploading.txt")
         uploadingChild.status = Status.uploading.rawValue
 
-        var inUploadChild = SendableItemMetadata.rawRow(ocId: "inupload-child")
+        let inUploadChild = RealmItemMetadata()
+        inUploadChild.ocId = "inupload-child"
         inUploadChild.account = "TestAccount"
-        inUploadChild.serverUrl = "https://cloud.example.com/files/uploads"
-        inUploadChild.fileName = "queued.txt"
+        inUploadChild.updateLocation(serverUrl: "https://cloud.example.com/files/uploads", fileName: "queued.txt")
         inUploadChild.status = Status.inUpload.rawValue
 
-        try Self.dbManager.insertForTesting(dir)
-        try Self.dbManager.insertForTesting(normalChild)
-        try Self.dbManager.insertForTesting(uploadingChild)
-        try Self.dbManager.insertForTesting(inUploadChild)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(dir)
+            realm.add(normalChild)
+            realm.add(uploadingChild)
+            realm.add(inUploadChild)
+        }
 
         let deleted = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(
             ocId: "upload-dir"
@@ -86,20 +101,23 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
     /// to upload are preserved just like items that are actively uploading.
     /// This keeps the upload-error state visible to the user rather than losing it silently.
     func testDeleteDirectorySkipsChildrenWithUploadError() throws {
-        var dir = SendableItemMetadata.rawRow(ocId: "uperr-dir")
+        let dir = RealmItemMetadata()
+        dir.ocId = "uperr-dir"
         dir.account = "TestAccount"
-        dir.serverUrl = "https://cloud.example.com/files"
-        dir.fileName = "work"
+        dir.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "work")
         dir.directory = true
 
-        var uploadErrorChild = SendableItemMetadata.rawRow(ocId: "uperr-child")
+        let uploadErrorChild = RealmItemMetadata()
+        uploadErrorChild.ocId = "uperr-child"
         uploadErrorChild.account = "TestAccount"
-        uploadErrorChild.serverUrl = "https://cloud.example.com/files/work"
-        uploadErrorChild.fileName = "failed.txt"
+        uploadErrorChild.updateLocation(serverUrl: "https://cloud.example.com/files/work", fileName: "failed.txt")
         uploadErrorChild.status = Status.uploadError.rawValue
 
-        try Self.dbManager.insertForTesting(dir)
-        try Self.dbManager.insertForTesting(uploadErrorChild)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(dir)
+            realm.add(uploadErrorChild)
+        }
 
         let deleted = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(ocId: "uperr-dir")
 
@@ -116,20 +134,23 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
     }
 
     func testDeleteDirectoryDeletesChildrenWithDownloadError() throws {
-        var dir = SendableItemMetadata.rawRow(ocId: "dl-err-dir")
+        let dir = RealmItemMetadata()
+        dir.ocId = "dl-err-dir"
         dir.account = "TestAccount"
-        dir.serverUrl = "https://cloud.example.com/files"
-        dir.fileName = "errors"
+        dir.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "errors")
         dir.directory = true
 
-        var dlErrorChild = SendableItemMetadata.rawRow(ocId: "dl-err-child")
+        let dlErrorChild = RealmItemMetadata()
+        dlErrorChild.ocId = "dl-err-child"
         dlErrorChild.account = "TestAccount"
-        dlErrorChild.serverUrl = "https://cloud.example.com/files/errors"
-        dlErrorChild.fileName = "broken.pdf"
+        dlErrorChild.updateLocation(serverUrl: "https://cloud.example.com/files/errors", fileName: "broken.pdf")
         dlErrorChild.status = Status.downloadError.rawValue
 
-        try Self.dbManager.insertForTesting(dir)
-        try Self.dbManager.insertForTesting(dlErrorChild)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(dir)
+            realm.add(dlErrorChild)
+        }
 
         let deleted = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(
             ocId: "dl-err-dir"
@@ -144,27 +165,30 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
     }
 
     func testDeleteDirectorySkipsLocalOriginLockFile() throws {
-        var dir = SendableItemMetadata.rawRow(ocId: "lock-del-dir")
+        let dir = RealmItemMetadata()
+        dir.ocId = "lock-del-dir"
         dir.account = "TestAccount"
-        dir.serverUrl = "https://cloud.example.com/files"
-        dir.fileName = "work"
+        dir.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "work")
         dir.directory = true
 
-        var normalChild = SendableItemMetadata.rawRow(ocId: "lock-del-normal")
+        let normalChild = RealmItemMetadata()
+        normalChild.ocId = "lock-del-normal"
         normalChild.account = "TestAccount"
-        normalChild.serverUrl = "https://cloud.example.com/files/work"
-        normalChild.fileName = "report.docx"
+        normalChild.updateLocation(serverUrl: "https://cloud.example.com/files/work", fileName: "report.docx")
         normalChild.status = Status.normal.rawValue
 
-        var lockFile = SendableItemMetadata.rawRow(ocId: "lock-del-lockfile")
+        let lockFile = RealmItemMetadata()
+        lockFile.ocId = "lock-del-lockfile"
         lockFile.account = "TestAccount"
-        lockFile.serverUrl = "https://cloud.example.com/files/work"
-        lockFile.fileName = ".~lock.report.docx#"
+        lockFile.updateLocation(serverUrl: "https://cloud.example.com/files/work", fileName: ".~lock.report.docx#")
         lockFile.isLockFileOfLocalOrigin = true
 
-        try Self.dbManager.insertForTesting(dir)
-        try Self.dbManager.insertForTesting(normalChild)
-        try Self.dbManager.insertForTesting(lockFile)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(dir)
+            realm.add(normalChild)
+            realm.add(lockFile)
+        }
 
         let deleted = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(ocId: "lock-del-dir")
 
@@ -240,7 +264,7 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
 
         let remoteInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem)
 
-        let anchor = Enumerator.syncAnchor(at: Date().addingTimeInterval(-300), storeIdentity: Self.dbManager.storeIdentity)
+        let anchor = Enumerator.syncAnchor(at: Date().addingTimeInterval(-300))
 
         let enumerator = try Enumerator(
             enumeratedItemIdentifier: .workingSet,
@@ -272,7 +296,7 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
         parentMetadata.syncTime = Date()
         Self.dbManager.addItemMetadata(parentMetadata)
 
-        let anchor = Enumerator.syncAnchor(at: Date().addingTimeInterval(-300), storeIdentity: Self.dbManager.storeIdentity)
+        let anchor = Enumerator.syncAnchor(at: Date().addingTimeInterval(-300))
 
         let enumerator = try Enumerator(
             enumeratedItemIdentifier: .workingSet,
@@ -326,7 +350,7 @@ final class MoveSafeDeletionTests: NextcloudFileProviderKitTestCase {
         fileMeta.syncTime = recentSync
         Self.dbManager.addItemMetadata(fileMeta)
 
-        let pending = try XCTUnwrap(Self.dbManager.pendingWorkingSetChanges(since: anchorDate))
+        let pending = Self.dbManager.pendingWorkingSetChanges(since: anchorDate)
 
         // Both items must be in the pending list.
         XCTAssertTrue(pending.updated.contains(where: { $0.ocId == "sort-dir" }))

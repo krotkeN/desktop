@@ -1,6 +1,7 @@
 //  SPDX-FileCopyrightText: 2024 Nextcloud GmbH and Nextcloud contributors
 //  SPDX-License-Identifier: LGPL-3.0-or-later
 
+@preconcurrency import FileProvider
 import Foundation
 
 extension [SendableItemMetadata] {
@@ -18,6 +19,16 @@ extension [SendableItemMetadata] {
                 return nil
             }
 
+            // Reporting the server ID would create a second item for the root macOS tracks as .rootContainer.
+            if itemMetadata.directory,
+               itemMetadata.fileName.utf8.elementsEqual(account.id.utf8),
+               itemMetadata.ocId != NSFileProviderItemIdentifier.rootContainer.rawValue,
+               itemMetadata.account.utf8.elementsEqual(account.ncKitAccount.utf8),
+               account.isDAVFilesRootURL(itemMetadata.remotePath(), sourceMetadata: itemMetadata)
+            {
+                return nil
+            }
+
             guard !itemMetadata.e2eEncrypted else {
                 logger.info("Skipping encrypted metadata in enumeration.", [.item: itemMetadata.ocId, .name: itemMetadata.fileName])
                 return nil
@@ -25,12 +36,6 @@ extension [SendableItemMetadata] {
 
             guard !isLockFileName(itemMetadata.fileName) else {
                 logger.info("Skipping remote lock file item metadata in enumeration.", [.item: itemMetadata.ocId, .name: itemMetadata.fileName])
-                return nil
-            }
-
-            // The parked folder above the row is or will be reported deleted, and the row is enumerated again once a listing has placed it.
-            guard !itemMetadata.isAtHoldingPath else {
-                logger.debug("Skipping metadata below a parked folder in enumeration.", [.item: itemMetadata.ocId, .name: itemMetadata.fileName])
                 return nil
             }
 

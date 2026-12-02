@@ -165,21 +165,32 @@ public protocol RemoteInterface: Sendable {
 }
 
 public extension RemoteInterface {
-    /// Callers share one capabilities request per account.
-    /// Cancelling a caller stops its wait. The request continues only while other callers still need it.
     func currentCapabilities(
-        account: Account
+        account: Account,
+        options: NKRequestOptions = .init(),
+        taskHandler: @Sendable @escaping (_ task: URLSessionTask) -> Void = { _ in }
     ) async -> (account: String, capabilities: Capabilities?, data: Data?, error: NKError) {
-        await RetrievedCapabilitiesActor.shared.currentCapabilities(forAccount: account.ncKitAccount) { sharedTaskHandler in
-            // Keep file-specific preconditions such as If-Match from affecting other callers.
-            await fetchCapabilities(account: account, options: .init(), taskHandler: sharedTaskHandler)
+        let ncKitAccount = account.ncKitAccount
+        await RetrievedCapabilitiesActor.shared.awaitFetchCompletion(forAccount: ncKitAccount)
+
+        guard let lastRetrieval = await RetrievedCapabilitiesActor.shared.getCapabilities(for: ncKitAccount), lastRetrieval.retrievedAt.timeIntervalSince(Date()) > -CapabilitiesFetchInterval
+        else {
+            return await fetchCapabilities(account: account, options: options, taskHandler: taskHandler)
         }
+
+        return (account.ncKitAccount, lastRetrieval.capabilities, nil, .success)
     }
 
-    func supportsTrash(account: Account) async -> Bool {
+    func supportsTrash(
+        account: Account,
+        options _: NKRequestOptions = .init(),
+        taskHandler _: @Sendable @escaping (_ task: URLSessionTask) -> Void = { _ in }
+    ) async -> Bool {
         var remoteSupportsTrash = false
 
-        let (_, capabilities, _, _) = await currentCapabilities(account: account)
+        let (_, capabilities, _, _) = await currentCapabilities(
+            account: account, options: .init(), taskHandler: { _ in }
+        )
 
         if let filesCapabilities = capabilities?.files {
             remoteSupportsTrash = filesCapabilities.undelete

@@ -24,14 +24,7 @@ extension Enumerator {
         // Sort by a stable key (ocId) so the offset cursor stays consistent across the paginated
         // re-invocations the framework drives; the read itself is non-destructive, so re-reading and
         // slicing on each page needs no cross-call buffer.
-        guard let storedMaterialisedItems = dbManager.materialisedItemMetadatas(account: account.ncKitAccount) else {
-            // Reporting nothing would tell the framework the working set is empty; the framework asks again later.
-            logger.error("Could not read the materialized items. Finishing the enumeration with an error.", [.account: account.ncKitAccount])
-            observer.finishEnumeratingWithError(NSFileProviderError(.cannotSynchronize))
-            return
-        }
-
-        let materialisedItems = storedMaterialisedItems
+        let materialisedItems = dbManager.materialisedItemMetadatas(account: account.ncKitAccount)
             .filter { !$0.deleted }
             .sorted { $0.ocId < $1.ocId }
 
@@ -97,7 +90,9 @@ extension Enumerator {
             // Note: currentCapabilities uses RetrievedCapabilitiesActor which caches capabilities
             // for 30 minutes, so this call is efficient and doesn't make a network request on every enumeration.
             let (_, capabilities, _, _) = await remoteInterface.currentCapabilities(
-                account: account
+                account: account,
+                options: .init(),
+                taskHandler: { _ in }
             )
 
             let serverMajorVersion = capabilities?.major ?? 0

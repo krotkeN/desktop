@@ -9,7 +9,7 @@ import NextcloudKit
 /// An enum that can represent any JSON value and is `Encodable`.
 ///
 /// > To Do: Add custom encodings for:
-/// > - `ItemMetadataRecord`
+/// > - `RealmItemMetadata`
 ///
 public enum FileProviderLogDetail: Encodable {
     ///

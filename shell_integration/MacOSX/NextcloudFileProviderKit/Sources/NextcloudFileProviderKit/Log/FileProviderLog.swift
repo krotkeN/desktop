@@ -204,9 +204,9 @@ public actor FileProviderLog: FileProviderLogging {
     ///
     private static var buildConfigurationDefaultDebugLoggingEnabled: Bool {
         #if DEBUG
-            true
+            return true
         #else
-            false
+            return false
         #endif
     }
 

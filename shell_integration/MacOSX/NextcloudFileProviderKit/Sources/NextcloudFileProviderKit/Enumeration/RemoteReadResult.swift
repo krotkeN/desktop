@@ -5,7 +5,7 @@ import Foundation
 import NextcloudKit
 
 ///
-/// The outcome of reading a remote path via ``Enumerator/readServerUrl(_:pageSettings:account:remoteInterface:dbManager:domain:enumeratedItemIdentifier:depth:log:)``.
+/// The outcome of reading a remote path via ``Enumerator/readServerUrl(_:pageSettings:account:sourceMetadata:remoteInterface:dbManager:domain:enumeratedItemIdentifier:depth:log:)``.
 ///
 /// Replaces the positional six-element tuple that callers used to destructure as
 /// `(_, _, _, _, _, error)`. Field access (`result.metadatas`, `result.error`, …) documents at
@@ -23,7 +23,7 @@ struct RemoteReadResult {
     ///
     /// `nil` for paginated reads — which only report the items discovered on the page and do not
     /// diff against the database — and `nil` when the database write that derives the change set
-    /// failed. A failed depth-1 database update also sets ``error`` so callers can retain their sync point.
+    /// failed. Change enumeration treats a `nil` change set on a non-paginated read as an error.
     ///
     var changes: ChangeSet?
 

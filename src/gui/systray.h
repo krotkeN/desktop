@@ -70,7 +70,7 @@ class Systray : public QSystemTrayIcon
 
 public:
     static Systray *instance();
-    ~Systray() override;
+    ~Systray() override = default;
 
     enum class TaskBarPosition { Bottom, Left, Top, Right };
     Q_ENUM(TaskBarPosition);

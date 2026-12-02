@@ -127,22 +127,13 @@ public final class Item: NSObject, NSFileProviderItem, Sendable {
     }
 
     public var filename: String {
-        Self.filename(for: metadata)
-    }
-
-    static func filename(for metadata: SendableItemMetadata) -> String {
         metadata.isTrashed && !metadata.trashbinFileName.isEmpty ?
             metadata.trashbinFileName : !metadata.fileName.isEmpty ?
             metadata.fileName : "unnamed file"
     }
 
     public var contentType: UTType {
-        Self.contentType(for: metadata)
-    }
-
-    static func contentType(for metadata: SendableItemMetadata) -> UTType {
-        let filename = Self.filename(for: metadata)
-        if metadata.ocId == NSFileProviderItemIdentifier.rootContainer.rawValue || (metadata.contentType.isEmpty && metadata.directory) {
+        if itemIdentifier == .rootContainer || (metadata.contentType.isEmpty && metadata.directory) {
             return .folder
         } else if metadata.contentType == "httpd/unix-directory", metadata.directory {
             let filenameComponents = filename.components(separatedBy: ".")
@@ -485,22 +476,12 @@ public final class Item: NSObject, NSFileProviderItem, Sendable {
         super.init()
     }
 
-    public static func storedItem(
-        identifier: NSFileProviderItemIdentifier,
-        account: Account,
-        remoteInterface: RemoteInterface,
-        dbManager: FilesDatabaseManager,
-        taskHandler: @Sendable @escaping (URLSessionTask) -> Void = { _ in },
-        isCancelled: @Sendable @escaping () -> Bool = { Task.isCancelled },
-        log: any FileProviderLogging
-    ) async -> Item? {
+    public static func storedItem(identifier: NSFileProviderItemIdentifier, account: Account, remoteInterface: RemoteInterface, dbManager: FilesDatabaseManager, log: any FileProviderLogging) async -> Item? {
         try? await resolveStoredItem(
             identifier: identifier,
             account: account,
             remoteInterface: remoteInterface,
             dbManager: dbManager,
-            taskHandler: taskHandler,
-            isCancelled: isCancelled,
             log: log
         )
     }
@@ -512,23 +493,13 @@ public final class Item: NSObject, NSFileProviderItem, Sendable {
         dbManager: FilesDatabaseManager,
         includeDeleted: Bool = true,
         unresolvedParentError: any Error = NSFileProviderError(.cannotSynchronize),
-        taskHandler: @Sendable @escaping (URLSessionTask) -> Void = { _ in },
-        isCancelled: @Sendable @escaping () -> Bool = { Task.isCancelled },
         log: any FileProviderLogging
     ) async throws -> Item {
-        func checkCancellation() throws {
-            if isCancelled() {
-                throw CocoaError(.userCancelled)
-            }
-        }
-
-        try checkCancellation()
         guard !identifier.rawValue.isEmpty else {
             throw NSError.fileProviderErrorForNonExistentItem(withIdentifier: identifier)
         }
 
         let remoteSupportsTrash = await remoteInterface.supportsTrash(account: account)
-        try checkCancellation()
 
         guard identifier != .rootContainer else {
             return Item.rootContainer(
@@ -559,14 +530,10 @@ public final class Item: NSObject, NSFileProviderItem, Sendable {
             await dbManager.parentItemIdentifierWithRemoteFallback(
                 fromMetadata: metadata,
                 remoteInterface: remoteInterface,
-                account: account,
-                taskHandler: taskHandler,
-                isCancelled: isCancelled
+                account: account
             )
         }
 
-        try checkCancellation()
-        // A failed parent read says nothing about whether the cached child was removed.
         guard let parentItemIdentifier else {
             throw unresolvedParentError
         }
@@ -574,8 +541,6 @@ public final class Item: NSObject, NSFileProviderItem, Sendable {
         // Display File Actions
 
         let displayFileActions = await Item.typeHasApplicableContextMenuItems(account: account, remoteInterface: remoteInterface, candidate: metadata.contentType)
-
-        try checkCancellation()
 
         return Item(
             metadata: metadata,

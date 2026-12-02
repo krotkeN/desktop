@@ -5,6 +5,7 @@
 import Foundation
 @testable import NextcloudFileProviderKit
 import NextcloudFileProviderKitMocks
+import RealmSwift
 import TestInterface
 import XCTest
 
@@ -20,7 +21,7 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
         user: "testUser", id: "testUserId", serverUrl: "https://mock.nc.com", password: "abcd"
     )
 
-    static let dbManager = try! FilesDatabaseManager(
+    static let dbManager = FilesDatabaseManager(
         account: account,
         databaseDirectory: makeDatabaseDirectory(),
         fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
@@ -29,7 +30,7 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
 
     override func setUp() {
         super.setUp()
-        try! Self.dbManager.removeAllRowsForTesting()
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
     }
 
     ///
@@ -37,34 +38,37 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
     /// the database and return the top-level folder's metadata.
     ///
     private func seedTree() throws -> SendableItemMetadata {
-        var folder = SendableItemMetadata.rawRow(ocId: "folder-1")
+        let folder = RealmItemMetadata()
+        folder.ocId = "folder-1"
         folder.account = "TestAccount"
-        folder.serverUrl = "https://cloud.example.com/files"
-        folder.fileName = "documents"
+        folder.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         folder.directory = true
 
-        var directChildFile = SendableItemMetadata.rawRow(ocId: "direct-child-file")
+        let directChildFile = RealmItemMetadata()
+        directChildFile.ocId = "direct-child-file"
         directChildFile.account = "TestAccount"
-        directChildFile.serverUrl = "https://cloud.example.com/files/documents"
-        directChildFile.fileName = "report.pdf"
+        directChildFile.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "report.pdf")
 
-        var subfolder = SendableItemMetadata.rawRow(ocId: "subfolder-1")
+        let subfolder = RealmItemMetadata()
+        subfolder.ocId = "subfolder-1"
         subfolder.account = "TestAccount"
-        subfolder.serverUrl = "https://cloud.example.com/files/documents"
-        subfolder.fileName = "nested"
+        subfolder.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "nested")
         subfolder.directory = true
 
-        var deepFile = SendableItemMetadata.rawRow(ocId: "deep-file")
+        let deepFile = RealmItemMetadata()
+        deepFile.ocId = "deep-file"
         deepFile.account = "TestAccount"
-        deepFile.serverUrl = "https://cloud.example.com/files/documents/nested"
-        deepFile.fileName = "note.txt"
+        deepFile.updateLocation(serverUrl: "https://cloud.example.com/files/documents/nested", fileName: "note.txt")
 
-        try Self.dbManager.insertForTesting(folder)
-        try Self.dbManager.insertForTesting(directChildFile)
-        try Self.dbManager.insertForTesting(subfolder)
-        try Self.dbManager.insertForTesting(deepFile)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(folder)
+            realm.add(directChildFile)
+            realm.add(subfolder)
+            realm.add(deepFile)
+        }
 
-        return folder
+        return SendableItemMetadata(value: folder)
     }
 
     ///
@@ -205,12 +209,13 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
     func testFragmentDeepUnpinUnderRecursivePin() throws {
         _ = try seedTree()
 
-        var levelOneSibling = SendableItemMetadata.rawRow(ocId: "level-1-sibling")
+        let levelOneSibling = RealmItemMetadata()
+        levelOneSibling.ocId = "level-1-sibling"
         levelOneSibling.account = "TestAccount"
-        levelOneSibling.serverUrl = "https://cloud.example.com/files/documents/nested"
-        levelOneSibling.fileName = "level-1-sibling.txt"
+        levelOneSibling.updateLocation(serverUrl: "https://cloud.example.com/files/documents/nested", fileName: "level-1-sibling.txt")
 
-        try Self.dbManager.insertForTesting(levelOneSibling)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(levelOneSibling) }
 
         // Seed: pin the whole subtree (mirrors the recursive enable path).
         let folderMetadata = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: "folder-1"))
@@ -283,13 +288,14 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
 
         // An off-path sibling at the deepest level that was added to the DB
         // *after* the original recursive pin and so missed it.
-        var lateCousin = SendableItemMetadata.rawRow(ocId: "late-cousin")
+        let lateCousin = RealmItemMetadata()
+        lateCousin.ocId = "late-cousin"
         lateCousin.account = "TestAccount"
-        lateCousin.serverUrl = "https://cloud.example.com/files/documents/nested"
-        lateCousin.fileName = "late-cousin.txt"
+        lateCousin.updateLocation(serverUrl: "https://cloud.example.com/files/documents/nested", fileName: "late-cousin.txt")
         // No keepDownloaded set — defaults to false.
 
-        try Self.dbManager.insertForTesting(lateCousin)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(lateCousin) }
 
         // Original recursive enable: every then-known descendant gets flagged.
         let folderMetadata = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: "folder-1"))
@@ -419,16 +425,17 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
     func testRecursivePropagationDoesNotLeakToSiblingsWithSimilarNames() throws {
         let folderMetadata = try seedTree()
 
-        var sibling = SendableItemMetadata.rawRow(ocId: "sibling-file")
+        let sibling = RealmItemMetadata()
+        sibling.ocId = "sibling-file"
         sibling.account = "TestAccount"
-        sibling.serverUrl = "https://cloud.example.com/files"
-        sibling.fileName = "documents-archive.zip"
+        sibling.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents-archive.zip")
         // Same parent ("/files") as the target folder, but NOT inside the
         // target folder. A naive prefix match against "/files/documents"
         // would still reject this — but if anyone ever changed the match to
         // use just the parent path, this guards against that regression.
 
-        try Self.dbManager.insertForTesting(sibling)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(sibling) }
 
         _ = try Self.dbManager.set(keepDownloaded: true, for: folderMetadata)
         for child in Self.dbManager.childItems(directoryMetadata: folderMetadata) {
@@ -447,7 +454,7 @@ final class KeepDownloadedRecursiveTests: NextcloudFileProviderKitTestCase {
     /// already-pinned descendants must not silently clear their flag. Before
     /// the fix, the bulk write at the end of
     /// ``Enumerator.handlePagedReadResults`` used ``addItemMetadata`` which
-    /// replaces rows wholesale via a full-row upsert, dropping every
+    /// replaces rows wholesale via Realm's `update: .all`, dropping every
     /// local-only field — including ``keepDownloaded``. The user's pin walk
     /// runs without pagination, but the OS-driven `enumerateItems` that
     /// follows uses pagination, so a recently-pinned subtree was reliably

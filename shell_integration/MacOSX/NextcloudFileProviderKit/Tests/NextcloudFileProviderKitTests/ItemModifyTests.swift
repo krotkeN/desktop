@@ -8,6 +8,7 @@ import NextcloudFileProviderKitMocks
 import NextcloudFileProviderXPC
 @testable import NextcloudKit
 import os
+import RealmSwift
 import TestInterface
 import UniformTypeIdentifiers
 import XCTest
@@ -32,69 +33,16 @@ private final class ExclusionMarkerRecorder: @unchecked Sendable {
 final class ItemModifyTests: NextcloudFileProviderKitTestCase {
     private func assertFailedContentModificationRemainsUnuploaded(
         errorCode: Int,
-        chunkSize: Int?,
-        cancelDuringChunkPreparation: Bool = false,
-        cancelDuringUpload: Bool = false,
-        keepDownloadedDuringChunkPreparation: Bool? = nil
+        chunkSize: Int?
     ) async throws {
         let remoteInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem)
-        let expectCancellation = cancelDuringChunkPreparation || cancelDuringUpload
-        let uploadError: NKError = if cancelDuringUpload, chunkSize == nil {
-            NKError(error: URLError(.cancelled))
-        } else if expectCancellation {
-            .cancelled
-        } else {
-            NKError(errorCode: errorCode, errorDescription: "Upload did not complete")
-        }
-        let progress = Progress()
-        let session = cancelDuringUpload && chunkSize == nil ? Session(startRequestsImmediately: false) : nil
-        let request = session?.upload(Data(), to: "https://example.invalid/resource")
-        let urlSession = cancelDuringUpload ? URLSession(configuration: .ephemeral) : nil
-        defer { urlSession?.invalidateAndCancel() }
-        let observedTask = try urlSession.map { session in
-            try observedNetworkTask(in: session, url: XCTUnwrap(URL(string: "https://example.invalid/resource")))
-        }
-        let chunkDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: chunkDirectory) }
-        if cancelDuringChunkPreparation {
-            let itemIdentifier = remoteItem.identifier
-            remoteInterface.chunkPreparationHandler = {
-                if let keepDownloadedDuringChunkPreparation {
-                    do {
-                        let current = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: itemIdentifier))
-                        XCTAssertEqual(current.status, Status.uploading.rawValue)
-                        XCTAssertEqual(current.keepDownloaded, !keepDownloadedDuringChunkPreparation)
-                        let updated = try XCTUnwrap(Self.dbManager.set(keepDownloaded: keepDownloadedDuringChunkPreparation, for: current))
-                        XCTAssertEqual(updated.keepDownloaded, keepDownloadedDuringChunkPreparation)
-                    } catch {
-                        XCTFail("Could not update pin during chunk preparation: \(error)")
-                    }
-                }
-                progress.cancel()
-                let cancelled = await waitForCancellation()
-                XCTAssertTrue(cancelled, "Chunk preparation must receive cancellation")
-            }
-        } else if cancelDuringUpload {
-            remoteInterface.uploadRequest = request
-            remoteInterface.uploadTask = observedTask?.task
-            remoteInterface.chunkUploadDirectory = chunkDirectory
-            remoteInterface.chunkUploadCompletedChunkCount = 1
-            remoteInterface.uploadHandler = {
-                progress.cancel()
-                let cancelled = await waitForCancellation()
-                XCTAssertTrue(cancelled, "Cancellation must reach the modify operation")
-            }
-        } else {
-            remoteInterface.uploadError = uploadError
-        }
+        let uploadError = NKError(errorCode: errorCode, errorDescription: "Upload did not complete")
+        remoteInterface.uploadError = uploadError
         let originalRemoteData = remoteItem.data
 
         var itemMetadata = remoteItem.toItemMetadata(account: Self.account)
         itemMetadata.uploaded = true
         itemMetadata.downloaded = true
-        if let keepDownloadedDuringChunkPreparation {
-            itemMetadata.keepDownloaded = !keepDownloadedDuringChunkPreparation
-        }
         Self.dbManager.addItemMetadata(itemMetadata)
 
         let newContents = Data("Updated content".utf8)
@@ -125,44 +73,17 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
             changedFields: [.contents],
             contents: newContentsUrl,
             forcedChunkSize: chunkSize,
-            progress: progress,
             dbManager: Self.dbManager
         )
 
         XCTAssertNil(modifiedItem)
         XCTAssertNotNil(error)
-        if expectCancellation {
-            XCTAssertEqual((error as? CocoaError)?.code, .userCancelled)
-            XCTAssertTrue(progress.isCancelled)
-            XCTAssertEqual(remoteInterface.uploadOperationCount, cancelDuringUpload ? 1 : 0)
-        }
-        if cancelDuringUpload {
-            let completion = try XCTUnwrap(observedTask?.completion)
-            let cancellationCode = try await nextTestValue(from: completion)
-            XCTAssertEqual(cancellationCode, NSURLErrorCancelled)
-            if chunkSize == nil {
-                XCTAssertTrue(try XCTUnwrap(request).isCancelled)
-            }
-            let uploadIds = try XCTUnwrap(Self.dbManager.remoteChunkStoreFolderNames())
-                .filter { $0.hasPrefix(chunkUploadIdentifierPrefix(forItemWithIdentifier: itemMetadata.ocId)) }
-            let remainingChunks = try Set(uploadIds).flatMap { uploadId in
-                try XCTUnwrap(Self.dbManager.remoteFileChunks(uploadId: uploadId))
-            }
-            let expectedRemainingCount = chunkSize.map { max(0, Int(ceil(Double(newContents.count) / Double($0))) - 1) } ?? 0
-            XCTAssertEqual(remainingChunks.count, expectedRemainingCount)
-            for chunk in remainingChunks {
-                XCTAssertTrue(FileManager.default.fileExists(atPath: chunkDirectory.appendingPathComponent(chunk.fileName).path))
-            }
-        }
         let storedMetadata = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: itemMetadata.ocId))
         XCTAssertFalse(storedMetadata.uploaded)
         XCTAssertTrue(storedMetadata.downloaded)
         XCTAssertEqual(storedMetadata.status, Status.uploadError.rawValue)
         XCTAssertEqual(storedMetadata.sessionError, uploadError.errorDescription)
         XCTAssertEqual(storedMetadata.etag, itemMetadata.etag)
-        if let keepDownloadedDuringChunkPreparation {
-            XCTAssertEqual(storedMetadata.keepDownloaded, keepDownloadedDuringChunkPreparation)
-        }
         XCTAssertEqual(remoteItem.data, originalRemoteData)
     }
 
@@ -179,11 +100,11 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
     var remoteTrashFolder: MockRemoteItem!
     var remoteTrashFolderChildItem: MockRemoteItem!
 
-    static let dbManager = try! FilesDatabaseManager(account: account, databaseDirectory: makeDatabaseDirectory(), fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"), log: FileProviderLogMock())
+    static let dbManager = FilesDatabaseManager(account: account, databaseDirectory: makeDatabaseDirectory(), fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"), log: FileProviderLogMock())
 
     override func setUp() {
         super.setUp()
-        setUpDatabase(Self.dbManager)
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
 
         remoteItem = MockRemoteItem(
             identifier: "item",
@@ -259,153 +180,6 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
     func testCancelledContentModificationRemainsUnuploaded() async throws {
         try await assertFailedContentModificationRemainsUnuploaded(errorCode: NSURLErrorCancelled, chunkSize: nil)
         try await assertFailedContentModificationRemainsUnuploaded(errorCode: NSURLErrorCancelled, chunkSize: 2)
-    }
-
-    func testCancellationDuringChunkPreparationRemainsUnuploaded() async throws {
-        try await assertFailedContentModificationRemainsUnuploaded(errorCode: NSURLErrorCancelled, chunkSize: 2, cancelDuringChunkPreparation: true)
-    }
-
-    func testCancellationDuringChunkPreparationPreservesConcurrentPinChanges() async throws {
-        for keepDownloaded in [true, false] {
-            try await assertFailedContentModificationRemainsUnuploaded(
-                errorCode: NSURLErrorCancelled,
-                chunkSize: 2,
-                cancelDuringChunkPreparation: true,
-                keepDownloadedDuringChunkPreparation: keepDownloaded
-            )
-        }
-    }
-
-    func testCancelledUploadRemainsUnuploadedAfterPaginatedListing() async throws {
-        let remoteInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem)
-        let listingInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem, pagination: true)
-        let progress = Progress()
-        let log = FileProviderLogMock()
-        let dbManager = Self.dbManager
-        var metadata = remoteItem.toItemMetadata(account: Self.account)
-        metadata.downloaded = true
-        dbManager.addItemMetadata(metadata)
-        let ocId = metadata.ocId
-        let localETag = metadata.etag
-        let localSize = metadata.size
-        let remoteETag = "concurrent-server-version"
-        let remoteContents = Data("Newer contents from another device".utf8)
-
-        let contents = Data("Updated content".utf8)
-        let contentsURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try contents.write(to: contentsURL)
-        defer { try? FileManager.default.removeItem(at: contentsURL) }
-        var targetMetadata = metadata
-        targetMetadata.size = Int64(contents.count)
-        let item = Item(metadata: metadata, parentItemIdentifier: .rootContainer, account: Self.account, remoteInterface: remoteInterface, dbManager: dbManager)
-        let target = Item(metadata: targetMetadata, parentItemIdentifier: .rootContainer, account: Self.account, remoteInterface: remoteInterface, dbManager: dbManager)
-
-        @Sendable func assertPageReportsPendingUpload() async {
-            let page = await Enumerator.readServerUrl(
-                Self.account.davFilesUrl,
-                pageSettings: (nil, 0, 100),
-                account: Self.account,
-                remoteInterface: listingInterface,
-                dbManager: dbManager,
-                log: log
-            )
-            XCTAssertNil(page.error)
-            let listed = page.metadatas?.first { $0.ocId == ocId }
-            XCTAssertEqual(listed?.uploaded, false)
-            XCTAssertEqual(listed?.etag, localETag)
-            XCTAssertEqual(listed?.size, localSize)
-        }
-
-        remoteInterface.uploadHandler = {
-            // Another device changes the server copy while the PUT is paused.
-            let remoteCopy = listingInterface.rootItem?.children.first { $0.identifier == ocId }
-            remoteCopy?.versionIdentifier = remoteETag
-            remoteCopy?.data = remoteContents
-            await assertPageReportsPendingUpload()
-            progress.cancel()
-            let cancelled = await waitForCancellation()
-            XCTAssertTrue(cancelled, "Cancellation must reach the upload")
-        }
-
-        let (modifiedItem, error) = await item.modify(
-            itemTarget: target,
-            changedFields: [.contents],
-            contents: contentsURL,
-            forcedChunkSize: contents.count,
-            progress: progress,
-            dbManager: dbManager
-        )
-
-        XCTAssertNil(modifiedItem)
-        XCTAssertEqual((error as? CocoaError)?.code, .userCancelled)
-        await assertPageReportsPendingUpload()
-        let stored = try XCTUnwrap(dbManager.itemMetadata(ocId: ocId))
-        XCTAssertFalse(stored.uploaded)
-        XCTAssertEqual(stored.status, Status.uploadError.rawValue)
-        XCTAssertEqual(stored.etag, localETag)
-        XCTAssertEqual(stored.size, localSize)
-        XCTAssertEqual(remoteItem.data, remoteContents)
-    }
-
-    func testCancellationDuringUploadRemainsUnuploaded() async throws {
-        try await assertFailedContentModificationRemainsUnuploaded(errorCode: NSURLErrorCancelled, chunkSize: nil, cancelDuringUpload: true)
-        try await assertFailedContentModificationRemainsUnuploaded(errorCode: NSURLErrorCancelled, chunkSize: 2, cancelDuringUpload: true)
-    }
-
-    func testCancellationDuringSuccessfulChunkAssemblyPersistsModifiedItem() async throws {
-        let remoteInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem)
-        let progress = Progress()
-        let chunksDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        remoteInterface.chunkUploadDirectory = chunksDirectory
-        defer { try? FileManager.default.removeItem(at: chunksDirectory) }
-        remoteInterface.chunkAssemblyHandler = {
-            progress.cancel()
-            let cancelled = await waitForCancellation()
-            XCTAssertTrue(cancelled, "Assembly must receive cancellation")
-        }
-        var metadata = remoteItem.toItemMetadata(account: Self.account)
-        metadata.uploaded = true
-        metadata.downloaded = true
-        Self.dbManager.addItemMetadata(metadata)
-        let originalETag = metadata.etag
-        let uploadedItemIdentifier = metadata.ocId
-        remoteInterface.uploadHandler = {
-            remoteInterface.rootItem?.children.first { $0.identifier == uploadedItemIdentifier }?.versionIdentifier = "assembled-etag"
-        }
-        let contents = Data("Updated content".utf8)
-        let contentsURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try contents.write(to: contentsURL)
-        defer { try? FileManager.default.removeItem(at: contentsURL) }
-        var targetMetadata = metadata
-        targetMetadata.size = Int64(contents.count)
-        let item = Item(metadata: metadata, parentItemIdentifier: .rootContainer, account: Self.account, remoteInterface: remoteInterface, dbManager: Self.dbManager)
-        let target = Item(metadata: targetMetadata, parentItemIdentifier: .rootContainer, account: Self.account, remoteInterface: remoteInterface, dbManager: Self.dbManager)
-
-        let (modifiedItem, error) = await item.modify(
-            itemTarget: target,
-            changedFields: [.contents],
-            contents: contentsURL,
-            forcedChunkSize: 3,
-            progress: progress,
-            dbManager: Self.dbManager
-        )
-
-        XCTAssertTrue(progress.isCancelled)
-        XCTAssertNil(error)
-        let modified = try XCTUnwrap(modifiedItem)
-        let stored = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: metadata.ocId))
-        XCTAssertEqual(modified.itemIdentifier.rawValue, metadata.ocId)
-        XCTAssertEqual(stored.etag, remoteItem.versionIdentifier)
-        XCTAssertNotEqual(stored.etag, originalETag)
-        XCTAssertEqual(stored.size, Int64(contents.count))
-        XCTAssertTrue(stored.uploaded)
-        XCTAssertTrue(stored.downloaded)
-        XCTAssertEqual(stored.status, Status.normal.rawValue)
-        XCTAssertEqual(stored.sessionError, "")
-        XCTAssertEqual(remoteItem.data, contents)
-        XCTAssertEqual(remoteInterface.uploadOperationCount, 1)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: chunksDirectory.path))
-        XCTAssertTrue(try XCTUnwrap(Self.dbManager.remoteChunkStoreFolderNames()).isEmpty)
     }
 
     func testModifyFile() async throws {
@@ -547,7 +321,7 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         let itemMetadata = remoteItem.toItemMetadata(account: Self.account)
         Self.dbManager.addItemMetadata(itemMetadata)
 
-        let newContents = try XCTUnwrap("Hello, much bigger New World!".data(using: .utf8))
+        let newContents = "Hello, much bigger New World!".data(using: .utf8)!
         let newContentsUrl = FileManager.default.temporaryDirectory
             .appendingPathComponent("quota-report-modify")
         try newContents.write(to: newContentsUrl)
@@ -555,9 +329,8 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         var targetItemMetadata = SendableItemMetadata(value: itemMetadata)
         targetItemMetadata.size = Int64(newContents.count)
 
-        let domainIdentifier = NSFileProviderDomainIdentifier(UUID().uuidString)
         let domain = NSFileProviderDomain(
-            identifier: domainIdentifier,
+            identifier: NSFileProviderDomainIdentifier("test-domain-modify"),
             displayName: "test"
         )
         let proxy = QuotaCapturingAppProxy()
@@ -591,7 +364,7 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         XCTAssertEqual(proxy.capturedItems.count, 1)
         XCTAssertEqual(proxy.capturedItems.first?.fileName, "item.txt")
         XCTAssertEqual(proxy.capturedItems.first?.fileBytes, Int64(newContents.count))
-        XCTAssertEqual(proxy.capturedSummaryDomains, [domainIdentifier.rawValue])
+        XCTAssertEqual(proxy.capturedSummaryDomains, ["test-domain-modify"])
     }
 
     /// Pre-flight quota gate on the modify path: when the parent's `quotaAvailableBytes`
@@ -606,7 +379,7 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         Self.dbManager.addItemMetadata(itemMetadata)
 
         let originalRemoteData = remoteItem.data
-        let newContents = try XCTUnwrap("Hello, much bigger New World!".data(using: .utf8))
+        let newContents = "Hello, much bigger New World!".data(using: .utf8)!
         let newContentsUrl = FileManager.default.temporaryDirectory
             .appendingPathComponent("quota-blocked-modify")
         try newContents.write(to: newContentsUrl)
@@ -1097,10 +870,30 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
     func testMoveReconcilesFolderAlreadyAtDestination() async throws {
         try await assertMove(
             sourceIsDirectory: true,
-            hasCachedDestination: true,
             destinationLookup: .listing("source-id"),
             sourceLookup: .status(404),
             expected: .success
+        )
+    }
+
+    func testMovePreservesBothSubtreesWhenDestinationCacheIsContested() async throws {
+        try await assertMove(
+            sourceIsDirectory: true,
+            hasCachedDestination: true,
+            hasCachedDestinationChild: true,
+            destinationLookup: .listing("source-id"),
+            sourceLookup: .status(404),
+            expected: .failure(.cannotSynchronize)
+        )
+    }
+
+    func testMovePreservesFolderWhenDestinationHasOnlyCachedChildren() async throws {
+        try await assertMove(
+            sourceIsDirectory: true,
+            hasCachedDestinationChild: true,
+            destinationLookup: .listing("source-id"),
+            sourceLookup: .status(404),
+            expected: .failure(.cannotSynchronize)
         )
     }
 
@@ -1251,6 +1044,7 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         statusCode: Int = 412,
         sourceIsDirectory: Bool = false,
         hasCachedDestination: Bool = false,
+        hasCachedDestinationChild: Bool = false,
         destinationLookup: MoveLookupResponse? = nil,
         sourceLookup: MoveLookupResponse? = nil,
         cachedSourceNameDuringLookup: String? = nil,
@@ -1264,10 +1058,21 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
             serverUrl: "https://" + host,
             password: "test"
         )
-        let manager = DatabaseTestSuites.makeManager(account: account)
+        let previousConfiguration = Realm.Configuration.defaultConfiguration
+        let databaseDirectory = makeDatabaseDirectory()
+        defer {
+            Realm.Configuration.defaultConfiguration = previousConfiguration
+            try? FileManager.default.removeItem(at: databaseDirectory)
+        }
+        let manager = FilesDatabaseManager(
+            account: account,
+            databaseDirectory: databaseDirectory,
+            fileProviderDomainIdentifier: .init(host),
+            log: FileProviderLogMock()
+        )
         let sourceName = sourceIsDirectory ? "source" : "source.txt"
         let destinationName = sourceIsDirectory ? "renamed" : "renamed.txt"
-        var sourceMetadata = DatabaseTestSuites.makeFile(ocId: "source-id", fileName: sourceName, account: account)
+        var sourceMetadata = SendableItemMetadata(ocId: "source-id", fileName: sourceName, account: account)
         sourceMetadata.directory = sourceIsDirectory
         sourceMetadata.keepDownloaded = true
         sourceMetadata.lockToken = "stale-lock-token"
@@ -1290,35 +1095,23 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         let cachedDestinationId = "cached-destination-id"
         let cachedDestinationChildId = "cached-destination-child"
         if sourceIsDirectory {
-            manager.addItemMetadata(DatabaseTestSuites.makeFile(
-                ocId: sourceChildId,
-                fileName: "child.txt",
-                serverUrl: sourcePath,
-                account: account
-            ))
+            var child = SendableItemMetadata(ocId: sourceChildId, fileName: "child.txt", account: account)
+            child.serverUrl = sourcePath
+            manager.addItemMetadata(child)
         }
         if hasCachedDestination {
-            var cachedMetadata = DatabaseTestSuites.makeFile(
+            var cachedMetadata = SendableItemMetadata(
                 ocId: cachedDestinationId,
                 fileName: destinationName,
                 account: account
             )
             cachedMetadata.directory = sourceIsDirectory
             manager.addItemMetadata(cachedMetadata)
-
-            let storedDestination = try XCTUnwrap(
-                manager.itemMetadata(account: account.ncKitAccount, locatedAtRemoteUrl: destinationPath)
-            )
-            XCTAssertEqual(storedDestination.ocId, cachedMetadata.ocId)
-
-            if sourceIsDirectory {
-                manager.addItemMetadata(DatabaseTestSuites.makeFile(
-                    ocId: cachedDestinationChildId,
-                    fileName: "child.txt",
-                    serverUrl: destinationPath,
-                    account: account
-                ))
-            }
+        }
+        if hasCachedDestinationChild {
+            var child = SendableItemMetadata(ocId: cachedDestinationChildId, fileName: "child.txt", account: account)
+            child.serverUrl = destinationPath
+            manager.addItemMetadata(child)
         }
 
         let progress = Progress()
@@ -1420,16 +1213,11 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         }
         if hasCachedDestination {
             let cachedDestination = try XCTUnwrap(manager.itemMetadata(ocId: cachedDestinationId))
-            XCTAssertEqual(cachedDestination.deleted, movedSuccessfully)
-            let cachedDestinationPath = cachedDestination.remotePath()
-            if movedSuccessfully {
-                XCTAssertNotEqual(cachedDestinationPath, destinationPath)
-            } else {
-                XCTAssertEqual(cachedDestinationPath, destinationPath)
-            }
-            if sourceIsDirectory {
-                XCTAssertEqual(manager.itemMetadata(ocId: cachedDestinationChildId)?.serverUrl, cachedDestinationPath)
-            }
+            XCTAssertFalse(cachedDestination.deleted)
+            XCTAssertEqual(cachedDestination.remotePath(), destinationPath)
+        }
+        if hasCachedDestinationChild {
+            XCTAssertEqual(manager.itemMetadata(ocId: cachedDestinationChildId)?.serverUrl, destinationPath)
         }
 
         switch expected {
@@ -1453,6 +1241,9 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
 
     /// Verify the framework callback sequence caused by excluding a remotely synced bundle.
     func testModifyRemoteBundleExclusionDoesNotDeleteRemoteBundle() async throws {
+        let db = Self.dbManager.ncDatabase()
+        debugPrint(db)
+
         let bundleFilename = "test.key"
         let remoteInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem, rootTrashItem: rootTrashItem)
         let remoteBundle = MockRemoteItem(
@@ -1849,13 +1640,14 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         remoteInterface.chunkUploadDirectories[chunkUploadId] = chunksDirectory
         defer { try? FileManager.default.removeItem(at: chunksDirectory) }
 
-        Self.dbManager.addRemoteFileChunks([
-            RemoteFileChunk(
+        let db = Self.dbManager.ncDatabase()
+        try db.write {
+            db.add(RemoteFileChunk(
                 fileName: "2",
                 size: 3,
                 remoteChunkStoreFolderName: chunkUploadId
-            )
-        ])
+            ))
+        }
 
         var targetMetadata = SendableItemMetadata(value: folderMetadata)
         targetMetadata.apply(fileName: "renamed-folder")
@@ -1891,7 +1683,9 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         XCTAssertTrue(rootTrashItem.children.contains { $0.identifier == folderMetadata.ocId + trashedItemIdSuffix })
         XCTAssertFalse(FileManager.default.fileExists(atPath: chunksDirectory.path))
         XCTAssertEqual(
-            Self.dbManager.remoteFileChunks(uploadId: chunkUploadId)?.count,
+            db.objects(RemoteFileChunk.self)
+                .where { $0.remoteChunkStoreFolderName == chunkUploadId }
+                .count,
             0
         )
     }
@@ -2532,7 +2326,7 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         let folderMetadata = remoteFolder.toItemMetadata(account: Self.account)
         Self.dbManager.addItemMetadata(folderMetadata)
 
-        let newContents = try XCTUnwrap("I've changed!".data(using: .utf8))
+        let newContents = "I've changed!".data(using: .utf8)!
         let newContentsUrl = FileManager.default.temporaryDirectory.appendingPathComponent("test")
         try newContents.write(to: newContentsUrl)
 
@@ -2925,18 +2719,21 @@ final class ItemModifyTests: NextcloudFileProviderKitTestCase {
         )
         remoteInterface.currentChunks = [chunkUploadId: [preexistingChunk]]
 
-        Self.dbManager.addRemoteFileChunks([
-            RemoteFileChunk(
-                fileName: String(previousUploadedChunkNum + 1),
-                size: Int64(chunkSize),
-                remoteChunkStoreFolderName: chunkUploadId
-            ),
-            RemoteFileChunk(
-                fileName: String(previousUploadedChunkNum + 2),
-                size: Int64(chunkSize),
-                remoteChunkStoreFolderName: chunkUploadId
-            )
-        ])
+        let db = Self.dbManager.ncDatabase()
+        try db.write {
+            db.add([
+                RemoteFileChunk(
+                    fileName: String(previousUploadedChunkNum + 1),
+                    size: Int64(chunkSize),
+                    remoteChunkStoreFolderName: chunkUploadId
+                ),
+                RemoteFileChunk(
+                    fileName: String(previousUploadedChunkNum + 2),
+                    size: Int64(chunkSize),
+                    remoteChunkStoreFolderName: chunkUploadId
+                )
+            ])
+        }
 
         var targetItemMetadata = SendableItemMetadata(value: itemMetadata)
         targetItemMetadata.date = modificationDate

@@ -47,7 +47,14 @@
     <false/>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Nextcloud needs access to your local network to connect to Nextcloud servers hosted there.</string>
-    @MACOSX_BUNDLE_SPARKLE_BLOCK@
+    <key>SUShowReleaseNotes</key>
+    <false/>
+    <key>SUPublicDSAKeyFile</key>
+    <string>dsa_pub.pem</string>
+    <key>SUPublicEDKey</key>
+    <string>c3RcfDWDayvsYSZW8FhZN1UOJhvPVN30zleb4zOqbtU=</string>
+    <key>SUEnableInstallerLauncherService</key>
+    <true/>
     <key>UTExportedTypeDeclarations</key>
     <array>
         <dict>

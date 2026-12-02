@@ -14,21 +14,19 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         user: "testUser", id: "testUserId", serverUrl: "https://mock.nc.com", password: "abcd"
     )
 
-    static let databaseDirectory = makeDatabaseDirectory()
-
-    static let dbManager = try! FilesDatabaseManager(account: account, databaseDirectory: databaseDirectory, fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"), log: FileProviderLogMock())
+    static let dbManager = FilesDatabaseManager(account: account, databaseDirectory: makeDatabaseDirectory(), fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"), log: FileProviderLogMock())
     static let changeDeliveryContainerKey = "working-set"
 
     override func setUp() {
         super.setUp()
-        try! Self.dbManager.removeAllRowsForTesting()
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
     }
 
     func testFilesDatabaseManagerInitialization() {
         XCTAssertNotNil(Self.dbManager, "FilesDatabaseManager should be initialized")
     }
 
-    func testCompletedChangeDeliverySessionRemovesPersistedState() throws {
+    func testCompletedChangeDeliverySessionRemovesPersistedState() {
         let sessionId = "completed-change-delivery-\(name)"
         let metadata = SendableItemMetadata(
             ocId: "change-delivery-item-\(name)",
@@ -49,20 +47,26 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
             )
         )
 
-        XCTAssertNotNil(try Self.dbManager.changeDeliverySession(sessionId: sessionId))
+        let database = Self.dbManager.ncDatabase()
+        XCTAssertNotNil(database.object(ofType: RealmChangeDeliverySession.self, forPrimaryKey: sessionId))
         XCTAssertEqual(
-            Self.dbManager.changeDeliveryItems(sessionId: sessionId, fromSequence: 0, limit: Int.max)?.count,
+            database.objects(RealmChangeDeliveryItem.self)
+                .where { $0.sessionId == sessionId }
+                .count,
             1
         )
 
-        let batch = try XCTUnwrap(try Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 1) { "continuation|\($0)" })
-        XCTAssertEqual(batch.endSequence, 1)
-        XCTAssertFalse(batch.moreComing)
+        let batch = Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 1) { "continuation|\($0)" }
+        XCTAssertEqual(batch?.endSequence, 1)
+        XCTAssertEqual(batch?.moreComing, false)
         XCTAssertTrue(Self.dbManager.acknowledgeChangeDeliveryBatch(sessionId: sessionId, endSequence: 1))
 
-        XCTAssertNil(try Self.dbManager.changeDeliverySession(sessionId: sessionId))
+        let cleanedDatabase = Self.dbManager.ncDatabase()
+        XCTAssertNil(cleanedDatabase.object(ofType: RealmChangeDeliverySession.self, forPrimaryKey: sessionId))
         XCTAssertTrue(
-            try XCTUnwrap(Self.dbManager.changeDeliveryItems(sessionId: sessionId, fromSequence: 0, limit: Int.max)?.isEmpty)
+            cleanedDatabase.objects(RealmChangeDeliveryItem.self)
+                .where { $0.sessionId == sessionId }
+                .isEmpty
         )
     }
 
@@ -111,8 +115,54 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
         Self.dbManager.removeChangeDeliverySessions(containerKey: Self.changeDeliveryContainerKey)
 
-        XCTAssertNil(try Self.dbManager.changeDeliverySession(sessionId: sessionId))
-        XCTAssertEqual(Self.dbManager.changeDeliveryItems(sessionId: sessionId, fromSequence: 0, limit: Int.max)?.isEmpty, true)
+        let database = Self.dbManager.ncDatabase()
+        XCTAssertNil(database.object(ofType: RealmChangeDeliverySession.self, forPrimaryKey: sessionId))
+        XCTAssertTrue(database.objects(RealmChangeDeliveryItem.self).where { $0.sessionId == sessionId }.isEmpty)
+    }
+
+    func testChangeDeliveryContinuationKeyMatchesReportedAndAcknowledgedBatch() throws {
+        let sessionId = "continuation-\(name)"
+        createChangeDeliverySession(sessionId, updatedCount: 3, deletedOcIds: [])
+        let batch = try XCTUnwrap(Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 1) { "continuation|\($0)" })
+        let anchorKey = try XCTUnwrap(batch.nextAnchorKey)
+
+        let reported = try XCTUnwrap(Self.dbManager.changeDeliverySession(forContinuationKey: anchorKey, containerKey: Self.changeDeliveryContainerKey))
+        XCTAssertEqual(reported.pendingAnchorKey, anchorKey)
+        XCTAssertNotEqual(reported.currentAnchorKey, anchorKey)
+
+        XCTAssertTrue(Self.dbManager.acknowledgeChangeDeliveryBatch(sessionId: sessionId, endSequence: batch.endSequence))
+
+        let acknowledged = try XCTUnwrap(Self.dbManager.changeDeliverySession(forContinuationKey: anchorKey, containerKey: Self.changeDeliveryContainerKey))
+        XCTAssertEqual(acknowledged.currentAnchorKey, anchorKey)
+        XCTAssertFalse(acknowledged.pendingReported)
+    }
+
+    func testStaleChangeDeliveryAcknowledgementLeavesNewerBatchReported() throws {
+        let sessionId = "stale-acknowledgement-\(name)"
+        createChangeDeliverySession(sessionId, updatedCount: 1, deletedOcIds: ["\(name)-d0", "\(name)-d1"])
+        let first = try XCTUnwrap(Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 1) { "continuation|\($0)" })
+        XCTAssertTrue(Self.dbManager.acknowledgeChangeDeliveryBatch(sessionId: sessionId, endSequence: first.endSequence))
+        let second = try XCTUnwrap(Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 1) { "continuation|\($0)" })
+
+        XCTAssertTrue(Self.dbManager.acknowledgeChangeDeliveryBatch(sessionId: sessionId, endSequence: first.endSequence))
+
+        let session = try XCTUnwrap(Self.dbManager.changeDeliverySession(sessionId: sessionId))
+        XCTAssertTrue(session.pendingReported)
+        XCTAssertEqual(session.pendingEndSequence, second.endSequence)
+        XCTAssertEqual(session.currentAnchorKey, first.nextAnchorKey)
+        XCTAssertNotNil(Self.dbManager.itemMetadata(ocId: "\(name)-d0"), "The deletion of the unacknowledged batch is kept.")
+    }
+
+    func testRepeatedChangeDeliveryPreparationReplaysReportedBatch() throws {
+        let sessionId = "replay-\(name)"
+        createChangeDeliverySession(sessionId, updatedCount: 3, deletedOcIds: [])
+        let first = try XCTUnwrap(Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 2) { "continuation|\($0)" })
+
+        let replayed = try XCTUnwrap(Self.dbManager.prepareChangeDeliveryBatch(sessionId: sessionId, maxItems: 1) { "continuation|\($0)" })
+
+        XCTAssertEqual(replayed.endSequence, first.endSequence)
+        XCTAssertEqual(replayed.nextAnchorKey, first.nextAnchorKey)
+        XCTAssertEqual(replayed.items.map(\.metadataData), first.items.map(\.metadataData))
     }
 
     func testSchema203MigrationBackfillsCanonicalPathKeys() throws {
@@ -127,12 +177,12 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         autoreleasepool {
             let oldConfiguration = Realm.Configuration(
                 fileURL: databaseURL,
-                schemaVersion: LegacyRealmSchemaVersion.addedIsLockFileOfLocalOriginToRealmItemMetadata.rawValue,
-                objectTypes: [LegacyRealmItemMetadata.self, LegacyRealmRemoteFileChunk.self]
+                schemaVersion: SchemaVersion.addedIsLockFileOfLocalOriginToRealmItemMetadata.rawValue,
+                objectTypes: [RealmItemMetadata.self, RemoteFileChunk.self]
             )
             let oldRealm = try! Realm(configuration: oldConfiguration)
             try! oldRealm.write {
-                let metadata = LegacyRealmItemMetadata()
+                let metadata = RealmItemMetadata()
                 metadata.ocId = "migration-item"
                 metadata.account = Self.account.ncKitAccount
                 metadata.serverUrl = nfdServerUrl
@@ -141,7 +191,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
             }
         }
 
-        let manager = try FilesDatabaseManager(
+        let manager = FilesDatabaseManager(
             account: Self.account,
             databaseDirectory: databaseDirectory,
             fileProviderDomainIdentifier: domainIdentifier,
@@ -152,16 +202,22 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertEqual(migrated.serverUrl, nfdServerUrl)
         XCTAssertEqual(migrated.fileName, nfdFileName)
 
-        let migratedLocation = try XCTUnwrap(manager.normalizedLocationForTesting(ocId: "migration-item"))
-        XCTAssertEqual(migratedLocation.serverUrl, nfdServerUrl.precomposedStringWithCanonicalMapping)
-        XCTAssertEqual(migratedLocation.fileName, nfdFileName.precomposedStringWithCanonicalMapping)
+        let migratedObject = try XCTUnwrap(
+            manager.ncDatabase().objects(RealmItemMetadata.self).where { $0.ocId == "migration-item" }.first
+        )
+        XCTAssertEqual(migratedObject.normalizedServerUrl, nfdServerUrl.precomposedStringWithCanonicalMapping)
+        XCTAssertEqual(migratedObject.normalizedFileName, nfdFileName.precomposedStringWithCanonicalMapping)
     }
 
     func testContainsAnyItemMetadataFileIds() throws {
-        var metadata = SendableItemMetadata.rawRow(ocId: UUID().uuidString)
+        let metadata = RealmItemMetadata()
+        metadata.ocId = UUID().uuidString
         metadata.fileId = "11915767"
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         XCTAssertTrue(Self.dbManager.containsAnyItemMetadata(fileIds: ["11915767", "13347012"]))
         XCTAssertFalse(Self.dbManager.containsAnyItemMetadata(fileIds: ["13347012"]))
@@ -171,26 +227,29 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     /// the root (root excluded) — the set of folders whose "Remove download"
     /// visibility must be refreshed when that file materializes (#10085).
     func testAncestorContainerIdentifiersForMaterializedFile() throws {
-        var folder = SendableItemMetadata.rawRow(ocId: "folder-1")
+        let folder = RealmItemMetadata()
+        folder.ocId = "folder-1"
         folder.account = Self.account.ncKitAccount
-        folder.serverUrl = "https://cloud.example.com/files"
-        folder.fileName = "documents"
+        folder.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         folder.directory = true
 
-        var subfolder = SendableItemMetadata.rawRow(ocId: "subfolder-1")
+        let subfolder = RealmItemMetadata()
+        subfolder.ocId = "subfolder-1"
         subfolder.account = Self.account.ncKitAccount
-        subfolder.serverUrl = "https://cloud.example.com/files/documents"
-        subfolder.fileName = "nested"
+        subfolder.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "nested")
         subfolder.directory = true
 
-        var deepFile = SendableItemMetadata.rawRow(ocId: "deep-file")
+        let deepFile = RealmItemMetadata()
+        deepFile.ocId = "deep-file"
         deepFile.account = Self.account.ncKitAccount
-        deepFile.serverUrl = "https://cloud.example.com/files/documents/nested"
-        deepFile.fileName = "note.txt"
+        deepFile.updateLocation(serverUrl: "https://cloud.example.com/files/documents/nested", fileName: "note.txt")
 
-        try Self.dbManager.insertForTesting(folder)
-        try Self.dbManager.insertForTesting(subfolder)
-        try Self.dbManager.insertForTesting(deepFile)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(folder)
+            realm.add(subfolder)
+            realm.add(deepFile)
+        }
 
         // Every directory on the deep file's path, root excluded.
         XCTAssertEqual(
@@ -214,47 +273,22 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     /// container, which must be included so "Remove download" is offered on the
     /// whole file provider — symmetric with pinning it all offline (#10085).
     func testAncestorContainerIdentifiersIncludeRootContainer() throws {
-        var topFile = SendableItemMetadata.rawRow(ocId: "top-file")
+        let topFile = RealmItemMetadata()
+        topFile.ocId = "top-file"
         topFile.account = Self.account.ncKitAccount
         topFile.serverUrl = Self.account.davFilesUrl
         topFile.urlBase = Self.account.serverUrl
         topFile.userId = Self.account.id
         topFile.fileName = "top.txt"
 
-        try Self.dbManager.insertForTesting(topFile)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(topFile)
+        }
 
         XCTAssertEqual(
             Self.dbManager.ancestorContainerIdentifiers(ofFileItemsWithOcIds: ["top-file"]),
             [.rootContainer]
-        )
-    }
-
-    /// A pinned file's ancestors are still returned, because the downloads a pin triggers are what refreshes the "Remove download" answer of the folders above the pin.
-    func testAncestorContainerIdentifiersIncludePinnedFile() throws {
-        var folder = SendableItemMetadata.rawRow(ocId: "pinned-folder")
-        folder.account = Self.account.ncKitAccount
-        folder.serverUrl = Self.account.davFilesUrl
-        folder.urlBase = Self.account.serverUrl
-        folder.userId = Self.account.id
-        folder.fileName = "pinned"
-        folder.directory = true
-        folder.keepDownloaded = true
-
-        var pinnedFile = SendableItemMetadata.rawRow(ocId: "pinned-file")
-        pinnedFile.account = Self.account.ncKitAccount
-        pinnedFile.serverUrl = Self.account.davFilesUrl + "/pinned"
-        pinnedFile.urlBase = Self.account.serverUrl
-        pinnedFile.userId = Self.account.id
-        pinnedFile.fileName = "note.txt"
-        pinnedFile.downloaded = true
-        pinnedFile.keepDownloaded = true
-
-        try Self.dbManager.insertForTesting(folder)
-        try Self.dbManager.insertForTesting(pinnedFile)
-
-        XCTAssertEqual(
-            Self.dbManager.ancestorContainerIdentifiers(ofFileItemsWithOcIds: ["pinned-file"]),
-            [NSFileProviderItemIdentifier("pinned-folder"), .rootContainer]
         )
     }
 
@@ -266,11 +300,11 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let base = "https://cloud.example.com/files"
         let dir = base + "/documents"
 
-        func seed(_ ocId: String, _ name: String, url: String, directory: Bool = false, downloaded: Bool = false, deleted: Bool = false, keepDownloaded: Bool = false) -> SendableItemMetadata {
-            var m = SendableItemMetadata.rawRow(ocId: ocId)
+        func seed(_ ocId: String, _ name: String, url: String, directory: Bool = false, downloaded: Bool = false, deleted: Bool = false, keepDownloaded: Bool = false) -> RealmItemMetadata {
+            let m = RealmItemMetadata()
+            m.ocId = ocId
             m.account = Self.account.ncKitAccount
-            m.serverUrl = url
-            m.fileName = name
+            m.updateLocation(serverUrl: url, fileName: name)
             m.directory = directory
             m.downloaded = downloaded
             m.deleted = deleted
@@ -288,9 +322,8 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
             seed("deep-file", "deep.txt", url: dir + "/nested", downloaded: true) // evictable (deep)
         ]
 
-        for row in rows {
-            try Self.dbManager.insertForTesting(row)
-        }
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { rows.forEach { realm.add($0) } }
 
         let folderMeta = try XCTUnwrap(Self.dbManager.directoryMetadata(ocId: "folder-1"))
         let ids = Set(Self.dbManager.evictableDescendantFileIdentifiers(directoryMetadata: folderMeta).map(\.rawValue))
@@ -301,10 +334,13 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         // Insert test data
         let expected = true
         let testAccount = "TestAccount"
-        var metadata = SendableItemMetadata.rawRow(ocId: "")
+        let metadata = RealmItemMetadata()
         metadata.account = testAccount
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         // Perform test
         let result = Self.dbManager.anyItemMetadatasForAccount(testAccount)
@@ -317,9 +353,13 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
     func testItemMetadataFromOcId() throws {
         let ocId = "unique-id-123"
-        let metadata = SendableItemMetadata.rawRow(ocId: ocId)
+        let metadata = RealmItemMetadata()
+        metadata.ocId = ocId
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         let fetchedMetadata = Self.dbManager.itemMetadata(ocId: ocId)
         XCTAssertNotNil(fetchedMetadata, "Should fetch metadata with the specified ocId")
@@ -427,217 +467,6 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertEqual(updatedChild?.serverUrl, account.davFilesUrl + "/newContainerFolder/newDir")
     }
 
-    func testDepth1ChildReconciliationPreservesMergePolicy() throws {
-        for changesPath in [false, true] {
-            for unchangedEtag in [false, true] {
-                let suffix = "\(changesPath)-\(unchangedEtag)"
-                var folder = SendableItemMetadata(ocId: "folder-\(suffix)", fileName: "folder-\(suffix)", account: Self.account)
-                folder.directory = true
-                folder.visitedDirectory = true
-                try Self.dbManager.insertForTesting(folder)
-                var original = SendableItemMetadata(ocId: "child-\(suffix)", fileName: "child.txt", account: Self.account)
-                original.serverUrl = folder.remotePath()
-                original.uploaded = true
-                original.downloaded = true
-                original.keepDownloaded = true
-                original.visitedDirectory = true
-                original.lockToken = "stored-lock"
-                original.etag = "stored-etag"
-                original.fileProviderContentVersion = changesPath ? nil : "stored-content-version"
-                try Self.dbManager.insertForTesting(original)
-
-                var incoming = original
-                incoming.apply(fileName: changesPath ? "renamed.txt" : original.fileName)
-                incoming.downloaded = false
-                incoming.keepDownloaded = false
-                incoming.visitedDirectory = false
-                incoming.lockToken = "incoming-lock"
-                incoming.etag = unchangedEtag ? original.etag : "new-etag"
-                incoming.fileProviderContentVersion = "incoming-content-version"
-                incoming.size = original.size + 1
-
-                let changes = try XCTUnwrap(Self.dbManager.depth1ReadUpdateItemMetadatas(
-                    account: Self.account.ncKitAccount, serverUrl: folder.remotePath(),
-                    updatedMetadatas: [folder, incoming], keepExistingDownloadState: true
-                ))
-
-                var expected = incoming
-                expected.downloaded = true
-                expected.keepDownloaded = true
-                expected.visitedDirectory = false
-                expected.lockToken = changesPath ? nil : original.lockToken
-                expected.fileProviderContentVersion = unchangedEtag ? original.fileProviderContentVersion : incoming.fileProviderContentVersion
-                XCTAssertEqual(changes.updated, [expected], "Unexpected changed child for \(suffix)")
-                XCTAssertTrue(changes.created.isEmpty)
-                XCTAssertTrue(changes.deleted.isEmpty)
-                XCTAssertEqual(Self.dbManager.itemMetadata(ocId: original.ocId), expected, "Persisted child differs for \(suffix)")
-            }
-        }
-    }
-
-    func testDepth1ChildReconciliationSkipsUnchangedAndNonNormalRows() throws {
-        for status in [Status.normal, .uploading] {
-            var folder = SendableItemMetadata(ocId: "folder-\(status.rawValue)", fileName: "folder-\(status.rawValue)", account: Self.account)
-            folder.directory = true
-            folder.visitedDirectory = true
-            try Self.dbManager.insertForTesting(folder)
-            var original = SendableItemMetadata(ocId: "child-\(status.rawValue)", fileName: "child.txt", account: Self.account)
-            original.serverUrl = folder.remotePath()
-            original.uploaded = true
-            original.downloaded = true
-            original.keepDownloaded = true
-            original.visitedDirectory = true
-            original.lockToken = "stored-lock"
-            original.etag = "stored-etag"
-            original.fileProviderContentVersion = "stored-content-version"
-            original.status = status.rawValue
-            try Self.dbManager.insertForTesting(original)
-            var incoming = original
-            incoming.downloaded = false
-            incoming.keepDownloaded = false
-            incoming.visitedDirectory = false
-            incoming.lockToken = nil
-            incoming.fileProviderContentVersion = "incoming-content-version"
-            incoming.status = Status.normal.rawValue
-            if status != .normal {
-                incoming.etag = "new-etag"
-            }
-
-            let changes = try XCTUnwrap(Self.dbManager.depth1ReadUpdateItemMetadatas(
-                account: Self.account.ncKitAccount, serverUrl: folder.remotePath(),
-                updatedMetadatas: [folder, incoming], keepExistingDownloadState: true
-            ))
-
-            XCTAssertTrue(changes.updated.isEmpty)
-            XCTAssertTrue(changes.created.isEmpty)
-            XCTAssertTrue(changes.deleted.isEmpty)
-            XCTAssertEqual(Self.dbManager.itemMetadata(ocId: original.ocId), original)
-        }
-    }
-
-    func testDepth1TargetReconciliationPreservesMergePolicy() throws {
-        let cases: [(
-            keepDownloaded: Bool, visitedDirectory: Bool,
-            unchangedEtag: Bool, contentVersion: String?, incomingLockToken: String?
-        )] = [
-            (false, false, false, nil, nil),
-            (true, true, false, "stored-version", "incoming-lock"),
-            (true, true, true, nil, "incoming-lock"),
-            (false, false, true, "stored-version", nil)
-        ]
-        for (index, testCase) in cases.enumerated() {
-            var existing = SendableItemMetadata(ocId: "target-\(index)", fileName: "target-\(index)", account: Self.account)
-            existing.serverUrl = Self.account.davFilesUrl
-            existing.directory = true
-            existing.uploaded = true
-            existing.downloaded = true
-            existing.keepDownloaded = testCase.keepDownloaded
-            existing.visitedDirectory = testCase.visitedDirectory
-            existing.lockToken = "stored-lock"
-            existing.etag = "stored-etag"
-            existing.fileProviderContentVersion = testCase.contentVersion
-            try Self.dbManager.insertForTesting(existing)
-
-            var incoming = existing
-            incoming.downloaded = false
-            incoming.keepDownloaded = !existing.keepDownloaded
-            incoming.visitedDirectory = false
-            incoming.lockToken = testCase.incomingLockToken
-            incoming.etag = testCase.unchangedEtag ? existing.etag : "new-etag"
-            incoming.fileProviderContentVersion = "incoming-version"
-            incoming.size = existing.size + 1
-
-            let changes = try XCTUnwrap(Self.dbManager.depth1ReadUpdateItemMetadatas(
-                account: Self.account.ncKitAccount, serverUrl: incoming.remotePath(),
-                updatedMetadatas: [incoming], keepExistingDownloadState: true
-            ))
-
-            var expected = incoming
-            expected.downloaded = true
-            expected.keepDownloaded = existing.keepDownloaded
-            expected.visitedDirectory = true
-            expected.fileProviderContentVersion = testCase.unchangedEtag ? existing.fileProviderContentVersion : incoming.fileProviderContentVersion
-            XCTAssertEqual(changes.updated, [expected], "Unexpected target update for case \(index)")
-            XCTAssertTrue(changes.created.isEmpty)
-            XCTAssertTrue(changes.deleted.isEmpty)
-            XCTAssertEqual(Self.dbManager.itemMetadata(ocId: existing.ocId), expected, "Unexpected persisted target for case \(index)")
-        }
-    }
-
-    func testDepth1TargetReconciliationRecordsVisitsWithoutReportingSkippedRows() throws {
-        for status in [Status.normal, .uploading] {
-            for alreadyVisited in [false, true] {
-                let suffix = "\(status.rawValue)-\(alreadyVisited)"
-                var existing = SendableItemMetadata(ocId: "target-\(suffix)", fileName: "target-\(suffix)", account: Self.account)
-                existing.serverUrl = Self.account.davFilesUrl
-                existing.directory = true
-                existing.uploaded = true
-                existing.downloaded = true
-                existing.keepDownloaded = true
-                existing.visitedDirectory = alreadyVisited
-                existing.lockToken = "stored-lock"
-                existing.etag = "stored-etag"
-                existing.fileProviderContentVersion = "stored-version"
-                existing.status = status.rawValue
-                try Self.dbManager.insertForTesting(existing)
-
-                var incoming = existing
-                incoming.downloaded = false
-                incoming.keepDownloaded = false
-                incoming.visitedDirectory = false
-                incoming.lockToken = alreadyVisited ? nil : "incoming-lock"
-                incoming.fileProviderContentVersion = alreadyVisited ? "incoming-version" : nil
-                incoming.status = Status.normal.rawValue
-                if status != .normal {
-                    incoming.etag = "new-etag"
-                    incoming.size = existing.size + 1
-                }
-
-                let changes = try XCTUnwrap(Self.dbManager.depth1ReadUpdateItemMetadatas(
-                    account: Self.account.ncKitAccount, serverUrl: incoming.remotePath(),
-                    updatedMetadatas: [incoming], keepExistingDownloadState: true
-                ))
-
-                var expected = existing
-                expected.visitedDirectory = true
-                XCTAssertTrue(changes.updated.isEmpty, "Unexpected target update for \(suffix)")
-                XCTAssertTrue(changes.created.isEmpty)
-                XCTAssertTrue(changes.deleted.isEmpty)
-                XCTAssertEqual(Self.dbManager.itemMetadata(ocId: existing.ocId), expected, "Unexpected persisted target for \(suffix)")
-            }
-        }
-    }
-
-    func testDepth1TargetReconciliationCreatesVisitedTargetWithInheritedParentPin() throws {
-        for parentPinned in [false, true] {
-            var parent = SendableItemMetadata(ocId: "parent-\(parentPinned)", fileName: "parent-\(parentPinned)", account: Self.account)
-            parent.serverUrl = Self.account.davFilesUrl
-            parent.directory = true
-            parent.uploaded = true
-            parent.keepDownloaded = parentPinned
-            try Self.dbManager.insertForTesting(parent)
-            var incoming = SendableItemMetadata(ocId: "target-\(parentPinned)", fileName: "target", account: Self.account)
-            incoming.serverUrl = parent.remotePath()
-            incoming.directory = true
-            incoming.uploaded = true
-            incoming.etag = "new-etag"
-
-            let changes = try XCTUnwrap(Self.dbManager.depth1ReadUpdateItemMetadatas(
-                account: Self.account.ncKitAccount, serverUrl: incoming.remotePath(),
-                updatedMetadatas: [incoming], keepExistingDownloadState: true
-            ))
-
-            var expected = incoming
-            expected.keepDownloaded = parentPinned
-            expected.visitedDirectory = true
-            XCTAssertEqual(changes.created, [expected])
-            XCTAssertTrue(changes.updated.isEmpty)
-            XCTAssertTrue(changes.deleted.isEmpty)
-            XCTAssertEqual(Self.dbManager.itemMetadata(ocId: incoming.ocId), expected)
-            XCTAssertEqual(Self.dbManager.itemMetadata(ocId: parent.ocId), parent)
-        }
-    }
-
     func testTransitItemIsNotUpdated() throws {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
 
@@ -696,14 +525,18 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
     func testSetStatusForItemMetadata() throws {
         // Create and add a test metadata to the database
-        var metadata = SendableItemMetadata.rawRow(ocId: "unique-id-123")
+        let metadata = RealmItemMetadata()
+        metadata.ocId = "unique-id-123"
         metadata.status = Status.normal.rawValue
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         let expectedStatus = Status.uploadError
         let updatedMetadata = Self.dbManager.setStatusForItemMetadata(
-            metadata, status: expectedStatus
+            SendableItemMetadata(value: metadata), status: expectedStatus
         )
         XCTAssertEqual(
             updatedMetadata?.status,
@@ -726,9 +559,13 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
     func testDeleteItemMetadata() throws {
         let ocId = "unique-id-123"
-        let metadata = SendableItemMetadata.rawRow(ocId: ocId)
+        let metadata = RealmItemMetadata()
+        metadata.ocId = ocId
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         let result = Self.dbManager.deleteItemMetadata(ocId: ocId)
         XCTAssertTrue(result, "deleteItemMetadata should return true on successful deletion")
@@ -743,11 +580,14 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let ocId = "unique-id-123"
         let newFileName = "newFileName.pdf"
         let newServerUrl = "https://new.example.com"
-        var metadata = SendableItemMetadata.rawRow(ocId: ocId)
-        metadata.serverUrl = "https://old.example.com"
-        metadata.fileName = "oldFileName.pdf"
+        let metadata = RealmItemMetadata()
+        metadata.ocId = ocId
+        metadata.updateLocation(serverUrl: "https://old.example.com", fileName: "oldFileName.pdf")
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         Self.dbManager.renameItemMetadata(
             ocId: ocId, newServerUrl: newServerUrl, newFileName: newFileName
@@ -758,33 +598,111 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertEqual(updatedMetadata?.serverUrl, newServerUrl, "Server URL should be updated")
     }
 
+    func testMoveReconciliationRollsBackFolderWhenCancelled() throws {
+        let manager = Self.dbManager
+        let parentPath = Self.account.davFilesUrl
+        var folder = SendableItemMetadata(ocId: "move-folder", fileName: "source", account: Self.account)
+        folder.directory = true
+        folder.lockToken = "folder-lock"
+        let sourcePath = folder.remotePath()
+        var child = SendableItemMetadata(ocId: "move-child", fileName: "report.txt", account: Self.account)
+        child.serverUrl = sourcePath
+        child.lockToken = "child-lock"
+
+        let database = manager.ncDatabase()
+        defer { withExtendedLifetime(database) {} }
+        try database.write {
+            database.add(RealmItemMetadata(value: folder))
+            database.add(RealmItemMetadata(value: child))
+        }
+
+        // Cancel after the transaction moves the parent and its child.
+        var didCheckCancellation = false
+        XCTAssertThrowsError(try manager.reconcileCompletedMove(
+            ocId: folder.ocId,
+            sourcePath: sourcePath,
+            newServerUrl: parentPath,
+            newFileName: "renamed",
+            isCancelled: {
+                defer { didCheckCancellation = true }
+                return didCheckCancellation
+            }
+        )) { error in
+            XCTAssertTrue(error is CancellationError)
+        }
+
+        XCTAssertEqual(manager.itemMetadata(ocId: folder.ocId)?.remotePath(), sourcePath)
+        XCTAssertEqual(manager.itemMetadata(ocId: folder.ocId)?.lockToken, folder.lockToken)
+        XCTAssertEqual(manager.itemMetadata(ocId: child.ocId)?.serverUrl, sourcePath)
+        XCTAssertEqual(manager.itemMetadata(ocId: child.ocId)?.lockToken, child.lockToken)
+        XCTAssertNil(manager.itemMetadata(account: Self.account.ncKitAccount, locatedAtRemoteUrl: parentPath + "/renamed"))
+    }
+
+    func testMoveReconciliationPreservesAmbiguousSourceFolder() throws {
+        let manager = Self.dbManager
+        let parentPath = Self.account.davFilesUrl
+        var folder = SendableItemMetadata(ocId: "move-folder", fileName: "source", account: Self.account)
+        folder.directory = true
+        let sourcePath = folder.remotePath()
+        var staleFolder = folder
+        staleFolder.ocId = "stale-folder"
+        staleFolder.deleted = true
+        var child = SendableItemMetadata(ocId: "move-child", fileName: "report.txt", account: Self.account)
+        child.serverUrl = sourcePath
+
+        let database = manager.ncDatabase()
+        defer { withExtendedLifetime(database) {} }
+        try database.write {
+            database.add(RealmItemMetadata(value: folder))
+            database.add(RealmItemMetadata(value: staleFolder))
+            database.add(RealmItemMetadata(value: child))
+        }
+
+        XCTAssertThrowsError(try manager.reconcileCompletedMove(
+            ocId: folder.ocId,
+            sourcePath: sourcePath,
+            newServerUrl: parentPath,
+            newFileName: "renamed",
+            isCancelled: { false }
+        )) { error in
+            XCTAssertEqual((error as? NSFileProviderError)?.code, .cannotSynchronize)
+        }
+
+        XCTAssertEqual(manager.itemMetadata(ocId: folder.ocId)?.remotePath(), sourcePath)
+        XCTAssertEqual(manager.itemMetadata(ocId: staleFolder.ocId)?.remotePath(), sourcePath)
+        XCTAssertEqual(manager.itemMetadata(ocId: child.ocId)?.serverUrl, sourcePath)
+    }
+
     func testDeleteItemMetadatasBasedOnUpdate() throws {
         // Existing metadata in the database
-        var existingMetadata1 = SendableItemMetadata.rawRow(ocId: "id-1")
-        existingMetadata1.serverUrl = "https://example.com"
-        existingMetadata1.fileName = "Existing.pdf"
+        let existingMetadata1 = RealmItemMetadata()
+        existingMetadata1.ocId = "id-1"
+        existingMetadata1.updateLocation(serverUrl: "https://example.com", fileName: "Existing.pdf")
         existingMetadata1.account = "TestAccount"
         existingMetadata1.downloaded = true
         existingMetadata1.uploaded = true
 
-        var existingMetadata2 = SendableItemMetadata.rawRow(ocId: "id-2")
-        existingMetadata2.serverUrl = "https://example.com"
-        existingMetadata2.fileName = "Existing2.pdf"
+        let existingMetadata2 = RealmItemMetadata()
+        existingMetadata2.ocId = "id-2"
+        existingMetadata2.updateLocation(serverUrl: "https://example.com", fileName: "Existing2.pdf")
         existingMetadata2.account = "TestAccount"
         existingMetadata2.downloaded = true
         existingMetadata2.uploaded = true
 
-        var existingMetadata3 = SendableItemMetadata.rawRow(ocId: "id-3")
+        let existingMetadata3 = RealmItemMetadata()
+        existingMetadata3.ocId = "id-3"
         // Different child path.
-        existingMetadata3.serverUrl = "https://example.com/folder"
-        existingMetadata3.fileName = "Existing3.pdf"
+        existingMetadata3.updateLocation(serverUrl: "https://example.com/folder", fileName: "Existing3.pdf")
         existingMetadata3.account = "TestAccount"
         existingMetadata3.downloaded = true
         existingMetadata3.uploaded = true
 
-        try Self.dbManager.insertForTesting(existingMetadata1)
-        try Self.dbManager.insertForTesting(existingMetadata2)
-        try Self.dbManager.insertForTesting(existingMetadata3)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(existingMetadata1)
+            realm.add(existingMetadata2)
+            realm.add(existingMetadata3)
+        }
 
         // Simulate updated metadata that leads to a deletion
         let updatedMetadatas = [existingMetadata1, existingMetadata3] // Only include 2 of the 3
@@ -792,7 +710,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         _ = Self.dbManager.depth1ReadUpdateItemMetadatas(
             account: "TestAccount",
             serverUrl: "https://example.com",
-            updatedMetadatas: updatedMetadatas,
+            updatedMetadatas: updatedMetadatas.map { SendableItemMetadata(value: $0) },
             keepExistingDownloadState: true
         )
 
@@ -811,18 +729,18 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
             user: "TestAccount", id: "taid", serverUrl: "https://example.com", password: "pass"
         )
 
-        var parent = SendableItemMetadata.rawRow(ocId: "parent")
-        parent.serverUrl = "https://example.com"
-        parent.fileName = "Parent"
+        let parent = RealmItemMetadata()
+        parent.ocId = "parent"
+        parent.updateLocation(serverUrl: "https://example.com", fileName: "Parent")
         parent.account = "TestAccount"
         parent.directory = true
         parent.downloaded = true
         parent.uploaded = true
 
         // Simulate existing metadata in the database
-        var existingMetadata = SendableItemMetadata.rawRow(ocId: "id-1")
-        existingMetadata.serverUrl = "https://example.com/Parent"
-        existingMetadata.fileName = "File.pdf"
+        let existingMetadata = RealmItemMetadata()
+        existingMetadata.ocId = "id-1"
+        existingMetadata.updateLocation(serverUrl: "https://example.com/Parent", fileName: "File.pdf")
         existingMetadata.account = "TestAccount"
         existingMetadata.downloaded = true
         existingMetadata.uploaded = true
@@ -839,8 +757,11 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
             SendableItemMetadata(ocId: "id-2", fileName: "NewFile.pdf", account: account)
         newMetadata.serverUrl = "https://example.com/Parent"
 
-        try Self.dbManager.insertForTesting(parent)
-        try Self.dbManager.insertForTesting(existingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(parent)
+            realm.add(existingMetadata)
+        }
 
         let results = Self.dbManager.depth1ReadUpdateItemMetadatas(
             account: "TestAccount",
@@ -865,17 +786,17 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let testAccount = Self.account.ncKitAccount
         let testServerUrl = Self.account.davFilesUrl
         // 1. Item that exists locally and is marked as uploaded
-        var uploadedItem = SendableItemMetadata.rawRow(ocId: "ocid-uploaded-123")
-        uploadedItem.serverUrl = testServerUrl
-        uploadedItem.fileName = "SyncedFile.txt"
+        let uploadedItem = RealmItemMetadata()
+        uploadedItem.ocId = "ocid-uploaded-123"
+        uploadedItem.updateLocation(serverUrl: testServerUrl, fileName: "SyncedFile.txt")
         uploadedItem.account = testAccount
         uploadedItem.downloaded = true
         uploadedItem.uploaded = true // IMPORTANT: Marked as uploaded
 
         // 2. Item that exists locally but is NOT marked as uploaded (e.g., new local file)
-        var unuploadedItem = SendableItemMetadata.rawRow(ocId: "ocid-local-456") // May or may not have ocId yet
-        unuploadedItem.serverUrl = testServerUrl
-        unuploadedItem.fileName = "NewLocalFile.txt"
+        let unuploadedItem = RealmItemMetadata()
+        unuploadedItem.ocId = "ocid-local-456" // May or may not have ocId yet
+        unuploadedItem.updateLocation(serverUrl: testServerUrl, fileName: "NewLocalFile.txt")
         unuploadedItem.account = testAccount
         unuploadedItem.downloaded = true
         unuploadedItem.uploaded = false // IMPORTANT: Not marked as uploaded
@@ -886,10 +807,13 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
         Self.dbManager.addItemMetadata(rootMetadata)
 
-        try Self.dbManager.insertForTesting(uploadedItem)
-        try Self.dbManager.insertForTesting(unuploadedItem)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(uploadedItem)
+            realm.add(unuploadedItem)
+        }
 
-        XCTAssertEqual(Self.dbManager.allItemMetadatasForTesting().filter {
+        XCTAssertEqual(realm.objects(RealmItemMetadata.self).where {
             $0.account == testAccount && $0.serverUrl == testServerUrl
         }.count, 3)
 
@@ -906,8 +830,8 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         )
 
         // --- Assertion ---
-        let remainingMetadatas = Self.dbManager.allItemMetadatasForTesting()
-            .filter { $0.account == testAccount && $0.serverUrl == testServerUrl }
+        let remainingMetadatas = realm.objects(RealmItemMetadata.self)
+            .where { $0.account == testAccount && $0.serverUrl == testServerUrl }
 
         // Check the returned delete list (based on the copy made before deletion)
         XCTAssertEqual(results?.deleted.count, 1, "Should identify the uploaded item as deleted.")
@@ -918,7 +842,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertEqual(remainingMetadatas.filter(\.deleted).count, 1)
         XCTAssertEqual(remainingMetadatas.count(where: { !$0.deleted }), 2)
 
-        let survivingItem = remainingMetadatas.last { !$0.deleted && !$0.directory }
+        let survivingItem = remainingMetadatas.last
         XCTAssertNotNil(survivingItem, "An item should survive.")
         XCTAssertEqual(survivingItem?.ocId, "ocid-local-456", "The surviving item should be the unuploaded one.")
         XCTAssertEqual(survivingItem?.fileName, "NewLocalFile.txt", "Filename should match the unuploaded item.")
@@ -933,13 +857,16 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let account = "TestAccount"
         let serverUrl = "https://cloud.example.com/files/documents"
         let directoryFileName = "documents"
-        var metadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let metadata = RealmItemMetadata()
+        metadata.ocId = "dir-1"
         metadata.account = account
-        metadata.serverUrl = "https://cloud.example.com/files"
-        metadata.fileName = directoryFileName
+        metadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: directoryFileName)
         metadata.directory = true
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         let retrievedMetadata = Self.dbManager.itemMetadata(
             account: account, locatedAtRemoteUrl: serverUrl
@@ -951,22 +878,25 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testChildItemsForDirectory() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-1"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "documents"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "item-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "item-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/documents"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "report.pdf")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let children = Self.dbManager.childItems(
-            directoryMetadata: directoryMetadata
+            directoryMetadata: SendableItemMetadata(value: directoryMetadata)
         )
         XCTAssertEqual(children.count, 1, "Should return one child item")
         XCTAssertEqual(
@@ -975,52 +905,67 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testChildItemsForDirectoryMatchesCanonicalEquivalentPath() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "canonical-dir")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "canonical-dir"
         directoryMetadata.account = Self.account.ncKitAccount
-        directoryMetadata.serverUrl = Self.account.davFilesUrl
-        directoryMetadata.fileName = "pr\u{00EA}t"
+        directoryMetadata.updateLocation(serverUrl: Self.account.davFilesUrl, fileName: "pr\u{00EA}t")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "canonical-child")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "canonical-child"
         childMetadata.account = Self.account.ncKitAccount
-        childMetadata.serverUrl = "\(Self.account.davFilesUrl)/pre\u{0302}t"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(
+            serverUrl: "\(Self.account.davFilesUrl)/pre\u{0302}t",
+            fileName: "report.pdf"
+        )
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let children = Self.dbManager.childItems(
-            directoryMetadata: directoryMetadata
+            directoryMetadata: SendableItemMetadata(value: directoryMetadata)
         )
         XCTAssertEqual(children.map(\.ocId), ["canonical-child"])
     }
 
     func testTrashedItemMetadatasMatchesCanonicalEquivalentDescendantPath() throws {
-        var metadata = SendableItemMetadata.rawRow(ocId: "canonical-trash-item")
+        let metadata = RealmItemMetadata()
+        metadata.ocId = "canonical-trash-item"
         metadata.account = Self.account.ncKitAccount
-        metadata.serverUrl = "\(Self.account.trashUrl)/pre\u{0302}t"
-        metadata.fileName = "report.pdf"
+        metadata.updateLocation(
+            serverUrl: "\(Self.account.trashUrl)/pre\u{0302}t",
+            fileName: "report.pdf"
+        )
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(metadata)
+        }
 
         let trashedItems = Self.dbManager.trashedItemMetadatas(account: Self.account)
         XCTAssertEqual(trashedItems.map(\.ocId), ["canonical-trash-item"])
     }
 
     func testDeleteDirectoryAndSubdirectoriesMetadata() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-1"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "documents"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "item-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "item-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/documents"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "report.pdf")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let deletedMetadatas = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(
             ocId: "dir-1"
@@ -1030,19 +975,22 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testRenameDirectoryAndPropagateToChildren() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-1"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "documents"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "item-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "item-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/documents"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "report.pdf")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let updatedChildren = Self.dbManager.renameDirectoryAndPropagateToChildren(
             ocId: "dir-1",
@@ -1060,19 +1008,25 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testRenameDirectoryAndPropagateToChildrenMatchesCanonicalEquivalentPath() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "canonical-rename-dir")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "canonical-rename-dir"
         directoryMetadata.account = Self.account.ncKitAccount
-        directoryMetadata.serverUrl = Self.account.davFilesUrl
-        directoryMetadata.fileName = "pr\u{00EA}t"
+        directoryMetadata.updateLocation(serverUrl: Self.account.davFilesUrl, fileName: "pr\u{00EA}t")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "canonical-rename-child")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "canonical-rename-child"
         childMetadata.account = Self.account.ncKitAccount
-        childMetadata.serverUrl = "\(Self.account.davFilesUrl)/pre\u{0302}t"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(
+            serverUrl: "\(Self.account.davFilesUrl)/pre\u{0302}t",
+            fileName: "report.pdf"
+        )
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let updatedChildren = Self.dbManager.renameDirectoryAndPropagateToChildren(
             ocId: directoryMetadata.ocId,
@@ -1107,12 +1061,15 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
             )
         ) // Do not write, we do not track root container
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "item-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "item-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = rootMetadata.serverUrl
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: rootMetadata.serverUrl, fileName: "report.pdf")
 
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(childMetadata)
+        }
 
         let children = Self.dbManager.childItems(directoryMetadata: rootMetadata)
         XCTAssertEqual(children.count, 1, "Should return one child item for the root directory")
@@ -1125,26 +1082,29 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
     func testDeleteNestedDirectoriesAndSubdirectoriesMetadata() throws {
         // Create nested directories and their child items
-        var rootDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let rootDirectoryMetadata = RealmItemMetadata()
+        rootDirectoryMetadata.ocId = "dir-1"
         rootDirectoryMetadata.account = "TestAccount"
-        rootDirectoryMetadata.serverUrl = "https://cloud.example.com/files"
-        rootDirectoryMetadata.fileName = "documents"
+        rootDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         rootDirectoryMetadata.directory = true
 
-        var nestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-2")
+        let nestedDirectoryMetadata = RealmItemMetadata()
+        nestedDirectoryMetadata.ocId = "dir-2"
         nestedDirectoryMetadata.account = "TestAccount"
-        nestedDirectoryMetadata.serverUrl = "https://cloud.example.com/files/documents"
-        nestedDirectoryMetadata.fileName = "projects"
+        nestedDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "projects")
         nestedDirectoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "item-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "item-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/documents/projects"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents/projects", fileName: "report.pdf")
 
-        try Self.dbManager.insertForTesting(rootDirectoryMetadata)
-        try Self.dbManager.insertForTesting(nestedDirectoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(rootDirectoryMetadata)
+            realm.add(nestedDirectoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let deletedMetadatas = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(
             ocId: "dir-1"
@@ -1159,26 +1119,29 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
     func testRecursiveRenameOfDirectoriesAndChildItems() throws {
         // Setup a complex directory structure
-        var rootDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let rootDirectoryMetadata = RealmItemMetadata()
+        rootDirectoryMetadata.ocId = "dir-1"
         rootDirectoryMetadata.account = "TestAccount"
-        rootDirectoryMetadata.serverUrl = "https://cloud.example.com/files"
-        rootDirectoryMetadata.fileName = "documents"
+        rootDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "documents")
         rootDirectoryMetadata.directory = true
 
-        var nestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-2")
+        let nestedDirectoryMetadata = RealmItemMetadata()
+        nestedDirectoryMetadata.ocId = "dir-2"
         nestedDirectoryMetadata.account = "TestAccount"
-        nestedDirectoryMetadata.serverUrl = "https://cloud.example.com/files/documents"
-        nestedDirectoryMetadata.fileName = "projects"
+        nestedDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents", fileName: "projects")
         nestedDirectoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "item-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "item-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/documents/projects"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/documents/projects", fileName: "report.pdf")
 
-        try Self.dbManager.insertForTesting(rootDirectoryMetadata)
-        try Self.dbManager.insertForTesting(nestedDirectoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(rootDirectoryMetadata)
+            realm.add(nestedDirectoryMetadata)
+            realm.add(childMetadata)
+        }
 
         let updatedChildren = Self.dbManager.renameDirectoryAndPropagateToChildren(
             ocId: "dir-1",
@@ -1195,13 +1158,16 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testDeletingDirectoryWithNoChildren() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-1"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "empty"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "empty")
         directoryMetadata.directory = true
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+        }
 
         let deletedMetadatas = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(
             ocId: "dir-1"
@@ -1219,27 +1185,30 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
     func testRenamingDirectoryWithComplexNestedStructure() throws {
         // Create a complex nested directory structure
-        var rootDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-1")
+        let rootDirectoryMetadata = RealmItemMetadata()
+        rootDirectoryMetadata.ocId = "dir-1"
         rootDirectoryMetadata.account = "TestAccount"
-        rootDirectoryMetadata.serverUrl = "https://cloud.example.com/files"
-        rootDirectoryMetadata.fileName = "dir-1"
+        rootDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "dir-1")
         rootDirectoryMetadata.directory = true
 
-        var nestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-2")
+        let nestedDirectoryMetadata = RealmItemMetadata()
+        nestedDirectoryMetadata.ocId = "dir-2"
         nestedDirectoryMetadata.account = "TestAccount"
-        nestedDirectoryMetadata.serverUrl = "https://cloud.example.com/files/dir-1"
-        nestedDirectoryMetadata.fileName = "dir-2"
+        nestedDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/dir-1", fileName: "dir-2")
         nestedDirectoryMetadata.directory = true
 
-        var deepNestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-3")
+        let deepNestedDirectoryMetadata = RealmItemMetadata()
+        deepNestedDirectoryMetadata.ocId = "dir-3"
         deepNestedDirectoryMetadata.account = "TestAccount"
-        deepNestedDirectoryMetadata.serverUrl = "https://cloud.example.com/files/dir-1/dir-2"
-        deepNestedDirectoryMetadata.fileName = "dir-3"
+        deepNestedDirectoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/dir-1/dir-2", fileName: "dir-3")
         deepNestedDirectoryMetadata.directory = true
 
-        try Self.dbManager.insertForTesting(rootDirectoryMetadata)
-        try Self.dbManager.insertForTesting(nestedDirectoryMetadata)
-        try Self.dbManager.insertForTesting(deepNestedDirectoryMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(rootDirectoryMetadata)
+            realm.add(nestedDirectoryMetadata)
+            realm.add(deepNestedDirectoryMetadata)
+        }
 
         let updatedChildren = Self.dbManager.renameDirectoryAndPropagateToChildren(
             ocId: "dir-1",
@@ -1261,13 +1230,14 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let parentUrl = "https://cloud.example.com/files/my great and incredible dir/dir-2"
         let fullUrl = parentUrl + "/" + filename
 
-        var deepNestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: filename)
+        let deepNestedDirectoryMetadata = RealmItemMetadata()
+        deepNestedDirectoryMetadata.ocId = filename
         deepNestedDirectoryMetadata.account = account
-        deepNestedDirectoryMetadata.serverUrl = parentUrl
-        deepNestedDirectoryMetadata.fileName = filename
+        deepNestedDirectoryMetadata.updateLocation(serverUrl: parentUrl, fileName: filename)
         deepNestedDirectoryMetadata.directory = true
 
-        try Self.dbManager.insertForTesting(deepNestedDirectoryMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(deepNestedDirectoryMetadata) }
 
         XCTAssertNotNil(Self.dbManager.itemMetadata(account: account, locatedAtRemoteUrl: fullUrl))
     }
@@ -1278,13 +1248,14 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let parentUrl = "https://cloud.example.com/files/my great and # dir/dir-2"
         let fullUrl = parentUrl + "/" + filename
 
-        var deepNestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: filename)
+        let deepNestedDirectoryMetadata = RealmItemMetadata()
+        deepNestedDirectoryMetadata.ocId = filename
         deepNestedDirectoryMetadata.account = account
-        deepNestedDirectoryMetadata.serverUrl = parentUrl
-        deepNestedDirectoryMetadata.fileName = filename
+        deepNestedDirectoryMetadata.updateLocation(serverUrl: parentUrl, fileName: filename)
         deepNestedDirectoryMetadata.directory = true
 
-        try Self.dbManager.insertForTesting(deepNestedDirectoryMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(deepNestedDirectoryMetadata) }
 
         XCTAssertNotNil(Self.dbManager.itemMetadata(account: account, locatedAtRemoteUrl: fullUrl))
     }
@@ -1295,13 +1266,14 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let parentUrl = "https://cloud.example.com/files/my great and incredible dir ?/dir-2"
         let fullUrl = parentUrl + "/" + filename
 
-        var deepNestedDirectoryMetadata = SendableItemMetadata.rawRow(ocId: filename)
+        let deepNestedDirectoryMetadata = RealmItemMetadata()
+        deepNestedDirectoryMetadata.ocId = filename
         deepNestedDirectoryMetadata.account = account
-        deepNestedDirectoryMetadata.serverUrl = parentUrl
-        deepNestedDirectoryMetadata.fileName = filename
+        deepNestedDirectoryMetadata.updateLocation(serverUrl: parentUrl, fileName: filename)
         deepNestedDirectoryMetadata.directory = true
 
-        try Self.dbManager.insertForTesting(deepNestedDirectoryMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(deepNestedDirectoryMetadata) }
 
         XCTAssertNotNil(Self.dbManager.itemMetadata(account: account, locatedAtRemoteUrl: fullUrl))
     }
@@ -1350,15 +1322,19 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testKeepDownloadedSetting() throws {
-        var existingMetadata = SendableItemMetadata.rawRow(ocId: "id-1")
+        let existingMetadata = RealmItemMetadata()
+        existingMetadata.ocId = "id-1"
         existingMetadata.fileName = "File.pdf"
         existingMetadata.account = "TestAccount"
         existingMetadata.serverUrl = "https://example.com"
         XCTAssertFalse(existingMetadata.keepDownloaded)
 
-        try Self.dbManager.insertForTesting(existingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(existingMetadata)
+        }
 
-        let sendable = existingMetadata
+        let sendable = SendableItemMetadata(value: existingMetadata)
         var updatedMetadata =
             try XCTUnwrap(Self.dbManager.set(keepDownloaded: true, for: sendable))
         XCTAssertTrue(updatedMetadata.keepDownloaded)
@@ -1538,7 +1514,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertTrue(dbChild.keepDownloaded, "Inherited keepDownloaded should be persisted to the database")
     }
 
-    func testPaginatedMetadataInheritsPinnedParentForNewItem() throws {
+    func testAddItemMetadataPreservingLocalState_InheritsPinnedParentForNewItem() throws {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
 
         // Pinned parent folder.
@@ -1555,9 +1531,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         freshChild.serverUrl = account.davFilesUrl + "/pinned"
         freshChild.keepDownloaded = false
 
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [freshChild]))
-        XCTAssertEqual(page.count, 1)
-        let written = try XCTUnwrap(page.first)
+        let written = Self.dbManager.addItemMetadataPreservingLocalState(freshChild)
 
         XCTAssertTrue(written.keepDownloaded, "keepDownloaded should be inherited from pinned parent on first insert")
 
@@ -1565,7 +1539,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertTrue(dbChild.keepDownloaded, "Inherited keepDownloaded should be persisted to the database")
     }
 
-    func testPaginatedMetadataDoesNotInheritFromUnpinnedParent() throws {
+    func testAddItemMetadataPreservingLocalState_DoesNotInheritFromUnpinnedParent() throws {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
 
         // Unpinned parent folder.
@@ -1580,9 +1554,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         freshChild.serverUrl = account.davFilesUrl + "/regular"
         freshChild.keepDownloaded = false
 
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [freshChild]))
-        XCTAssertEqual(page.count, 1)
-        let written = try XCTUnwrap(page.first)
+        let written = Self.dbManager.addItemMetadataPreservingLocalState(freshChild)
 
         XCTAssertFalse(written.keepDownloaded, "keepDownloaded should remain false when parent is not pinned")
 
@@ -1711,14 +1683,20 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     func testMaterialisedFiles() throws {
-        var itemA = SendableItemMetadata.rawRow(ocId: "itemA")
-        var itemB = SendableItemMetadata.rawRow(ocId: "itemB")
-        var folderA = SendableItemMetadata.rawRow(ocId: "folderA")
-        var folderB = SendableItemMetadata.rawRow(ocId: "folderB")
-        var notFolderA = SendableItemMetadata.rawRow(ocId: "notFolderA")
+        let itemA = RealmItemMetadata()
+        let itemB = RealmItemMetadata()
+        let folderA = RealmItemMetadata()
+        let folderB = RealmItemMetadata()
+        let notFolderA = RealmItemMetadata()
 
         folderA.directory = true
         folderB.directory = true
+
+        itemA.ocId = "itemA"
+        itemB.ocId = "itemB"
+        folderA.ocId = "folderA"
+        folderB.ocId = "folderB"
+        notFolderA.ocId = "notFolderA"
 
         itemA.account = Self.account.ncKitAccount
         itemB.account = Self.account.ncKitAccount
@@ -1732,10 +1710,13 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         folderB.visitedDirectory = false
         notFolderA.visitedDirectory = true
 
-        try Self.dbManager.insertForTesting(itemA)
-        try Self.dbManager.insertForTesting(itemB)
-        try Self.dbManager.insertForTesting(folderA)
-        try Self.dbManager.insertForTesting(folderB)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(itemA)
+            realm.add(itemB)
+            realm.add(folderA)
+            realm.add(folderB)
+        }
 
         // Test with addItemMetadata too
         var sItemA = SendableItemMetadata(ocId: "sItemA", fileName: "sItemA", account: Self.account)
@@ -1757,7 +1738,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         Self.dbManager.addItemMetadata(sDirD)
 
         let materialized =
-            try XCTUnwrap(Self.dbManager.materialisedItemMetadatas(account: Self.account.ncKitAccount))
+            Self.dbManager.materialisedItemMetadatas(account: Self.account.ncKitAccount)
         XCTAssertEqual(materialized.count, 5)
 
         let materialisedOcIds = materialized.map(\.ocId)
@@ -1811,7 +1792,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertTrue(dbMetadata.keepDownloaded, "keepDownloaded should be retained in database")
     }
 
-    func testPendingWorkingSetChanges() throws {
+    func testPendingWorkingSetChanges() {
         // 1. Arrange
         let anchorDate = Date().addingTimeInterval(-300) // 5 minutes ago
         let oldSyncDate = Date().addingTimeInterval(-600) // 10 minutes ago (before anchor)
@@ -1925,7 +1906,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         Self.dbManager.addItemMetadata(nonMatChildRecent)
 
         // 2. Act
-        let result = try XCTUnwrap(Self.dbManager.pendingWorkingSetChanges(since: anchorDate))
+        let result = Self.dbManager.pendingWorkingSetChanges(since: anchorDate)
 
         // 3. Assert - Updated items
         let updatedIds = Set(result.updated.map(\.ocId))
@@ -2043,14 +2024,15 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         // Seed an existing row at the target logical path with `uploaded == false`
         // so the depth-1-read delete-on-update path will not consider it; only
         // the new eviction code can remove it.
-        var oldRow = SendableItemMetadata.rawRow(ocId: "oldOcId")
+        let realm = Self.dbManager.ncDatabase()
+        let oldRow = RealmItemMetadata()
+        oldRow.ocId = "oldOcId"
         oldRow.account = account.ncKitAccount
-        oldRow.serverUrl = account.davFilesUrl
-        oldRow.fileName = "TOOLS and WORKFLOWS"
+        oldRow.updateLocation(serverUrl: account.davFilesUrl, fileName: "TOOLS and WORKFLOWS")
         oldRow.directory = true
         oldRow.uploaded = false
         oldRow.syncTime = Date(timeIntervalSince1970: 1000)
-        try Self.dbManager.insertForTesting(oldRow)
+        try realm.write { realm.add(oldRow) }
 
         var freshDir = SendableItemMetadata(ocId: "freshOcId", fileName: "TOOLS and WORKFLOWS", account: account)
         freshDir.directory = true
@@ -2078,13 +2060,14 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         rootMetadata.uploaded = true
         Self.dbManager.addItemMetadata(rootMetadata)
 
-        var inFlightRow = SendableItemMetadata.rawRow(ocId: "uploading")
+        let realm = Self.dbManager.ncDatabase()
+        let inFlightRow = RealmItemMetadata()
+        inFlightRow.ocId = "uploading"
         inFlightRow.account = account.ncKitAccount
-        inFlightRow.serverUrl = account.davFilesUrl
-        inFlightRow.fileName = "upload-in-progress.bin"
+        inFlightRow.updateLocation(serverUrl: account.davFilesUrl, fileName: "upload-in-progress.bin")
         inFlightRow.uploaded = false
         inFlightRow.status = Status.uploading.rawValue
-        try Self.dbManager.insertForTesting(inFlightRow)
+        try realm.write { realm.add(inFlightRow) }
 
         var fresh = SendableItemMetadata(ocId: "freshOcId", fileName: "upload-in-progress.bin", account: account)
         fresh.uploaded = true
@@ -2108,31 +2091,32 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let testServerUrl = "https://example.com"
         let fileName = "dup.txt"
 
-        var older = SendableItemMetadata.rawRow(ocId: "older")
-        older.account = testAccount
-        older.serverUrl = testServerUrl
-        older.fileName = fileName
-        older.syncTime = Date(timeIntervalSince1970: 1000)
-        try Self.dbManager.insertForTesting(
-            older,
-            normalizedServerUrl: testServerUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: fileName.precomposedStringWithCanonicalMapping
-        )
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let older = RealmItemMetadata()
+            older.ocId = "older"
+            older.account = testAccount
+            older.updateLocation(serverUrl: testServerUrl, fileName: fileName)
+            older.normalizedServerUrl = testServerUrl.precomposedStringWithCanonicalMapping
+            older.normalizedFileName = fileName.precomposedStringWithCanonicalMapping
+            older.syncTime = Date(timeIntervalSince1970: 1000)
+            realm.add(older)
 
-        var newer = SendableItemMetadata.rawRow(ocId: "newer")
-        newer.account = testAccount
-        newer.serverUrl = testServerUrl
-        newer.fileName = fileName
-        newer.syncTime = Date(timeIntervalSince1970: 2000)
-        try Self.dbManager.insertForTesting(
-            newer,
-            normalizedServerUrl: testServerUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: fileName.precomposedStringWithCanonicalMapping
-        )
+            let newer = RealmItemMetadata()
+            newer.ocId = "newer"
+            newer.account = testAccount
+            newer.updateLocation(serverUrl: testServerUrl, fileName: fileName)
+            newer.normalizedServerUrl = testServerUrl.precomposedStringWithCanonicalMapping
+            newer.normalizedFileName = fileName.precomposedStringWithCanonicalMapping
+            newer.syncTime = Date(timeIntervalSince1970: 2000)
+            realm.add(newer)
+        }
 
-        let manager = try FilesDatabaseManager(
+        let configuration = Realm.Configuration.defaultConfiguration
+        let manager = FilesDatabaseManager(
+            realmConfiguration: configuration,
             account: Self.account,
-            databaseDirectory: Self.databaseDirectory,
+            databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
             log: FileProviderLogMock()
         )
@@ -2149,24 +2133,28 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let nfcName = "pr\u{00EA}t.pdf"
         let nfdName = "pre\u{0302}t.pdf"
         let serverUrl = "https://example.com"
+        let realm = Self.dbManager.ncDatabase()
 
-        var older = SendableItemMetadata.rawRow(ocId: "older-canonical")
-        older.account = testAccount
-        older.serverUrl = serverUrl
-        older.fileName = nfdName
-        older.syncTime = Date(timeIntervalSince1970: 1000)
-        try Self.dbManager.insertForTesting(older)
+        try realm.write {
+            let older = RealmItemMetadata()
+            older.ocId = "older-canonical"
+            older.account = testAccount
+            older.updateLocation(serverUrl: serverUrl, fileName: nfdName)
+            older.syncTime = Date(timeIntervalSince1970: 1000)
+            realm.add(older)
 
-        var newer = SendableItemMetadata.rawRow(ocId: "newer-canonical")
-        newer.account = testAccount
-        newer.serverUrl = serverUrl
-        newer.fileName = nfcName
-        newer.syncTime = Date(timeIntervalSince1970: 2000)
-        try Self.dbManager.insertForTesting(newer)
+            let newer = RealmItemMetadata()
+            newer.ocId = "newer-canonical"
+            newer.account = testAccount
+            newer.updateLocation(serverUrl: serverUrl, fileName: nfcName)
+            newer.syncTime = Date(timeIntervalSince1970: 2000)
+            realm.add(newer)
+        }
 
-        let manager = try FilesDatabaseManager(
+        let manager = FilesDatabaseManager(
+            realmConfiguration: Realm.Configuration.defaultConfiguration,
             account: Self.account,
-            databaseDirectory: Self.databaseDirectory,
+            databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
             log: FileProviderLogMock()
         )
@@ -2181,31 +2169,32 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let fileName = "tie.txt"
         let sameTime = Date(timeIntervalSince1970: 5000)
 
-        var a = SendableItemMetadata.rawRow(ocId: "aa")
-        a.account = testAccount
-        a.serverUrl = testServerUrl
-        a.fileName = fileName
-        a.syncTime = sameTime
-        try Self.dbManager.insertForTesting(
-            a,
-            normalizedServerUrl: testServerUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: fileName.precomposedStringWithCanonicalMapping
-        )
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let a = RealmItemMetadata()
+            a.ocId = "aa"
+            a.account = testAccount
+            a.updateLocation(serverUrl: testServerUrl, fileName: fileName)
+            a.normalizedServerUrl = testServerUrl.precomposedStringWithCanonicalMapping
+            a.normalizedFileName = fileName.precomposedStringWithCanonicalMapping
+            a.syncTime = sameTime
+            realm.add(a)
 
-        var b = SendableItemMetadata.rawRow(ocId: "bb")
-        b.account = testAccount
-        b.serverUrl = testServerUrl
-        b.fileName = fileName
-        b.syncTime = sameTime
-        try Self.dbManager.insertForTesting(
-            b,
-            normalizedServerUrl: testServerUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: fileName.precomposedStringWithCanonicalMapping
-        )
+            let b = RealmItemMetadata()
+            b.ocId = "bb"
+            b.account = testAccount
+            b.updateLocation(serverUrl: testServerUrl, fileName: fileName)
+            b.normalizedServerUrl = testServerUrl.precomposedStringWithCanonicalMapping
+            b.normalizedFileName = fileName.precomposedStringWithCanonicalMapping
+            b.syncTime = sameTime
+            realm.add(b)
+        }
 
-        let manager = try FilesDatabaseManager(
+        let configuration = Realm.Configuration.defaultConfiguration
+        let manager = FilesDatabaseManager(
+            realmConfiguration: configuration,
             account: Self.account,
-            databaseDirectory: Self.databaseDirectory,
+            databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
             log: FileProviderLogMock()
         )
@@ -2220,40 +2209,39 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     func testStartupCleanupNoOpWhenNoDuplicates() throws {
         let testAccount = "TestAccount"
 
-        var a = SendableItemMetadata.rawRow(ocId: "one")
-        a.account = testAccount
-        a.serverUrl = "https://example.com"
-        a.fileName = "one.txt"
-        try Self.dbManager.insertForTesting(
-            a,
-            normalizedServerUrl: a.serverUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: a.fileName.precomposedStringWithCanonicalMapping
-        )
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let a = RealmItemMetadata()
+            a.ocId = "one"
+            a.account = testAccount
+            a.updateLocation(serverUrl: "https://example.com", fileName: "one.txt")
+            a.normalizedServerUrl = a.serverUrl.precomposedStringWithCanonicalMapping
+            a.normalizedFileName = a.fileName.precomposedStringWithCanonicalMapping
+            realm.add(a)
 
-        var b = SendableItemMetadata.rawRow(ocId: "two")
-        b.account = testAccount
-        b.serverUrl = "https://example.com"
-        b.fileName = "two.txt"
-        try Self.dbManager.insertForTesting(
-            b,
-            normalizedServerUrl: b.serverUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: b.fileName.precomposedStringWithCanonicalMapping
-        )
+            let b = RealmItemMetadata()
+            b.ocId = "two"
+            b.account = testAccount
+            b.updateLocation(serverUrl: "https://example.com", fileName: "two.txt")
+            b.normalizedServerUrl = b.serverUrl.precomposedStringWithCanonicalMapping
+            b.normalizedFileName = b.fileName.precomposedStringWithCanonicalMapping
+            realm.add(b)
 
-        // Same fileName but different serverUrl — not a logical duplicate.
-        var c = SendableItemMetadata.rawRow(ocId: "three")
-        c.account = testAccount
-        c.serverUrl = "https://example.com/folder"
-        c.fileName = "one.txt"
-        try Self.dbManager.insertForTesting(
-            c,
-            normalizedServerUrl: c.serverUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: c.fileName.precomposedStringWithCanonicalMapping
-        )
+            // Same fileName but different serverUrl — not a logical duplicate.
+            let c = RealmItemMetadata()
+            c.ocId = "three"
+            c.account = testAccount
+            c.updateLocation(serverUrl: "https://example.com/folder", fileName: "one.txt")
+            c.normalizedServerUrl = c.serverUrl.precomposedStringWithCanonicalMapping
+            c.normalizedFileName = c.fileName.precomposedStringWithCanonicalMapping
+            realm.add(c)
+        }
 
-        let manager = try FilesDatabaseManager(
+        let configuration = Realm.Configuration.defaultConfiguration
+        let manager = FilesDatabaseManager(
+            realmConfiguration: configuration,
             account: Self.account,
-            databaseDirectory: Self.databaseDirectory,
+            databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
             log: FileProviderLogMock()
         )
@@ -2268,33 +2256,34 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let testServerUrl = "https://example.com"
         let fileName = "in-flight.bin"
 
-        var uploading = SendableItemMetadata.rawRow(ocId: "uploading")
-        uploading.account = testAccount
-        uploading.serverUrl = testServerUrl
-        uploading.fileName = fileName
-        uploading.status = Status.uploading.rawValue
-        uploading.syncTime = Date(timeIntervalSince1970: 5000)
-        try Self.dbManager.insertForTesting(
-            uploading,
-            normalizedServerUrl: testServerUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: fileName.precomposedStringWithCanonicalMapping
-        )
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let uploading = RealmItemMetadata()
+            uploading.ocId = "uploading"
+            uploading.account = testAccount
+            uploading.updateLocation(serverUrl: testServerUrl, fileName: fileName)
+            uploading.normalizedServerUrl = testServerUrl.precomposedStringWithCanonicalMapping
+            uploading.normalizedFileName = fileName.precomposedStringWithCanonicalMapping
+            uploading.status = Status.uploading.rawValue
+            uploading.syncTime = Date(timeIntervalSince1970: 5000)
+            realm.add(uploading)
 
-        var settled = SendableItemMetadata.rawRow(ocId: "settled")
-        settled.account = testAccount
-        settled.serverUrl = testServerUrl
-        settled.fileName = fileName
-        settled.status = Status.normal.rawValue
-        settled.syncTime = Date(timeIntervalSince1970: 1000)
-        try Self.dbManager.insertForTesting(
-            settled,
-            normalizedServerUrl: testServerUrl.precomposedStringWithCanonicalMapping,
-            normalizedFileName: fileName.precomposedStringWithCanonicalMapping
-        )
+            let settled = RealmItemMetadata()
+            settled.ocId = "settled"
+            settled.account = testAccount
+            settled.updateLocation(serverUrl: testServerUrl, fileName: fileName)
+            settled.normalizedServerUrl = testServerUrl.precomposedStringWithCanonicalMapping
+            settled.normalizedFileName = fileName.precomposedStringWithCanonicalMapping
+            settled.status = Status.normal.rawValue
+            settled.syncTime = Date(timeIntervalSince1970: 1000)
+            realm.add(settled)
+        }
 
-        let manager = try FilesDatabaseManager(
+        let configuration = Realm.Configuration.defaultConfiguration
+        let manager = FilesDatabaseManager(
+            realmConfiguration: configuration,
             account: Self.account,
-            databaseDirectory: Self.databaseDirectory,
+            databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
             log: FileProviderLogMock()
         )
@@ -2310,12 +2299,15 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
         let fileName = "~$doc.docx"
 
-        var localLock = SendableItemMetadata.rawRow(ocId: "local-lock")
-        localLock.account = account.ncKitAccount
-        localLock.serverUrl = account.davFilesUrl
-        localLock.fileName = fileName
-        localLock.isLockFileOfLocalOrigin = true
-        try Self.dbManager.insertForTesting(localLock)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let localLock = RealmItemMetadata()
+            localLock.ocId = "local-lock"
+            localLock.account = account.ncKitAccount
+            localLock.updateLocation(serverUrl: account.davFilesUrl, fileName: fileName)
+            localLock.isLockFileOfLocalOrigin = true
+            realm.add(localLock)
+        }
 
         let serverRow = SendableItemMetadata(ocId: "server-row", fileName: fileName, account: account)
         Self.dbManager.addItemMetadata(serverRow)
@@ -2331,27 +2323,30 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
         let anchor = Date()
 
-        var preExisting = SendableItemMetadata.rawRow(ocId: "preExisting")
-        preExisting.account = account.ncKitAccount
-        preExisting.serverUrl = account.davFilesUrl
-        preExisting.fileName = "materialized.txt"
-        preExisting.downloaded = true // materialised
-        preExisting.syncTime = anchor.addingTimeInterval(-3600)
-        try Self.dbManager.insertForTesting(preExisting)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let preExisting = RealmItemMetadata()
+            preExisting.ocId = "preExisting"
+            preExisting.account = account.ncKitAccount
+            preExisting.updateLocation(serverUrl: account.davFilesUrl, fileName: "materialized.txt")
+            preExisting.downloaded = true // materialised
+            preExisting.syncTime = anchor.addingTimeInterval(-3600)
+            realm.add(preExisting)
+        }
 
         var fresh = SendableItemMetadata(ocId: "fresh", fileName: "materialized.txt", account: account)
         fresh.downloaded = true
         fresh.syncTime = anchor.addingTimeInterval(60)
         Self.dbManager.addItemMetadata(fresh)
 
-        let changes = try XCTUnwrap(Self.dbManager.pendingWorkingSetChanges(since: anchor))
+        let changes = Self.dbManager.pendingWorkingSetChanges(since: anchor)
         XCTAssertTrue(
             changes.deleted.contains { $0.ocId == "preExisting" },
             "Evicted materialized row should surface in working-set deletions"
         )
     }
 
-    func testPaginatedMetadataFallsBackOnOcIdRotation() throws {
+    func testAddItemMetadataPreservingLocalStateFallsBackOnOcIdRotation() throws {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
 
         var original = SendableItemMetadata(ocId: "originalOcId", fileName: "rotated.txt", account: account)
@@ -2363,9 +2358,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         rotated.keepDownloaded = false // fresh from server, no local state
         rotated.downloaded = false
 
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [rotated]))
-        XCTAssertEqual(page.count, 1)
-        let merged = try XCTUnwrap(page.first)
+        let merged = Self.dbManager.addItemMetadataPreservingLocalState(rotated)
 
         XCTAssertTrue(merged.keepDownloaded, "Should carry over keepDownloaded across the ocId rotation")
         XCTAssertTrue(merged.downloaded, "Should carry over downloaded across the ocId rotation")
@@ -2379,57 +2372,29 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         XCTAssertTrue(storedRotated.downloaded)
     }
 
-    func testPaginatedMetadataStoresMergedMetadataForBothIdentityLookups() throws {
-        for rotatesIdentifier in [false, true] {
-            for preserveVisitedDirectory in [false, true] {
-                for unchangedEtag in [false, true] {
-                    let suffix = "\(rotatesIdentifier)-\(preserveVisitedDirectory)-\(unchangedEtag)"
-                    var original = SendableItemMetadata(ocId: "original-\(suffix)", fileName: "\(suffix).txt", account: Self.account)
-                    original.directory = true
-                    original.downloaded = true
-                    original.keepDownloaded = false
-                    original.visitedDirectory = false
-                    original.lockToken = "stored-lock"
-                    original.etag = "stored-etag"
-                    original.fileProviderContentVersion = "stored-content-version"
-                    try Self.dbManager.insertForTesting(original)
+    /// The redundant-write skip compares remote state, not `ocId`, so it must not apply to a row found by logical address.
+    func testAddItemMetadataPreservingLocalStateWritesOcIdRotationWithUnchangedRemoteState() throws {
+        let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
+        let date = Date(timeIntervalSince1970: 1_000_000)
 
-                    var incoming = original
-                    if rotatesIdentifier {
-                        incoming.ocId = "rotated-\(suffix)"
-                    }
-                    incoming.downloaded = false
-                    incoming.keepDownloaded = true
-                    incoming.visitedDirectory = true
-                    incoming.lockToken = "incoming-lock"
-                    incoming.etag = unchangedEtag ? original.etag : "new-etag"
-                    incoming.fileProviderContentVersion = "incoming-content-version"
-                    incoming.size = 1024
-                    incoming.status = Status.uploadError.rawValue
-                    incoming.chunkUploadId = "incoming-upload"
+        var original = SendableItemMetadata(ocId: "originalOcId", fileName: "rotated.txt", account: account)
+        original.etag = "v1"
+        original.date = date
+        Self.dbManager.addItemMetadata(original)
 
-                    let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(
-                        target: preserveVisitedDirectory ? nil : incoming,
-                        children: preserveVisitedDirectory ? [incoming] : []
-                    ))
+        var rotated = SendableItemMetadata(ocId: "rotatedOcId", fileName: "rotated.txt", account: account)
+        rotated.etag = "v1"
+        rotated.date = date
 
-                    var expected = incoming
-                    expected.downloaded = true
-                    expected.keepDownloaded = false
-                    expected.visitedDirectory = !preserveVisitedDirectory
-                    expected.lockToken = original.lockToken
-                    expected.fileProviderContentVersion = unchangedEtag ? original.fileProviderContentVersion : incoming.fileProviderContentVersion
-                    XCTAssertEqual(page, preserveVisitedDirectory ? [expected] : [], "Unexpected page for \(suffix)")
-                    XCTAssertEqual(Self.dbManager.itemMetadata(ocId: incoming.ocId), expected, "Persisted metadata differs for \(suffix)")
-                    if rotatesIdentifier {
-                        XCTAssertEqual(Self.dbManager.itemMetadata(ocId: original.ocId)?.deleted, true)
-                    }
-                }
-            }
-        }
+        Self.dbManager.addItemMetadataPreservingLocalState(rotated)
+
+        let storedRotated = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: "rotatedOcId"))
+        XCTAssertFalse(storedRotated.deleted)
+        let storedOriginal = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: "originalOcId"))
+        XCTAssertTrue(storedOriginal.deleted, "Original row should be soft-deleted after rotation")
     }
 
-    func testPaginatedMetadataKeepsContentVersionForSameEtag() throws {
+    func testAddItemMetadataPreservingLocalStateKeepsContentVersionForSameEtag() {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
 
         var original = SendableItemMetadata(ocId: "item", fileName: "locked.txt", account: account)
@@ -2440,9 +2405,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         var refreshed = SendableItemMetadata(ocId: "item", fileName: "locked.txt", account: account)
         refreshed.etag = "etag-after-lock"
 
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [refreshed]))
-        XCTAssertEqual(page.count, 1)
-        let merged = try XCTUnwrap(page.first)
+        let merged = Self.dbManager.addItemMetadataPreservingLocalState(refreshed)
 
         XCTAssertEqual(merged.fileProviderContentVersion, "etag-before-lock")
         XCTAssertEqual(
@@ -2451,35 +2414,36 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         )
     }
 
-    func testPaginatedMetadataFallbackDoesNotMergeWhenAlreadyDuplicated() throws {
+    func testAddItemMetadataPreservingLocalStateFallbackDoesNotMergeWhenAlreadyDuplicated() throws {
         let account = Account(user: "test", id: "t", serverUrl: "https://example.com", password: "")
         let fileName = "duped.txt"
 
-        var a1 = SendableItemMetadata.rawRow(ocId: "A1")
-        a1.account = account.ncKitAccount
-        a1.serverUrl = account.davFilesUrl
-        a1.fileName = fileName
-        a1.keepDownloaded = true
-        a1.downloaded = true
-        a1.syncTime = Date(timeIntervalSince1970: 1000)
-        try Self.dbManager.insertForTesting(a1)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            let a1 = RealmItemMetadata()
+            a1.ocId = "A1"
+            a1.account = account.ncKitAccount
+            a1.updateLocation(serverUrl: account.davFilesUrl, fileName: fileName)
+            a1.keepDownloaded = true
+            a1.downloaded = true
+            a1.syncTime = Date(timeIntervalSince1970: 1000)
+            realm.add(a1)
 
-        var a2 = SendableItemMetadata.rawRow(ocId: "A2")
-        a2.account = account.ncKitAccount
-        a2.serverUrl = account.davFilesUrl
-        a2.fileName = fileName
-        a2.keepDownloaded = true
-        a2.downloaded = true
-        a2.syncTime = Date(timeIntervalSince1970: 2000)
-        try Self.dbManager.insertForTesting(a2)
+            let a2 = RealmItemMetadata()
+            a2.ocId = "A2"
+            a2.account = account.ncKitAccount
+            a2.updateLocation(serverUrl: account.davFilesUrl, fileName: fileName)
+            a2.keepDownloaded = true
+            a2.downloaded = true
+            a2.syncTime = Date(timeIntervalSince1970: 2000)
+            realm.add(a2)
+        }
 
         var fresh = SendableItemMetadata(ocId: "B", fileName: fileName, account: account)
         fresh.keepDownloaded = false
         fresh.downloaded = false
 
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [fresh]))
-        XCTAssertEqual(page.count, 1)
-        let merged = try XCTUnwrap(page.first)
+        let merged = Self.dbManager.addItemMetadataPreservingLocalState(fresh)
 
         XCTAssertFalse(merged.keepDownloaded, "Should not merge state when the database is already duplicated")
         XCTAssertFalse(merged.downloaded, "Should not merge state when the database is already duplicated")
@@ -2512,17 +2476,13 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         return metadata
     }
 
-    func testUnchangedRemoteStateIsNotRewritten() throws {
+    func testUnchangedRemoteStateIsNotRewritten() {
         let ocId = "unchanged-\(name)"
         let firstSeen = Date(timeIntervalSince1970: 1_000_000)
-        var stored = seedRow(ocId: ocId, etag: "v1", syncTime: firstSeen)
-        stored.keepDownloaded = true
-        Self.dbManager.addItemMetadata(stored)
+        Self.dbManager.addItemMetadata(seedRow(ocId: ocId, etag: "v1", syncTime: firstSeen))
 
         let rescanned = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 2_000_000))
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [rescanned]))
-        XCTAssertEqual(page.count, 1)
-        let returned = try XCTUnwrap(page.first)
+        let returned = Self.dbManager.addItemMetadataPreservingLocalState(rescanned)
 
         XCTAssertEqual(
             Self.dbManager.itemMetadata(ocId: ocId)?.syncTime, firstSeen,
@@ -2530,48 +2490,37 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         )
         XCTAssertEqual(returned.ocId, ocId, "The merged metadata must still be returned to the caller.")
         XCTAssertEqual(returned.etag, "v1")
-        XCTAssertEqual(returned.syncTime, rescanned.syncTime)
-        XCTAssertTrue(returned.keepDownloaded)
     }
 
-    func testChangedRemoteStateIsStillWritten() throws {
+    func testChangedRemoteStateIsStillWritten() {
         let ocId = "changed-\(name)"
         Self.dbManager.addItemMetadata(seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 1_000_000)))
 
         let later = Date(timeIntervalSince1970: 2_000_000)
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(
-            target: nil,
-            children: [seedRow(ocId: ocId, etag: "v2", syncTime: later)]
-        ))
-        XCTAssertEqual(page.map(\.ocId), [ocId])
+        Self.dbManager.addItemMetadataPreservingLocalState(seedRow(ocId: ocId, etag: "v2", syncTime: later))
 
         let stored = Self.dbManager.itemMetadata(ocId: ocId)
         XCTAssertEqual(stored?.etag, "v2", "A real remote change must still be persisted.")
         XCTAssertEqual(stored?.syncTime, later)
     }
 
-    func testListingKeepsFailedUploadMetadata() throws {
+    func testRowThatIsNotNormalIsResetEvenWhenRemoteStateIsUnchanged() {
         let ocId = "upload-error-\(name)"
         var failedUpload = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 1_000_000))
         failedUpload.status = Status.uploadError.rawValue
-        failedUpload.sessionError = "Upload cancelled"
-        failedUpload.chunkUploadId = "pending-chunk-upload"
         Self.dbManager.addItemMetadata(failedUpload)
-        let pending = try XCTUnwrap(Self.dbManager.itemMetadata(ocId: ocId))
 
-        var rescanned = seedRow(ocId: ocId, etag: "v2", syncTime: Date(timeIntervalSince1970: 2_000_000))
-        rescanned.uploaded = true
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [rescanned]))
-        XCTAssertEqual(page.count, 1)
-        let reported = try XCTUnwrap(page.first)
+        let later = Date(timeIntervalSince1970: 2_000_000)
+        Self.dbManager.addItemMetadataPreservingLocalState(seedRow(ocId: ocId, etag: "v1", syncTime: later))
 
-        XCTAssertEqual(reported, pending)
-        XCTAssertEqual(Self.dbManager.itemMetadata(ocId: ocId), pending)
+        let stored = Self.dbManager.itemMetadata(ocId: ocId)
+        XCTAssertEqual(stored?.status, Status.normal.rawValue, "A row left at uploadError must be reset to normal by the listing.")
+        XCTAssertEqual(stored?.syncTime, later)
     }
 
     /// `visitedDirectory` is local-only and so not part of `isInSameDatabaseStoreableRemoteState`,
     /// so the skip must compare it explicitly or a recorded visit would be silently dropped.
-    func testRecordingADirectoryVisitIsAlwaysWritten() throws {
+    func testRecordingADirectoryVisitIsAlwaysWritten() {
         let ocId = "visit-\(name)"
         var directory = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 1_000_000))
         directory.directory = true
@@ -2579,19 +2528,17 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
 
         var visited = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 2_000_000), visited: true)
         visited.directory = true
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: visited, children: []))
-        XCTAssertTrue(page.isEmpty)
+        Self.dbManager.addItemMetadataPreservingLocalState(visited, preserveVisitedDirectory: false)
 
         XCTAssertEqual(
             Self.dbManager.itemMetadata(ocId: ocId)?.visitedDirectory, true,
             "Recording a directory visit must be written even when the remote state is unchanged."
         )
-        XCTAssertEqual(Self.dbManager.itemMetadata(ocId: ocId)?.syncTime, visited.syncTime)
     }
 
     /// A server-side move keeps the item's ETag, date and size, so the row found by `ocId` must
     /// still be rewritten when the listing reports it somewhere else.
-    func testMovedItemWithUnchangedRemoteStateIsWritten() throws {
+    func testMovedItemWithUnchangedRemoteStateIsWritten() {
         let ocId = "moved-\(name)"
         var original = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 1_000_000))
         original.serverUrl = Self.account.davFilesUrl + "/A"
@@ -2600,25 +2547,22 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         let later = Date(timeIntervalSince1970: 2_000_000)
         var moved = seedRow(ocId: ocId, etag: "v1", syncTime: later)
         moved.serverUrl = Self.account.davFilesUrl + "/B"
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [moved]))
-        XCTAssertEqual(page.map(\.ocId), [ocId])
+        Self.dbManager.addItemMetadataPreservingLocalState(moved)
 
         let stored = Self.dbManager.itemMetadata(ocId: ocId)
         XCTAssertEqual(stored?.serverUrl, Self.account.davFilesUrl + "/B", "A moved item must be stored at its new location.")
         XCTAssertEqual(stored?.syncTime, later)
     }
 
-    func testSoftDeletedItemWithUnchangedRemoteStateIsRevived() throws {
+    func testSoftDeletedItemWithUnchangedRemoteStateIsRevived() {
         let ocId = "revived-\(name)"
         var original = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 1_000_000))
         original.deleted = true
         Self.dbManager.addItemMetadata(original)
 
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(
-            target: nil,
-            children: [seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 2_000_000))]
-        ))
-        XCTAssertEqual(page.map(\.ocId), [ocId])
+        Self.dbManager.addItemMetadataPreservingLocalState(
+            seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 2_000_000))
+        )
 
         XCTAssertEqual(
             Self.dbManager.itemMetadata(ocId: ocId)?.deleted, false,
@@ -2627,7 +2571,7 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
     }
 
     /// Extending a lock changes only its timeout, not the file's ETag.
-    func testExtendedLockTimeoutIsWritten() throws {
+    func testExtendedLockTimeoutIsWritten() {
         let ocId = "lock-extended-\(name)"
         var original = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 1_000_000))
         original.lock = true
@@ -2638,89 +2582,8 @@ final class FilesDatabaseManagerTests: NextcloudFileProviderKitTestCase {
         var extended = seedRow(ocId: ocId, etag: "v1", syncTime: Date(timeIntervalSince1970: 2_000_000))
         extended.lock = true
         extended.lockTimeOut = extendedTimeout
-        let page = try XCTUnwrap(Self.dbManager.persistPaginatedMetadata(target: nil, children: [extended]))
-        XCTAssertEqual(page.map(\.ocId), [ocId])
+        Self.dbManager.addItemMetadataPreservingLocalState(extended)
 
         XCTAssertEqual(Self.dbManager.itemMetadata(ocId: ocId)?.lockTimeOut, extendedTimeout)
-    }
-
-    // MARK: - Folder permissions from the parent listing
-
-    private func folder(ocId: String, fileName: String, permissions: String, etag: String = "folder-v1") -> SendableItemMetadata {
-        var metadata = SendableItemMetadata(ocId: ocId, fileName: fileName, account: Self.account)
-        metadata.directory = true
-        metadata.uploaded = true
-        metadata.permissions = permissions
-        metadata.etag = etag
-        metadata.date = Date(timeIntervalSince1970: 1_000_000)
-        return metadata
-    }
-
-    private func readRoot(listing children: SendableItemMetadata..., rootPermissions: String = "RGDNVCK") -> ChangeSet? {
-        let root = folder(ocId: NSFileProviderItemIdentifier.rootContainer.rawValue, fileName: "/", permissions: rootPermissions, etag: "root-v1")
-
-        return Self.dbManager.depth1ReadUpdateItemMetadatas(
-            account: Self.account.ncKitAccount,
-            serverUrl: Self.account.davFilesUrl,
-            updatedMetadatas: [root] + children,
-            keepExistingDownloadState: true
-        )
-    }
-
-    private func readFolder(_ target: SendableItemMetadata) -> ChangeSet? {
-        Self.dbManager.depth1ReadUpdateItemMetadatas(
-            account: Self.account.ncKitAccount,
-            serverUrl: Self.account.davFilesUrl + "/" + target.fileName,
-            updatedMetadatas: [target],
-            keepExistingDownloadState: true
-        )
-    }
-
-    ///
-    /// A mount point is listed by its parent without delete, rename and move, while its own read
-    /// reports its storage's permissions, so taking each read at face value flagged the folder as
-    /// changed on every scan of either.
-    ///
-    func testMountPointPermissionsFromTheParentListingSurviveItsOwnRead() {
-        let ocId = "mount-\(name)"
-        let fileName = "Team-\(name)"
-
-        _ = readRoot(listing: folder(ocId: ocId, fileName: fileName, permissions: "RMGCK"))
-
-        let ownRead = readFolder(folder(ocId: ocId, fileName: fileName, permissions: "RMGDNVCK"))
-        XCTAssertFalse(
-            ownRead?.updated.contains { $0.ocId == ocId } ?? true,
-            "The folder's own read must not report it as changed when only its storage's permissions differ."
-        )
-        XCTAssertEqual(Self.dbManager.itemMetadata(ocId: ocId)?.permissions, "RMGCK")
-
-        let rootReread = readRoot(listing: folder(ocId: ocId, fileName: fileName, permissions: "RMGCK"))
-        XCTAssertFalse(
-            rootReread?.updated.contains { $0.ocId == ocId } ?? true,
-            "Re-reading the parent must not report the folder as changed either."
-        )
-    }
-
-    func testAChangedFolderIsStillReportedByItsOwnRead() {
-        let ocId = "changed-mount-\(name)"
-        let fileName = "Changed-\(name)"
-
-        _ = readRoot(listing: folder(ocId: ocId, fileName: fileName, permissions: "RMGCK"))
-
-        let ownRead = readFolder(folder(ocId: ocId, fileName: fileName, permissions: "RMGDNVCK", etag: "folder-v2"))
-        let reported = ownRead?.updated.first { $0.ocId == ocId }
-
-        XCTAssertNotNil(reported, "A real change found by the folder's own read must still be reported.")
-        XCTAssertEqual(reported?.permissions, "RMGCK", "The reported folder must carry the permissions its parent listed.")
-        XCTAssertEqual(Self.dbManager.itemMetadata(ocId: ocId)?.etag, "folder-v2")
-    }
-
-    /// The root container has no parent listing, so its own read is the only source of its permissions.
-    func testTheRootContainerTakesItsPermissionsFromItsOwnRead() {
-        _ = readRoot()
-
-        _ = readRoot(rootPermissions: "RGCK")
-
-        XCTAssertEqual(Self.dbManager.itemMetadata(ocId: NSFileProviderItemIdentifier.rootContainer.rawValue)?.permissions, "RGCK")
     }
 }

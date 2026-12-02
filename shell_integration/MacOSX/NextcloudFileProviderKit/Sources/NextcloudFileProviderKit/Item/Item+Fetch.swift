@@ -7,148 +7,61 @@ import NextcloudKit
 import UniformTypeIdentifiers
 
 public extension Item {
-    private static func hasAliasSignature(at url: URL) -> Bool {
-        guard let fileHandle = try? FileHandle(forReadingFrom: url) else { return false }
-        defer { try? fileHandle.close() }
-
-        // Apple bookmark and alias files start with this signature.
-        let signature = Data("book".utf8)
-        return (try? fileHandle.read(upToCount: signature.count)) == signature
-    }
-
-    private func downloadFileContents(
-        remotePath: String,
-        localPath: String,
-        itemIdentifier: NSFileProviderItemIdentifier,
-        domain: NSFileProviderDomain?,
-        progress: Progress,
-        cancellation: NetworkOperationCancellation
-    ) async -> NKError {
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return NKError(errorCode: NSURLErrorCancelled, errorDescription: CocoaError(.userCancelled).localizedDescription)
-        }
-        let (_, _, error) = await remoteInterface.downloadAsync(
-            serverUrlFileName: remotePath,
-            fileNameLocalPath: localPath,
-            account: account.ncKitAccount,
-            options: .init(),
-            requestHandler: { cancellation.register(request: $0) },
-            taskHandler: { task in
-                cancellation.register(task: task)
-                if let domain {
-                    NSFileProviderManager(for: domain)?.register(task, forItemWithIdentifier: itemIdentifier, completionHandler: { _ in })
-                }
-            },
-            progressHandler: { _ in }
-        )
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return NKError(errorCode: NSURLErrorCancelled, errorDescription: CocoaError(.userCancelled).localizedDescription)
-        }
-        return error
-    }
-
-    /// Download the folder at `directoryRemotePath` and its descendants.
-    /// `requestedFolderIsPackage` classifies that folder using the database row read by `beginDownload`.
-    /// Inside packages, stage listed children whose rows are marked `deleted` for folder completion.
     private func fetchDirectoryContents(
         itemIdentifier: NSFileProviderItemIdentifier,
         directoryLocalPath: String,
-        rootMetadata: SendableItemMetadata,
-        requestedFolderIsPackage: Bool,
+        directoryMetadata: SendableItemMetadata,
         domain: NSFileProviderDomain?,
-        progress: Progress,
-        operation: DownloadOperation,
-        childOperations: inout [DownloadOperation],
-        downloadedMetadatas: inout [String: SendableItemMetadata]
-    ) async throws -> [String] {
-        func checkFetchCancellation() throws {
-            if progress.isCancelled || Task.isCancelled {
-                throw operation.error(for: CocoaError(.userCancelled))
-            }
-        }
-
-        func fetchError(_ error: NKError, readingRoot: Bool = false) -> Error {
-            // A missing descendant does not mean the folder requested by File Provider is gone.
-            if error.isNotFoundError, !readingRoot {
-                return NSFileProviderError(.cannotSynchronize)
-            }
-            return error.fileProviderError(handlingNoSuchItemErrorUsingItemIdentifier: itemIdentifier)
-                ?? NSFileProviderError(.cannotSynchronize)
-        }
-
+        progress: Progress
+    ) async throws {
         progress.totalUnitCount = 1 // Add 1 for final procedures
 
-        let directoryRemotePath = rootMetadata.remotePath()
-        var remoteDirectories = [(metadata: rootMetadata, operation: operation, packageContents: requestedFolderIsPackage)]
+        // Download *everything* within this directory. What we do:
+        // 1. Enumerate the contents of the directory
+        // 2. Download everything within this directory
+        // 3. Detect child directories
+        // 4. Repeat 1 -> 3 for each child directory
+        let directoryRemotePath = directoryMetadata.remotePath()
+        var remoteDirectories = [directoryMetadata]
         var downloadedFileOcIds: [String] = []
         while !remoteDirectories.isEmpty {
-            try checkFetchCancellation()
             let directory = remoteDirectories.removeFirst()
-            try dbManager.validateDownload(directory.operation)
-            let remoteDirectoryPath = directory.metadata.remotePath()
+            let remoteDirectoryPath = directory.remotePath()
             let readResult = await Enumerator.readServerUrl(
                 remoteDirectoryPath,
                 account: account,
-                sourceMetadata: directory.metadata,
+                sourceMetadata: directory,
                 remoteInterface: remoteInterface,
                 dbManager: dbManager,
-                domain: domain,
-                enumeratedItemIdentifier: itemIdentifier,
-                expectedDirectoryOcId: directory.operation.ocId,
-                taskHandler: { operation.cancellation.register(task: $0) },
                 log: logger.log
             )
-            try checkFetchCancellation()
 
             if let readError = readResult.error, readError != .success {
                 logger.error("Could not enumerate directory contents.", [.name: metadata.fileName, .url: remoteDirectoryPath, .error: readError])
 
-                throw fetchError(readError, readingRoot: directory.operation.identifier == operation.identifier)
+                throw readError.fileProviderError(
+                    handlingNoSuchItemErrorUsingItemIdentifier: itemIdentifier
+                ) ?? NSFileProviderError(.cannotSynchronize)
             }
 
-            guard var metadatas = readResult.metadatas, !metadatas.isEmpty else {
+            guard var metadatas = readResult.metadatas else {
                 logger.error("Could not fetch directory contents.", [.name: metadata.fileName, .url: remoteDirectoryPath])
                 throw NSFileProviderError(.cannotSynchronize)
             }
 
-            try dbManager.validateDownload(directory.operation)
-            let directoryMetadata = metadatas.removeFirst()
-            downloadedMetadatas[directoryMetadata.ocId] = directoryMetadata
-            if directory.packageContents {
-                try dbManager.ensurePackageDownloadMembersExist(metadatas, for: directory.operation)
-            } else {
-                metadatas = try dbManager.directoryDownloadMetadatas(metadatas)
+            if !metadatas.isEmpty {
+                metadatas.removeFirst() // Remove the dir itself
             }
             progress.totalUnitCount += Int64(metadatas.count)
 
-            for metadata in metadatas {
-                try checkFetchCancellation()
+            for var metadata in metadatas {
                 let remotePath = metadata.remotePath()
                 let relativePath =
                     remotePath.replacingOccurrences(of: directoryRemotePath, with: "")
                 let childLocalPath = directoryLocalPath + relativePath
-                let childOperation = operation.childOperation(for: metadata.ocId)
 
-                guard let stagedMetadata = dbManager.beginDownload(
-                    childOperation,
-                    listedMetadata: metadata,
-                    allowsDeletedPackageMember: directory.packageContents
-                ) else {
-                    throw NSFileProviderError(.cannotSynchronize)
-                }
-                childOperations.append(childOperation)
-                downloadedMetadatas[metadata.ocId] = metadata
                 if metadata.directory {
-                    // Ordinary subfolders inside a package still contain package members.
-                    let childPackageContents = directory.packageContents || Self.isBundleOrPackage(
-                        contentType: Self.contentType(for: metadata),
-                        filename: Self.filename(for: metadata)
-                    )
-                    remoteDirectories.append((
-                        metadata: metadata,
-                        operation: childOperation,
-                        packageContents: childPackageContents
-                    ))
+                    remoteDirectories.append(metadata)
                     try FileManager.default.createDirectory(
                         at: URL(fileURLWithPath: childLocalPath),
                         withIntermediateDirectories: true,
@@ -157,34 +70,46 @@ public extension Item {
                 } else {
                     let identifier = NSFileProviderItemIdentifier(metadata.ocId)
 
-                    let error = await downloadFileContents(
-                        remotePath: remotePath,
-                        localPath: childLocalPath,
-                        itemIdentifier: identifier,
-                        domain: domain,
-                        progress: progress,
-                        cancellation: operation.cancellation
+                    let (_, _, error) = await remoteInterface.downloadAsync(
+                        serverUrlFileName: remotePath,
+                        fileNameLocalPath: childLocalPath,
+                        account: account.ncKitAccount,
+                        options: .init(),
+                        requestHandler: { progress.setHandlersFromAfRequest($0) },
+                        taskHandler: { task in
+                            if let domain {
+                                NSFileProviderManager(for: domain)?.register(task, forItemWithIdentifier: identifier, completionHandler: { _ in })
+                            }
+                        },
+                        progressHandler: { _ in }
                     )
 
                     guard error == .success else {
                         logger.error("Could not acquire contents of item.", [.name: metadata.fileName, .url: remotePath, .error: error])
-                        let cancelled = error.errorCode == NSURLErrorCancelled
-                        _ = try? dbManager.finishDownload(
-                            childOperation,
-                            status: cancelled ? .normal : .downloadError,
-                            downloaded: false,
-                            error: cancelled ? nil : error.errorDescription
-                        )
-                        throw operation.error(for: fetchError(error))
+                        metadata.status = Status.downloadError.rawValue
+                        metadata.sessionError = error.errorDescription
+                        dbManager.addItemMetadata(metadata)
+                        throw error.fileProviderError(
+                            handlingNoSuchItemErrorUsingItemIdentifier: itemIdentifier
+                        ) ?? NSFileProviderError(.cannotSynchronize)
                     }
-                    try dbManager.validateDownload(childOperation)
-                    // The server can list an alias as a generic file, so recheck known aliases when their ETag changes.
-                    if stagedMetadata.etag != metadata.etag,
-                       stagedMetadata.contentType == UTType.aliasFile.identifier,
-                       Self.hasAliasSignature(at: URL(fileURLWithPath: childLocalPath))
-                    {
-                        downloadedMetadatas[metadata.ocId]?.contentType = UTType.aliasFile.identifier
-                    }
+
+                    // The system confirms this download only later, so hold the row against
+                    // reconciliation, recording first so no pass sees `downloaded = true` without
+                    // the entry.
+                    dbManager.pendingMaterializations.recordDownloaded(identifier)
+                }
+
+                metadata.status = Status.normal.rawValue
+                metadata.downloaded = true
+                // HACK: We were previously failing to correctly set the uploaded state to true for
+                // enumerated items. Fix it now to ensure we do not show "waiting for upload" when
+                // having downloaded incorrectly enumerated files
+                metadata.uploaded = true
+                metadata.sessionError = ""
+                dbManager.addItemMetadata(metadata)
+
+                if !metadata.directory {
                     downloadedFileOcIds.append(metadata.ocId)
                 }
 
@@ -192,7 +117,17 @@ public extension Item {
             }
         }
 
-        return downloadedFileOcIds
+        progress.completedUnitCount += 1 // Finish off
+
+        // Downloading a folder materializes its descendant files without going
+        // through the single-file `fetchContents` refresh below, and the
+        // materialized-set observer sees no DB discrepancy (the rows are already
+        // downloaded==true). Nudge the descendants' ancestor containers directly so
+        // "Remove downloaded items" appears on the folder, its subfolders, and up
+        // to the root (#10085).
+        if let domain, let manager = NSFileProviderManager(for: domain), !downloadedFileOcIds.isEmpty {
+            refreshRemoveDownloadVisibility(forAncestorsOfFileOcIds: Set(downloadedFileOcIds), manager: manager, dbManager: dbManager, logger: logger)
+        }
     }
 
     func fetchContents(
@@ -200,20 +135,6 @@ public extension Item {
         progress: Progress = .init(),
         dbManager: FilesDatabaseManager
     ) async -> (URL?, Item?, Error?) {
-        await NetworkOperationCancellation(log: logger.log).run(progress: progress) { @Sendable cancellation in
-            await self.performFetchContents(domain: domain, progress: progress, dbManager: dbManager, cancellation: cancellation)
-        }
-    }
-
-    internal func performFetchContents(
-        domain: NSFileProviderDomain?,
-        progress: Progress,
-        dbManager: FilesDatabaseManager,
-        cancellation: NetworkOperationCancellation
-    ) async -> (URL?, Item?, Error?) {
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, nil, CocoaError(.userCancelled))
-        }
         let ocId = itemIdentifier.rawValue
         guard metadata.classFile != "lock", !isLockFileName(filename) else {
             logger.info("System requested fetch of lock file, will just provide local contents URL if possible.", [.name: filename])
@@ -226,10 +147,12 @@ public extension Item {
             }
         }
 
-        // Give each fetch its own destination so cleanup cannot remove another fetch's contents.
-        let localPath = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let operation = DownloadOperation(ocId: ocId, cancellation: cancellation, log: logger.log)
-        guard var updatedMetadata = dbManager.beginDownload(operation) else {
+        let serverUrlFileName = metadata.remotePath()
+
+        logger.debug("Fetching item.", [.name: metadata.fileName, .url: serverUrlFileName])
+
+        let localPath = FileManager.default.temporaryDirectory.appendingPathComponent(metadata.ocId)
+        guard var updatedMetadata = dbManager.setStatusForItemMetadata(metadata, status: .downloading) else {
             logger.error("Could not acquire updated metadata, unable to update item status to downloading.", [.item: itemIdentifier])
 
             return (
@@ -239,39 +162,7 @@ public extension Item {
             )
         }
 
-        let serverUrlFileName = updatedMetadata.remotePath()
-        let currentContentType = Self.contentType(for: updatedMetadata)
-        let isDirectory = currentContentType.conforms(to: .directory)
-        logger.debug("Fetching item.", [.name: updatedMetadata.fileName, .url: serverUrlFileName])
-
-        var childOperations: [DownloadOperation] = []
-        var downloadedMetadatas: [String: SendableItemMetadata] = [:]
-        var downloadedFileOcIds: [String] = []
-        var contentsReturned = false
-        var fetchErrorDescription: String?
-        var fetchWasCancelled = false
-        defer {
-            if !contentsReturned {
-                for childOperation in childOperations {
-                    _ = try? dbManager.finishDownload(childOperation, status: .normal, downloaded: false)
-                }
-                let cancelled = fetchWasCancelled || cancellation.isCancelled || Task.isCancelled
-                _ = try? dbManager.finishDownload(
-                    operation,
-                    status: cancelled ? .normal : .downloadError,
-                    downloaded: false,
-                    error: cancelled ? nil : fetchErrorDescription
-                )
-                do {
-                    try FileManager.default.removeItem(at: localPath)
-                } catch CocoaError.fileNoSuchFile {
-                    // Failure may precede creation of the temporary contents.
-                } catch {
-                    logger.error("Could not remove unreturned download contents.", [.item: ocId, .url: localPath, .error: error])
-                }
-            }
-        }
-
+        let isDirectory = contentType.conforms(to: .directory)
         if isDirectory {
             logger.debug("is a directory, creating directory locally and fetching its contents.", [.item: ocId, .name: updatedMetadata.fileName])
 
@@ -284,160 +175,116 @@ public extension Item {
             } catch {
                 logger.error("Could not create directory for item.", [.name: updatedMetadata.fileName, .error: error, .url: localPath])
 
-                fetchErrorDescription = error.localizedDescription
-                return (nil, nil, operation.error(for: error))
+                updatedMetadata.status = Status.downloadError.rawValue
+                updatedMetadata.sessionError = error.localizedDescription
+                dbManager.addItemMetadata(updatedMetadata)
+                return (nil, nil, error)
             }
 
             do {
-                let requestedFolderIsPackage = Self.isBundleOrPackage(
-                    contentType: currentContentType,
-                    filename: Self.filename(for: updatedMetadata)
-                )
-                downloadedFileOcIds = try await fetchDirectoryContents(
+                try await fetchDirectoryContents(
                     itemIdentifier: itemIdentifier,
                     directoryLocalPath: localPath.path,
-                    rootMetadata: updatedMetadata,
-                    requestedFolderIsPackage: requestedFolderIsPackage,
+                    directoryMetadata: metadata,
                     domain: domain,
-                    progress: progress,
-                    operation: operation,
-                    childOperations: &childOperations,
-                    downloadedMetadatas: &downloadedMetadatas
+                    progress: progress
                 )
             } catch {
                 logger.error("Could not fetch directory contents.", [.item: ocId, .error: error])
 
-                fetchWasCancelled = error is CancellationError || (error as? CocoaError)?.code == .userCancelled
-                fetchErrorDescription = error.localizedDescription
-                return (nil, nil, operation.error(for: error))
+                updatedMetadata.status = Status.downloadError.rawValue
+                updatedMetadata.sessionError = error.localizedDescription
+                dbManager.addItemMetadata(updatedMetadata)
+                return (nil, nil, error)
             }
 
         } else {
-            let error = await downloadFileContents(
-                remotePath: serverUrlFileName,
-                localPath: localPath.path,
-                itemIdentifier: itemIdentifier,
-                domain: domain,
-                progress: progress,
-                cancellation: cancellation
+            let (_, _, error) = await remoteInterface.downloadAsync(
+                serverUrlFileName: serverUrlFileName,
+                fileNameLocalPath: localPath.path,
+                account: account.ncKitAccount,
+                options: .init(),
+                requestHandler: { _ in },
+                taskHandler: { _ in },
+                progressHandler: { _ in }
             )
 
             if error != .success {
                 logger.error("Could not acquire contents of item.", [.item: ocId, .name: updatedMetadata.fileName, .error: error])
 
-                fetchWasCancelled = error.errorCode == NSURLErrorCancelled
-                fetchErrorDescription = error.errorDescription
-                return (nil, nil, operation.error(for: error.fileProviderError(
+                updatedMetadata.status = Status.downloadError.rawValue
+                updatedMetadata.sessionError = error.errorDescription
+                dbManager.addItemMetadata(updatedMetadata)
+                return (nil, nil, error.fileProviderError(
                     handlingNoSuchItemErrorUsingItemIdentifier: itemIdentifier
-                ) ?? NSFileProviderError(.cannotSynchronize)))
+                ))
             }
         }
 
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, nil, operation.error(for: CocoaError(.userCancelled)))
-        }
         logger.debug("Acquired contents of item.", [.item: ocId, .name: updatedMetadata.fileName])
 
-        var detectedContentType: String?
-        if !isDirectory,
-           updatedMetadata.contentType != UTType.aliasFile.identifier,
-           Self.hasAliasSignature(at: localPath)
-        {
-            logger.debug("Detected macOS alias file by magic number.", [.name: updatedMetadata.fileName])
-            updatedMetadata.contentType = UTType.aliasFile.identifier
-            detectedContentType = UTType.aliasFile.identifier
+        if !isDirectory, updatedMetadata.contentType != UTType.aliasFile.identifier {
+            if let fileHandle = try? FileHandle(forReadingFrom: localPath) {
+                let magic = fileHandle.readData(ofLength: 4)
+                try? fileHandle.close()
+                // Apple Bookmark/Alias format magic bytes: "book" (0x62 0x6F 0x6F 0x6B)
+                if magic == Data([0x62, 0x6F, 0x6F, 0x6B]) {
+                    logger.debug("Detected macOS alias file by magic number.", [.name: updatedMetadata.fileName])
+                    updatedMetadata.contentType = UTType.aliasFile.identifier
+                }
+            }
         }
 
-        let parentItemIdentifier = await dbManager.parentItemIdentifierWithRemoteFallback(
-            fromMetadata: updatedMetadata,
-            remoteInterface: remoteInterface,
-            account: account,
-            taskHandler: { cancellation.register(task: $0) },
-            isCancelled: { cancellation.isCancelled }
-        )
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, nil, operation.error(for: CocoaError(.userCancelled)))
+        updatedMetadata.status = Status.normal.rawValue
+        updatedMetadata.downloaded = true
+        // HACK: We were previously failing to correctly set the uploaded state to true for
+        // enumerated items. Fix it now to ensure we do not show "waiting for upload" when
+        // having downloaded incorrectly enumerated files
+        updatedMetadata.uploaded = true
+        updatedMetadata.sessionError = ""
+
+        // The system confirms this download only later, so hold the row against reconciliation,
+        // recording first so no pass sees `downloaded = true` without the entry.
+        dbManager.pendingMaterializations.recordDownloaded(itemIdentifier)
+
+        dbManager.addItemMetadata(updatedMetadata)
+
+        // A newly downloaded file changes the "Remove download" visibility of every
+        // ancestor folder and the root. This must happen here, not via the
+        // materialized-set observer: `downloaded` is already persisted above,
+        // before the system re-enumerates its materialized set, so the observer's
+        // reconciliation would see no change (#10085).
+        if !isDirectory, let domain, let manager = NSFileProviderManager(for: domain) {
+            refreshRemoveDownloadVisibility(forAncestorsOfFileOcIds: [ocId], manager: manager, dbManager: dbManager, logger: logger)
         }
-        guard let parentItemIdentifier else {
+
+        guard let parentItemIdentifier = await dbManager.parentItemIdentifierWithRemoteFallback(
+            fromMetadata: metadata,
+            remoteInterface: remoteInterface,
+            account: account
+        ) else {
             logger.error("Could not find parent item id for file.", [.name: metadata.fileName])
 
-            let error = NSFileProviderError(.cannotSynchronize)
-            fetchErrorDescription = error.localizedDescription
-            return (nil, nil, operation.error(for: error))
+            return (nil, nil, NSFileProviderError(.cannotSynchronize))
         }
 
         let displayFileActions = await Item.typeHasApplicableContextMenuItems(account: account, remoteInterface: remoteInterface, candidate: updatedMetadata.contentType)
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, nil, operation.error(for: CocoaError(.userCancelled)))
-        }
 
-        let remoteSupportsTrash = await remoteInterface.supportsTrash(account: account)
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, nil, operation.error(for: CocoaError(.userCancelled)))
-        }
-        do {
-            if isDirectory {
-                updatedMetadata = try dbManager.finishDirectoryDownload(operation, children: childOperations, metadatas: downloadedMetadatas)
-                progress.completedUnitCount += 1
-            } else {
-                updatedMetadata = try dbManager.finishDownload(
-                    operation,
-                    status: .normal,
-                    downloaded: true,
-                    contentType: detectedContentType
-                )
-            }
-        } catch {
-            fetchErrorDescription = error.localizedDescription
-            // File Provider accepts only Cocoa and File Provider errors.
-            // Report a metadata write failure as a retryable synchronization error.
-            let errorDomain = (error as NSError).domain
-            let completionError: Error = if errorDomain == NSCocoaErrorDomain || errorDomain == NSFileProviderErrorDomain {
-                error
-            } else {
-                NSFileProviderError(.cannotSynchronize)
-            }
-            return (nil, nil, operation.error(for: completionError))
-        }
-
-        // Refresh ancestor actions after the successful download state has been saved (#10085).
-        if let domain, let manager = NSFileProviderManager(for: domain) {
-            let fileOcIds = isDirectory ? Set(downloadedFileOcIds) : [ocId]
-            if !fileOcIds.isEmpty {
-                refreshRemoveDownloadVisibility(
-                    forAncestorsOfFileOcIds: fileOcIds,
-                    domain: domain.identifier,
-                    manager: manager,
-                    dbManager: dbManager,
-                    logger: logger
-                )
-            }
-        }
-        let fpItem = Item(
+        let fpItem = await Item(
             metadata: updatedMetadata,
             parentItemIdentifier: parentItemIdentifier,
             account: account,
             remoteInterface: remoteInterface,
             dbManager: dbManager,
             displayFileActions: displayFileActions,
-            remoteSupportsTrash: remoteSupportsTrash,
+            remoteSupportsTrash: remoteInterface.supportsTrash(account: account),
             log: logger.log
         )
 
-        // The caller owns the contents once we return them, even if cancellation arrives now.
-        contentsReturned = true
         return (localPath, fpItem, nil)
     }
 
-    internal func performFetchThumbnail(
-        size: CGSize,
-        domain: NSFileProviderDomain?,
-        progress: Progress,
-        cancellation: NetworkOperationCancellation
-    ) async -> (Data?, Error?) {
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, CocoaError(.userCancelled))
-        }
+    func fetchThumbnail(size: CGSize, domain: NSFileProviderDomain? = nil) async -> (Data?, Error?) {
         guard let thumbnailUrl = metadata.thumbnailUrl(size: size) else {
             logger.debug("Unknown thumbnail URL.", [.item: itemIdentifier, .name: filename])
             return (nil, NSError.fileProviderErrorForNonExistentItem(withIdentifier: itemIdentifier))
@@ -447,7 +294,6 @@ public extension Item {
 
         let (_, data, error) = await remoteInterface.downloadThumbnail(
             url: thumbnailUrl, account: account, options: .init(), taskHandler: { task in
-                cancellation.register(task: task)
                 if let domain {
                     NSFileProviderManager(for: domain)?.register(
                         task,
@@ -458,9 +304,6 @@ public extension Item {
             }
         )
 
-        guard !progress.isCancelled, !Task.isCancelled else {
-            return (nil, CocoaError(.userCancelled))
-        }
         if error != .success {
             logger.error("Could not acquire thumbnail.", [.item: itemIdentifier, .name: filename, .url: thumbnailUrl, .error: error])
         }
