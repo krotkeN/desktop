@@ -235,7 +235,9 @@ void OCUpdater::slotStartInstaller()
 
 void OCUpdater::checkForUpdate()
 {
-    QNetworkReply *reply = _accessManager->get(QNetworkRequest(_updateUrl));
+    auto request = QNetworkRequest(_updateUrl);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    auto *reply = _accessManager->get(request);
     connect(_timeoutWatchdog, &QTimer::timeout, this, &OCUpdater::slotTimedOut);
     _timeoutWatchdog->start(30 * 1000);
     connect(reply, &QNetworkReply::finished, this, &OCUpdater::slotVersionInfoArrived);
