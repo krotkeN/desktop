@@ -135,6 +135,6 @@ Rem ( -DAPPLICATION_UPDATE_URL="https://your.url" ). see: desktop/build/config.h
 if "%CMAKE_EXTRA_FLAGS_DESKTOP%" == ""      set "CMAKE_EXTRA_FLAGS_DESKTOP="
 
 if "%WIX%" == ""                            set "WIX=C:/Program Files (x86)/WiX Toolset v3.14"
-if "%WIX_SDK_PATH%" == ""                   set "WIX_SDK_PATH=C:/Program Files (x86)/WiX Toolset v3.14/SDK/VS2017"
+if "%WIX_SDK_PATH%" == ""                   set "WIX_SDK_PATH=%WIX%/SDK/VS2017"
 
 Rem ********************************************************************************************
