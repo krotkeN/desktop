@@ -1,10 +1,6 @@
 ﻿# SPDX-FileCopyrightText: 2020 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
-if(CMAKE_SIZEOF_VOID_P MATCHES 4)
-    set(MSI_BUILD_ARCH x86)
-else()
-    set(MSI_BUILD_ARCH x64)
-endif()
+set(MSI_BUILD_ARCH ${WIN_TARGET_ARCH})
 
 string(SUBSTRING ${GIT_SHA1} 0 7 GIT_REVISION)
 
