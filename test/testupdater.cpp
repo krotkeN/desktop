@@ -8,14 +8,15 @@
  * any purpose.
  */
 
+#include <QElapsedTimer>
 #include <QtTest>
 
 #include "common/filesystembase.h"
-#include "updater/updater.h"
-#include "updater/ocupdater.h"
 #include "configfile.h"
-#include "logger.h"
 #include "filesystem.h"
+#include "logger.h"
+#include "updater/ocupdater.h"
+#include "updater/updater.h"
 
 using namespace Qt::StringLiterals;
 
@@ -271,9 +272,12 @@ private Q_SLOTS:
         QVERIFY(httpServer.bind(&tcpServer));
         const auto loopUrl = "http://%1:%2/loop/updateinfo.xml"_L1.arg(tcpServer.serverAddress().toString(), QString::number(tcpServer.serverPort()));
 
+        auto elapsed = QElapsedTimer{};
+        elapsed.start();
         auto updater = NSISUpdater{QUrl{loopUrl}};
         updater.checkForUpdate();
-        QTRY_COMPARE(updater.downloadState(), static_cast<int>(OCUpdater::DownloadTimedOut));
+        QTRY_COMPARE_WITH_TIMEOUT(updater.downloadState(), static_cast<int>(OCUpdater::DownloadTimedOut), 15000);
+        QVERIFY(elapsed.elapsed() < 15000);
         QVERIFY(loopHits > 1);
 
         ConfigFile cfg;

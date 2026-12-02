@@ -172,6 +172,7 @@ jobs:
               "admin/win/tools/NCMsiHelper/CMakeLists.txt",
               "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs",
               "src/gui/filedetails/datefieldbackend.cpp",
+              "src/gui/updater/ocupdater.h",
               "src/gui/updater/ocupdater.cpp"
           )
           $optionalPatchFiles = @(

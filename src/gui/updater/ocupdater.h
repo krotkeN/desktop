@@ -8,9 +8,10 @@
 #define OCUPDATER_H
 
 #include <QObject>
-#include <QUrl>
+#include <QPointer>
 #include <QTemporaryFile>
 #include <QTimer>
+#include <QUrl>
 
 #include "updater/updateinfo.h"
 #include "updater/updater.h"
@@ -126,14 +127,21 @@ private Q_SLOTS:
 protected:
     virtual void versionInfoArrived(const UpdateInfo &info) = 0;
     [[nodiscard]] bool updateSucceeded() const;
-    [[nodiscard]] QNetworkAccessManager *qnam() const { return _accessManager; }
-    [[nodiscard]] UpdateInfo updateInfo() const { return _updateInfo; }
+    [[nodiscard]] QNetworkAccessManager *qnam() const
+    {
+        return _accessManager;
+    }
+    [[nodiscard]] UpdateInfo updateInfo() const
+    {
+        return _updateInfo;
+    }
 
 private:
     QUrl _updateUrl;
     int _state = Unknown;
     QNetworkAccessManager *_accessManager;
     QTimer *_timeoutWatchdog; /** Timer to guard the timeout of an individual network request */
+    QPointer<QNetworkReply> _versionCheckReply;
     UpdateInfo _updateInfo;
 };
 

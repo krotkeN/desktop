@@ -13,6 +13,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
+#include <QTime>
 #include <QTimeZone>
 
 using namespace OCC;
@@ -160,6 +161,10 @@ private Q_SLOTS:
         const auto fixedDate = QDate(2026, 12, 1);
         const auto fixedMinDate = QDate(2026, 11, 26);
         const auto fixedMaxDate = QDate(2026, 12, 6);
+        if (qEnvironmentVariableIsSet("NEXTCLOUD_TEST_EXPECT_NEGATIVE_UTC_OFFSET")) {
+            const auto localMidnight = QDateTime(fixedDate, QTime(0, 0), QTimeZone::LocalTime);
+            QVERIFY2(localMidnight.offsetFromUtc() < 0, "Expected negative local UTC offset under TZ=America/Los_Angeles");
+        }
         const auto fixedDateMs = fixedDate.startOfDay(QTimeZone::utc()).toMSecsSinceEpoch();
         const auto fixedMinDateMs = fixedMinDate.startOfDay(QTimeZone::utc()).toMSecsSinceEpoch();
         const auto fixedMaxDateMs = fixedMaxDate.startOfDay(QTimeZone::utc()).toMSecsSinceEpoch();
@@ -185,14 +190,11 @@ private Q_SLOTS:
     void testNegativeUtcOffsetSubprocess()
     {
         using namespace Qt::StringLiterals;
-        if (qEnvironmentVariableIsSet("NEXTCLOUD_TEST_TZ_SUBPROCESS")) {
-            QSKIP("Already running inside timezone verification subprocess");
-        }
 
         auto process = QProcess{};
         auto env = QProcessEnvironment::systemEnvironment();
         env.insert("TZ"_L1, "America/Los_Angeles"_L1);
-        env.insert("NEXTCLOUD_TEST_TZ_SUBPROCESS"_L1, "1"_L1);
+        env.insert("NEXTCLOUD_TEST_EXPECT_NEGATIVE_UTC_OFFSET"_L1, "1"_L1);
         process.setProcessEnvironment(env);
         process.start(QCoreApplication::applicationFilePath(), {"testFixedUtcMidnightBoundaries"_L1, "testDateBoundaries"_L1});
         QVERIFY2(process.waitForFinished(30000), qPrintable(process.errorString()));

@@ -19,13 +19,12 @@
 #include <QSize>
 #include <QStyle>
 
-#include <algorithm>
-
 #include "systray.h"
 
 #include "systraysynccontroltesthelper.h"
 
 using namespace OCC;
+using namespace Qt::StringLiterals;
 
 class TestSystraySyncControlQt : public QObject
 {
@@ -52,9 +51,27 @@ class TestSystraySyncControlQt : public QObject
         return palette;
     }
 
-    static QByteArray iconAlphaMask(const QIcon &icon, const QSize &iconSize)
+    static QSize expectedMenuIconSize(const QMenu &menu)
     {
-        const auto image = icon.pixmap(iconSize, QIcon::Normal, QIcon::Off).toImage().convertToFormat(QImage::Format_ARGB32);
+        static constexpr auto fallbackIconSize = 16;
+        auto iconSize = fallbackIconSize;
+        if (menu.style()) {
+            const auto styleIconSize = menu.style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, &menu);
+            if (styleIconSize > 0) {
+                iconSize = styleIconSize;
+            }
+        }
+        return QSize(iconSize, iconSize);
+    }
+
+    static QImage renderIconImage(const QIcon &icon, const QSize &iconSize)
+    {
+        static constexpr auto devicePixelRatio = 1.0;
+        return icon.pixmap(iconSize, devicePixelRatio, QIcon::Normal, QIcon::Off).toImage().convertToFormat(QImage::Format_ARGB32);
+    }
+
+    static QByteArray iconAlphaMask(const QImage &image)
+    {
         auto alphaMask = QByteArray{};
         alphaMask.reserve(image.width() * image.height());
         for (auto y = 0; y < image.height(); ++y) {
@@ -73,10 +90,13 @@ class TestSystraySyncControlQt : public QObject
         const auto expectedIcon = QIcon{expectedIconPath};
         QVERIFY(!expectedIcon.isNull());
 
-        const auto iconMetric = std::max(16, menu.style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, &menu));
-        const auto iconSize = QSize(iconMetric, iconMetric);
-        const auto actualMask = iconAlphaMask(action->icon(), iconSize);
-        const auto expectedMask = iconAlphaMask(expectedIcon, iconSize);
+        const auto iconSize = expectedMenuIconSize(menu);
+        const auto actualImage = renderIconImage(action->icon(), iconSize);
+        const auto expectedImage = renderIconImage(expectedIcon, iconSize);
+        QCOMPARE(actualImage.size(), expectedImage.size());
+
+        const auto actualMask = iconAlphaMask(actualImage);
+        const auto expectedMask = iconAlphaMask(expectedImage);
         QVERIFY(actualMask.count('\0') < actualMask.size());
         QCOMPARE(actualMask, expectedMask);
     }
@@ -163,7 +183,7 @@ private Q_SLOTS:
         pauseMenu.setPalette(opaqueMenuPalette());
         const auto pauseAction = pauseSyncAction(pauseMenu, systray);
         QVERIFY(pauseAction);
-        verifyIconShape(pauseAction, QStringLiteral(":/client/theme/pause.svg"), pauseMenu);
+        verifyIconShape(pauseAction, ":/client/theme/pause.svg"_L1, pauseMenu);
         pauseAction->trigger();
 
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Resume);
@@ -173,7 +193,7 @@ private Q_SLOTS:
         QVERIFY(!resumeMenu.findChild<QAction *>(QStringLiteral("trayPauseSyncAction")));
         const auto actualResumeAction = resumeSyncAction(resumeMenu);
         QVERIFY(actualResumeAction);
-        verifyIconShape(actualResumeAction, QStringLiteral(":/client/theme/play.svg"), resumeMenu);
+        verifyIconShape(actualResumeAction, ":/client/theme/play.svg"_L1, resumeMenu);
         actualResumeAction->trigger();
 
         QVERIFY(systray->syncControlState() == Systray::SyncControlState::Pause);
