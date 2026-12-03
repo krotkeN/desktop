@@ -1,0 +1,465 @@
+# SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Proof-of-concept native Windows 11 ARM64 build using KDE Craft (real git commits on forks of
+# nextcloud/craft, nextcloud/craft-blueprints-kde, and nextcloud/craft-blueprints-nextcloud)
+# followed by full AA64 PE audit, ctest, and native WiX v5 ARM64 MSI packaging.
+
+name: Windows ARM64 Craft PoC
+
+on:
+  push:
+    branches:
+      - 'craft-arm64-poc'
+  workflow_dispatch:
+    inputs:
+      skip_msi:
+        description: 'Skip WiX v5 ARM64 MSI packaging after ctest'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CRAFT_ROOT: C:\CraftArm64
+  CRAFT_TARGET: windows-msvc2026_arm64-cl
+  CRAFT_MASTER_LOCATION: C:\CraftArm64\CraftMaster
+  CRAFT_MASTER_CONFIG: ${{ github.workspace }}\craftmaster.ini
+  PYTHON_VERSION: '3.12'
+  WIX_VERSION: '5.0.2'
+  WIX_DEPS_ROOT: C:\nc-arm64-wix
+  COLLECT_DIR: C:\nc-arm64-craft-collect
+  MSI_OUT_DIR: C:\nc-arm64-craft-msi-out
+  PIP_USE_DEPRECATED: legacy-certs
+
+jobs:
+  craft-arm64-build:
+    name: Windows 11 ARM64 Craft Build, Test & MSI
+    runs-on: windows-11-arm
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Setup ARM64 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: arm64
+
+      - name: Verify ARM64 host, Visual Studio, Defender exclusions, and Craft revisions
+        id: craft-revisions
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'ARM64') {
+              throw "Expected native ARM64 runner, got $env:PROCESSOR_ARCHITECTURE"
+          }
+          $pyDir = Split-Path -Parent (Get-Command python.exe).Source
+          Write-Host "Using ARM64 Python in: $pyDir"
+          "PYTHON_DIR=$pyDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+          if (-not $vsPath) {
+              throw "Visual Studio with MSVC ARM64 build tools not found."
+          }
+          Write-Host "Found Visual Studio at: $vsPath"
+          "VS_PATH=$vsPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          New-Item -ItemType Directory -Force -Path $env:CRAFT_ROOT, $env:WIX_DEPS_ROOT, $env:COLLECT_DIR, $env:MSI_OUT_DIR | Out-Null
+          try {
+              Add-MpPreference -ExclusionPath $env:CRAFT_ROOT, $env:WIX_DEPS_ROOT, $env:COLLECT_DIR, $env:MSI_OUT_DIR, $env:GITHUB_WORKSPACE -ErrorAction Stop
+              Write-Host "Added Windows Defender exclusions."
+          } catch {
+              Write-Host "Could not add Defender exclusions (continuing): $($_.Exception.Message)"
+          }
+
+          function configValue($key) {
+              $escapedKey = [regex]::Escape($key)
+              $matches = @(Select-String -Path $env:CRAFT_MASTER_CONFIG -Pattern "^\s*$escapedKey\s*=\s*(.+?)\s*$")
+              if ($matches.Count -ne 1) {
+                  throw "Expected exactly one $key value in craftmaster.ini."
+              }
+              return $matches[0].Matches[0].Groups[1].Value.Trim()
+          }
+
+          $craftRevision = configValue "CraftRevision"
+          $kdeBlueprintRef = configValue "craft/craft-blueprints-kde.revision"
+          $nextcloudBlueprintRef = configValue "craft/craft-blueprints-nextcloud.revision"
+
+          function remoteRevision($repository, $ref) {
+              $revision = git ls-remote $repository $ref
+              if ($LASTEXITCODE -ne 0 -or -not $revision) {
+                  throw "Could not resolve $ref from $repository."
+              }
+              return ($revision -split '\s+')[0]
+          }
+
+          $kdeBlueprintRevision = remoteRevision "https://github.com/krotkeN/craft-blueprints-kde.git" "refs/heads/$kdeBlueprintRef"
+          $nextcloudBlueprintRevision = remoteRevision "https://github.com/krotkeN/craft-blueprints-nextcloud.git" "refs/heads/$nextcloudBlueprintRef"
+          @(
+              "kde_ref=$kdeBlueprintRef"
+              "nextcloud_ref=$nextcloudBlueprintRef"
+              "key=$craftRevision-$kdeBlueprintRevision-$nextcloudBlueprintRevision"
+          ) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Restore Craft ARM64 dependency cache
+        id: craft-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CRAFT_ROOT }}\CraftMaster
+            ${{ env.CRAFT_ROOT }}\craft-clone
+            ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
+          key: win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s3-${{ steps.craft-revisions.outputs.key }}
+          restore-keys: |
+            win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s3-
+            win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s2-
+            win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s1-
+
+      - name: Stage 1 - Bootstrap Craft and core toolchain/crypto deps
+        id: stage1
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path "$env:CRAFT_MASTER_LOCATION\CraftMaster.py")) {
+              git clone -q --depth=1 https://github.com/KDE/craftmaster.git $env:CRAFT_MASTER_LOCATION
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          function craft {
+              Push-Location $env:CRAFT_ROOT
+              try {
+                  & python "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+                      --config $env:CRAFT_MASTER_CONFIG `
+                      --target $env:CRAFT_TARGET `
+                      --variables "Root=$env:CRAFT_ROOT" "PythonDir=$env:PYTHON_DIR" `
+                      -c @args
+                  if ($LASTEXITCODE -ne 0) { throw "Craft failed ($LASTEXITCODE): $args" }
+              } finally {
+                  Pop-Location
+              }
+          }
+
+          craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-kde.git|${{ steps.craft-revisions.outputs.kde_ref }}|"
+          craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-nextcloud.git|${{ steps.craft-revisions.outputs.nextcloud_ref }}|"
+          craft craft
+
+          # Run our Craft Windows ARM64 unit tests natively on Windows 11 ARM64
+          & python "$env:CRAFT_ROOT\craft-clone\bin\test\runtests.py" -t test_arm64_windows -v
+          if ($LASTEXITCODE -ne 0) { throw "Craft ARM64 unit tests failed" }
+
+          craft virtual/base dev-utils/cmake dev-utils/ninja dev-utils/perl dev-utils/pkgconf libs/zlib libs/openssl libs/runtime
+
+          # Prune intermediate build directories before saving Stage 1 cache
+          $buildDir = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\build"
+          if (Test-Path $buildDir) { Remove-Item -Recurse -Force $buildDir }
+
+      - name: Save Stage 1 Craft cache
+        if: always() && steps.craft-cache.outputs.cache-hit != 'true' && steps.stage1.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CRAFT_ROOT }}\CraftMaster
+            ${{ env.CRAFT_ROOT }}\craft-clone
+            ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
+          key: win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s1-${{ steps.craft-revisions.outputs.key }}-${{ github.run_id }}
+
+      - name: Stage 2 - Build core C/C++ libraries and libp11
+        id: stage2
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function craft {
+              Push-Location $env:CRAFT_ROOT
+              try {
+                  & python "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+                      --config $env:CRAFT_MASTER_CONFIG `
+                      --target $env:CRAFT_TARGET `
+                      --variables "Root=$env:CRAFT_ROOT" "PythonDir=$env:PYTHON_DIR" `
+                      -c @args
+                  if ($LASTEXITCODE -ne 0) { throw "Craft failed ($LASTEXITCODE): $args" }
+              } finally {
+                  Pop-Location
+              }
+          }
+
+          craft libs/libffi libs/liblzma libs/libunistring libs/gettext libs/sqlite libs/python libs/libjpeg-turbo libs/pixman libs/libp11
+
+          $buildDir = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\build"
+          if (Test-Path $buildDir) { Remove-Item -Recurse -Force $buildDir }
+
+      - name: Save Stage 2 Craft cache
+        if: always() && steps.craft-cache.outputs.cache-hit != 'true' && steps.stage2.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CRAFT_ROOT }}\CraftMaster
+            ${{ env.CRAFT_ROOT }}\craft-clone
+            ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
+          key: win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s2-${{ steps.craft-revisions.outputs.key }}-${{ github.run_id }}
+
+      - name: Stage 3 - Build Qt 6.11.2 and remaining nextcloud-client Craft dependencies
+        id: stage3
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function craft {
+              Push-Location $env:CRAFT_ROOT
+              try {
+                  & python "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+                      --config $env:CRAFT_MASTER_CONFIG `
+                      --target $env:CRAFT_TARGET `
+                      --variables "Root=$env:CRAFT_ROOT" "PythonDir=$env:PYTHON_DIR" `
+                      -c @args
+                  if ($LASTEXITCODE -ne 0) { throw "Craft failed ($LASTEXITCODE): $args" }
+              } finally {
+                  Pop-Location
+              }
+          }
+
+          craft --install-deps nextcloud-client
+
+          $buildDir = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\build"
+          if (Test-Path $buildDir) { Remove-Item -Recurse -Force $buildDir }
+
+      - name: Save Stage 3 (full) Craft cache
+        if: always() && steps.craft-cache.outputs.cache-hit != 'true' && steps.stage3.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CRAFT_ROOT }}\CraftMaster
+            ${{ env.CRAFT_ROOT }}\craft-clone
+            ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
+          key: win-arm64-craft-v1-${{ env.CRAFT_TARGET }}-s3-${{ steps.craft-revisions.outputs.key }}
+
+      - name: Install WiX ${{ env.WIX_VERSION }} ARM64 SDK, rsvg-convert, and icotool shim
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wixToolDir = "$env:WIX_DEPS_ROOT\tools\wix"
+          if (-not (Test-Path "$wixToolDir\wix.exe")) {
+              New-Item -ItemType Directory -Force -Path $wixToolDir | Out-Null
+              & dotnet tool install --tool-path $wixToolDir wix --version $env:WIX_VERSION
+              if ($LASTEXITCODE -ne 0) { throw "Failed to install WiX CLI $env:WIX_VERSION" }
+          }
+          & "$wixToolDir\wix.exe" extension add -g "WixToolset.UI.wixext/$env:WIX_VERSION" "WixToolset.Util.wixext/$env:WIX_VERSION"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to add WiX v5 extensions" }
+          $wixToolDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+          $wixSdkDir = "$env:WIX_DEPS_ROOT\wix-sdk"
+          if (-not (Test-Path "$wixSdkDir\lib\arm64\wcautil.lib")) {
+              New-Item -ItemType Directory -Force -Path "$wixSdkDir\inc", "$wixSdkDir\lib\arm64" | Out-Null
+              $tmp = "$env:WIX_DEPS_ROOT\wix-nupkg-tmp"
+              New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+              foreach ($pkg in @("wixtoolset.wcautil", "wixtoolset.dutil")) {
+                  $zip = "$tmp\$pkg.zip"
+                  $ext = "$tmp\$pkg"
+                  $url = "https://api.nuget.org/v3-flatcontainer/$pkg/$env:WIX_VERSION/$pkg.$env:WIX_VERSION.nupkg"
+                  curl.exe -fsSL $url -o $zip
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to download $pkg $env:WIX_VERSION" }
+                  Expand-Archive -Path $zip -DestinationPath $ext -Force
+                  Copy-Item "$ext\build\native\include\*.h" "$wixSdkDir\inc\" -Force
+                  Copy-Item "$ext\build\native\v14\ARM64\*.lib" "$wixSdkDir\lib\arm64\" -Force
+              }
+              Remove-Item -Recurse -Force $tmp
+          }
+          "WIX_SDK_PATH=$wixSdkDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          $svgTool = Get-Command rsvg-convert.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $svgTool) {
+              choco install rsvg-convert -y --no-progress
+              $svgTool = Get-Command rsvg-convert.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+              if (-not $svgTool -and (Test-Path "C:\ProgramData\chocolatey\bin\rsvg-convert.exe")) {
+                  $svgTool = "C:\ProgramData\chocolatey\bin\rsvg-convert.exe"
+              }
+          }
+          if (-not $svgTool) { throw "rsvg-convert.exe not found" }
+          "SVG_CONVERTER_EXE=$svgTool" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          $icoDir = "$env:WIX_DEPS_ROOT\tools\icotool"
+          New-Item -ItemType Directory -Force -Path $icoDir | Out-Null
+          @'
+          import struct, sys
+
+          args = sys.argv[1:]
+          out_path = None
+          inputs = []
+          i = 0
+          while i < len(args):
+              if args[i] in ("-o", "--output") and i + 1 < len(args):
+                  out_path = args[i + 1]
+                  i += 2
+              elif args[i].startswith("-"):
+                  i += 1
+              else:
+                  inputs.append(args[i])
+                  i += 1
+          if not out_path or not inputs:
+              sys.exit("Usage: icotool -c -o out.ico [-r] in1.png ...")
+          images = []
+          for p in inputs:
+              with open(p, "rb") as f:
+                  data = f.read()
+              if data[:8] != b"\x89PNG\r\n\x1a\n":
+                  sys.exit(f"Not a PNG file: {p}")
+              w, h = struct.unpack(">II", data[16:24])
+              if w > 256 or h > 256:
+                  continue
+              images.append((w, h, data))
+          header = struct.pack("<HHH", 0, 1, len(images))
+          offset = 6 + 16 * len(images)
+          entries, payloads = [], []
+          for w, h, data in images:
+              entries.append(struct.pack("<BBBBHHII", 0 if w >= 256 else w, 0 if h >= 256 else h, 0, 0, 1, 32, len(data), offset))
+              payloads.append(data)
+              offset += len(data)
+          with open(out_path, "wb") as f:
+              f.write(header)
+              for e in entries:
+                  f.write(e)
+              for d in payloads:
+                  f.write(d)
+          '@ | Set-Content -Path "$icoDir\icotool.py" -Encoding utf8
+          $pyExe = (Get-Command python.exe).Source
+          "@echo off`r`n`"$pyExe`" `"$icoDir\icotool.py`" %*" | Set-Content -Path "$icoDir\icotool.cmd" -Encoding ascii
+          "ICOTOOL_EXE=$icoDir\icotool.cmd" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Stage 4 - Compile nextcloud-client via Craft (with shell extensions, wincfapi, and MSI)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $craftBin = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\bin"
+          $craftBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $env:PATH = "$craftBin;$env:PATH"
+
+          $extraCmake = "-DSVG_CONVERTER=$env:SVG_CONVERTER_EXE -DIcoTool_EXECUTABLE=$env:ICOTOOL_EXE -DWIX_SDK_PATH=$env:WIX_SDK_PATH -DBUILD_SHELL_INTEGRATION=ON -DBUILD_WIN_TOOLS=ON -DBUILD_WIN_MSI=ON"
+
+          Push-Location $env:CRAFT_ROOT
+          try {
+              & python "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+                  --config $env:CRAFT_MASTER_CONFIG `
+                  --target $env:CRAFT_TARGET `
+                  --variables "Root=$env:CRAFT_ROOT" "PythonDir=$env:PYTHON_DIR" `
+                  -c --options "nextcloud-client.args=$extraCmake" --src-dir $env:GITHUB_WORKSPACE nextcloud-client
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+              Pop-Location
+          }
+
+      - name: Verification Gate 1 - Full PE Architecture Audit (AA64/ARM64X)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vcvars = "$env:VS_PATH\VC\Auxiliary\Build\vcvarsall.bat"
+          $envDump = cmd /c "`"$vcvars`" arm64 >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvarsall.bat arm64 failed" }
+          foreach ($line in $envDump) {
+              if ($line -match '^([^=]+)=(.*)$') {
+                  [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
+              }
+          }
+
+          $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
+          $clientBuildBin = "$craftTargetRoot\build\nextcloud-client\work\build\bin"
+          foreach ($dir in @($clientBuildBin, "$craftTargetRoot\bin", "$craftTargetRoot\msi")) {
+              if (-not (Test-Path $dir)) {
+                  throw "Expected output directory missing: $dir"
+              }
+              Write-Host "Auditing PE headers under: $dir"
+              $files = @(Get-ChildItem -Path $dir -Recurse -Include *.exe,*.dll)
+              Write-Host "Checking $($files.Count) PE binaries..."
+              $bad = $files | ForEach-Object {
+                  $hdr = & dumpbin /headers $_.FullName | Select-String "machine \("
+                  if ($hdr -notmatch "AA64|ARM64X") { "$($_.FullName): $hdr" }
+              }
+              if ($bad) {
+                  $bad
+                  throw "Non-ARM64 binaries detected in $dir!"
+              }
+          }
+          Write-Host "PE audit passed: 100% AA64/ARM64X binaries across Craft bin/, build/bin/, and msi/."
+
+      - name: Verification Gate 2 - Run Unit Tests (ctest)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
+          $buildFolder = "$craftTargetRoot\build\nextcloud-client\work\build"
+          $env:PATH = "$buildFolder\bin;$craftTargetRoot\bin;$env:PATH"
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+
+          $ctestExe = "$craftTargetRoot\dev-utils\cmake-base\bin\ctest.exe"
+          if (-not (Test-Path $ctestExe)) {
+              $ctestExe = (Get-Command ctest.exe).Source
+          }
+
+          Push-Location $buildFolder
+          try {
+              & $ctestExe --parallel 4 --output-on-failure --timeout 300
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Host "=== Re-running failed tests verbosely (serial) ==="
+                  & $ctestExe --rerun-failed --output-on-failure -V --timeout 300
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              }
+          } finally {
+              Pop-Location
+          }
+
+      - name: Build Native ARM64 MSI from Craft-built binaries (WiX v5)
+        if: inputs.skip_msi != true
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
+          $buildFolder = "$craftTargetRoot\build\nextcloud-client\work\build"
+
+          if (Test-Path $env:COLLECT_DIR) { Remove-Item -Recurse -Force $env:COLLECT_DIR }
+          New-Item -ItemType Directory -Force -Path $env:COLLECT_DIR | Out-Null
+
+          Get-ChildItem -Path "$craftTargetRoot\bin" -Filter *.dll | Copy-Item -Destination $env:COLLECT_DIR -Force
+          foreach ($exe in @("nextcloud.exe", "nextcloudcmd.exe")) {
+              Copy-Item "$craftTargetRoot\bin\$exe" $env:COLLECT_DIR -Force
+          }
+          if (Test-Path "$craftTargetRoot\i18n") {
+              Copy-Item "$craftTargetRoot\i18n" -Destination $env:COLLECT_DIR -Recurse -Force
+          }
+          $excludeList = Get-ChildItem -Path "$craftTargetRoot\config" -Recurse -Filter "sync-exclude.lst" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          if ($excludeList) {
+              Copy-Item $excludeList "$env:COLLECT_DIR\sync-exclude.lst" -Force
+          }
+          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\nsi\qt.conf" "$env:COLLECT_DIR\qt.conf" -Force
+          Copy-Item "$buildFolder\src\gui\Nextcloud.ico" "$env:COLLECT_DIR\Nextcloud.ico" -Force
+
+          $deployTargets = @(
+              "$env:COLLECT_DIR\nextcloud.exe",
+              "$env:COLLECT_DIR\nextcloudcmd.exe",
+              "$env:COLLECT_DIR\nextcloudsync.dll",
+              "$env:COLLECT_DIR\nextcloud_csync.dll",
+              "$env:COLLECT_DIR\CfApiShellExtensions.dll"
+          ) | Where-Object { Test-Path $_ }
+          & "$craftTargetRoot\bin\windeployqt.exe" --release --no-compiler-runtime --qmldir "$env:GITHUB_WORKSPACE\src" @deployTargets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $outputMsi = Join-Path $env:MSI_OUT_DIR "Nextcloud-craft-poc-arm64.msi"
+          & "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" `
+              -MsiSourceDir "$craftTargetRoot\msi" `
+              -HarvestAppDir $env:COLLECT_DIR `
+              -OutputMsi $outputMsi
+
+      - name: Upload Craft PoC ARM64 MSI artifact
+        if: success() && inputs.skip_msi != true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nextcloud-desktop-windows-arm64-craft-poc-msi
+          path: ${{ env.MSI_OUT_DIR }}\*.msi
+          retention-days: 7
