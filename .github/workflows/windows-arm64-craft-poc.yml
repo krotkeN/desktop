@@ -163,6 +163,7 @@ jobs:
               craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-nextcloud.git|${{ steps.craft-revisions.outputs.nextcloud_ref }}|"
 
               # Run our Craft Windows ARM64 unit tests + rc.exe/cvtres.exe smoke test immediately
+              $env:CRAFT_TEST_ABI = $env:CRAFT_TARGET
               & python "$env:CRAFT_ROOT\craft-clone\bin\test\runtests.py" -t test_arm64_windows -v
               if ($LASTEXITCODE -ne 0) { throw "Craft ARM64 unit tests failed" }
 
