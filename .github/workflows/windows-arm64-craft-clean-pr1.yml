@@ -171,8 +171,8 @@ jobs:
           $bpSettings = Get-Content "$craftTargetRoot\etc\BlueprintSettings.ini" -Raw
           Write-Host "=== Generated BlueprintSettings.ini ==="
           Write-Host $bpSettings
-          if ($bpSettings -notmatch 'libs/llvm\.ignored\s*=\s*True') {
-              throw "Expected target-scoped libs/llvm.ignored = True in generated BlueprintSettings.ini"
+          if ($bpSettings -notmatch '(?ms)^\[libs/llvm\]\r?\n[^\[]*ignored\s*=\s*True') {
+              throw "Expected target-scoped [libs/llvm] ignored = True in generated BlueprintSettings.ini"
           }
 
           $installDb = "$craftTargetRoot\etc\blueprints\install.db"
