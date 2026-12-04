@@ -176,19 +176,20 @@ jobs:
               }
               $smokeDir = Join-Path $env:RUNNER_TEMP "windres-smoke"
               New-Item -ItemType Directory -Force -Path $smokeDir | Out-Null
-              @'
-              #include <winver.h>
-              VS_VERSION_INFO VERSIONINFO
-              BEGIN
-                BLOCK "StringFileInfo"
-                BEGIN
-                  BLOCK "040904b0"
-                  BEGIN
-                    VALUE "FileVersion", PACKAGE_VERSION_STRING "\0"
-                  END
-                END
-              END
-              '@ | Set-Content -Path "$smokeDir\test.rc" -Encoding ascii
+              $smokeRc = @(
+                  '#include <winver.h>',
+                  'VS_VERSION_INFO VERSIONINFO',
+                  'BEGIN',
+                  '  BLOCK "StringFileInfo"',
+                  '  BEGIN',
+                  '    BLOCK "040904b0"',
+                  '    BEGIN',
+                  '      VALUE "FileVersion", PACKAGE_VERSION_STRING "\0"',
+                  '    END',
+                  '  END',
+                  'END'
+              ) -join "`r`n"
+              Set-Content -Path "$smokeDir\test.rc" -Value $smokeRc -Encoding ascii
               & python "$env:CRAFT_ROOT\craft-clone\bin\windres_rc.py" '-DPACKAGE_VERSION_STRING=\"1.4.1\"' -i "$smokeDir\test.rc" --output-format=coff -o "$smokeDir\test.obj"
               if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$smokeDir\test.obj")) { throw "windres_rc.py smoke test failed" }
               $rcHdr = & dumpbin /headers "$smokeDir\test.obj" | Select-String "machine \("
