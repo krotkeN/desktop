@@ -427,12 +427,24 @@ jobs:
 
           $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
           $clientBuildBin = "$craftTargetRoot\build\nextcloud-client\work\build\bin"
-          foreach ($dir in @($clientBuildBin, "$craftTargetRoot\bin", "$craftTargetRoot\msi")) {
+          $auditDirs = @($clientBuildBin, "$craftTargetRoot\bin", "$craftTargetRoot\msi")
+          if (Test-Path "$craftTargetRoot\plugins") {
+              $auditDirs += "$craftTargetRoot\plugins"
+          }
+          foreach ($dir in $auditDirs) {
               if (-not (Test-Path $dir)) {
                   throw "Expected output directory missing: $dir"
               }
               Write-Host "Auditing PE headers under: $dir"
               $files = @(Get-ChildItem -Path $dir -Recurse -Include *.exe,*.dll)
+              if ($dir -eq "$craftTargetRoot\bin") {
+                  # Exclude Python stdlib/pip/setuptools cross-arch launcher templates under bin\Lib\
+                  # and gettext documentation examples under bin\data\doc\ (never shipped in app/MSI).
+                  $files = @($files | Where-Object {
+                      $_.FullName -notlike "$craftTargetRoot\bin\Lib\*" -and
+                      $_.FullName -notlike "$craftTargetRoot\bin\data\doc\*"
+                  })
+              }
               Write-Host "Checking $($files.Count) PE binaries..."
               $bad = $files | ForEach-Object {
                   $hdr = & dumpbin /headers $_.FullName | Select-String "machine \("
@@ -443,7 +455,7 @@ jobs:
                   throw "Non-ARM64 binaries detected in $dir!"
               }
           }
-          Write-Host "PE audit passed: 100% AA64/ARM64X binaries across Craft bin/, build/bin/, and msi/."
+          Write-Host "PE audit passed: 100% AA64/ARM64X binaries across Craft bin/, plugins/, build/bin/, and msi/."
 
       - name: Verification Gate 2 - Run Unit Tests (ctest)
         run: |
@@ -503,6 +515,26 @@ jobs:
           ) | Where-Object { Test-Path $_ }
           & "$craftTargetRoot\bin\windeployqt.exe" --release --no-compiler-runtime --qmldir "$env:GITHUB_WORKSPACE\src" @deployTargets
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Audit 100% of the final staged MSI payload (no exclusions)
+          $vcvars = "$env:VS_PATH\VC\Auxiliary\Build\vcvarsall.bat"
+          $envDump = cmd /c "`"$vcvars`" arm64 >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvarsall.bat arm64 failed" }
+          foreach ($line in $envDump) {
+              if ($line -match '^([^=]+)=(.*)$') {
+                  [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
+              }
+          }
+          $stagedPe = @(Get-ChildItem -Path $env:COLLECT_DIR -Recurse -Include *.exe,*.dll)
+          Write-Host "Auditing $($stagedPe.Count) PE binaries in staged MSI payload ($env:COLLECT_DIR)..."
+          $badStaged = $stagedPe | ForEach-Object {
+              $hdr = & dumpbin /headers $_.FullName | Select-String "machine \("
+              if ($hdr -notmatch "AA64|ARM64X") { "$($_.FullName): $hdr" }
+          }
+          if ($badStaged) {
+              $badStaged
+              throw "Non-ARM64 binaries detected in staged MSI payload!"
+          }
 
           $outputMsi = Join-Path $env:MSI_OUT_DIR "Nextcloud-craft-poc-arm64.msi"
           & "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" `
