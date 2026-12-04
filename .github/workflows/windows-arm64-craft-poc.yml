@@ -121,10 +121,12 @@ jobs:
           path: |
             ${{ env.CRAFT_ROOT }}\CraftMaster
             ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
-          key: win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s3-${{ steps.craft-revisions.outputs.key }}-complete
+          key: win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s3-complete-${{ steps.craft-revisions.outputs.key }}
           restore-keys: |
-            win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s3-
-            win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s2-
+            win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s3-complete-
+            win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s3-partial-
+            win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s2-complete-
+            win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s2-partial-
             win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s1-
             win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-partial-
 
@@ -138,11 +140,23 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-          # Ensure fresh Craft scripts when restoring a partial cache from an earlier CraftRevision
+          # Ensure fresh Craft scripts and blueprint repos when restoring a cached stage
           $targetCraft = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\craft"
           if (Test-Path $targetCraft) { Remove-Item -Recurse -Force $targetCraft }
           $craftClone = "$env:CRAFT_ROOT\craft-clone"
           if (Test-Path $craftClone) { Remove-Item -Recurse -Force $craftClone }
+          $bpBase = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\etc\blueprints\locations"
+          foreach ($bp in @(
+              @{ Dir = "$bpBase\craft-blueprints-kde"; Ref = "${{ steps.craft-revisions.outputs.kde_ref }}" },
+              @{ Dir = "$bpBase\craft-blueprints-nextcloud"; Ref = "${{ steps.craft-revisions.outputs.nextcloud_ref }}" }
+          )) {
+              if (Test-Path "$($bp.Dir)\.git") {
+                  git -C $bp.Dir fetch --depth=1 origin $bp.Ref
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $($bp.Dir)" }
+                  git -C $bp.Dir reset --hard FETCH_HEAD
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to reset $($bp.Dir)" }
+              }
+          }
 
           function craft {
               Push-Location $env:CRAFT_ROOT
@@ -249,7 +263,7 @@ jobs:
           path: |
             ${{ env.CRAFT_ROOT }}\CraftMaster
             ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
-          key: win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-${{ steps.stage2.outcome == 'success' && 's2' || 'partial' }}-${{ steps.craft-revisions.outputs.key }}-${{ github.run_id }}
+          key: win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-s2-${{ steps.stage2.outcome == 'success' && 'complete' || 'partial' }}-${{ steps.craft-revisions.outputs.key }}-${{ github.run_id }}
 
       - name: Stage 3 - Build Qt 6.11.2 and remaining nextcloud-client Craft dependencies
         id: stage3
@@ -285,7 +299,7 @@ jobs:
           path: |
             ${{ env.CRAFT_ROOT }}\CraftMaster
             ${{ env.CRAFT_ROOT }}\${{ env.CRAFT_TARGET }}
-          key: win-arm64-craft-v2-${{ env.CRAFT_TARGET }}-${{ steps.stage3.outcome == 'success' && 's3' || 'partial' }}-${{ steps.craft-revisions.outputs.key }}-${{ steps.stage3.outcome == 'success' && 'complete' || github.run_id }}
+          key: ${{ steps.stage3.outcome == 'success' && format('win-arm64-craft-v2-{0}-s3-complete-{1}', env.CRAFT_TARGET, steps.craft-revisions.outputs.key) || format('win-arm64-craft-v2-{0}-s3-partial-{1}-{2}', env.CRAFT_TARGET, steps.craft-revisions.outputs.key, github.run_id) }}
 
       - name: Install WiX ${{ env.WIX_VERSION }} ARM64 SDK, rsvg-convert, and icotool shim
         run: |
