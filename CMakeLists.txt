@@ -128,7 +128,14 @@ include_directories(
 )
 
 # disable the crashreporter if libcrashreporter-qt is not available or we're building for ARM
-if( CMAKE_SYSTEM_PROCESSOR MATCHES "arm" OR NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/3rdparty/libcrashreporter-qt/CMakeLists.txt")
+if(WIN32 AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID)
+    set(_crashreporter_target_arch "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}")
+elseif(WIN32 AND CMAKE_VS_PLATFORM_NAME)
+    set(_crashreporter_target_arch "${CMAKE_VS_PLATFORM_NAME}")
+else()
+    set(_crashreporter_target_arch "${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+if(_crashreporter_target_arch MATCHES "[Aa][Rr][Mm]" OR NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/3rdparty/libcrashreporter-qt/CMakeLists.txt")
     set( WITH_CRASHREPORTER OFF )
 endif()
 
