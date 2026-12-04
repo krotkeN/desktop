@@ -607,13 +607,46 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
     public var pagination: Bool
     public var expectedEnumerationPaginationTokens: [String: String] = [:]
     public var forceNextPageOnLastContentPage: Bool = false
+    /// When `true`, the default, pages requested with a token answer without `X-NC-Paginate-Token` and keep accepting that token, like servers that serve follow-up pages from their cache. The pages are still cut from the live tree, not from a snapshot taken with the first page.
+    /// When `false`, every follow-up page, the last included, comes with a new token and the total, like a server whose cache misses and which lists the directory again for every page.
+    public var omitsTokenOnFollowUpPages = true
+    /// When `true`, pages requested with a token are cut from the listing which issued the token, like the result set the server caches for it, instead of from the live tree. A server which lists the directory again for a follow-up page (`omitsTokenOnFollowUpPages` set to `false`) caches that listing instead.
+    public var servesFollowUpPagesFromTheFirstListing = false
+    /// The number of reads carrying a pagination token still to be answered with status 500, like a server whose pagination cache lost rows of a listing.
+    public var failingTokenReads = 0
+    private var firstPageListings: [String: [NKFile]] = [:]
+
+    /// When set, stop sending pagination headers once this many pages have been served, although children the
+    /// server counted in its own total remain unsent. Models a listing which ends early: the client sees a response
+    /// with no next page, indistinguishable from a complete one unless it checks what it was given. `PaginatePlugin`
+    /// itself always sends `X-NC-Paginate` on a follow-up page.
+    public var paginationPageLimit: Int?
+
+    /// When set, pages from this index on answer with success but carry no entry and no pagination headers, as NextcloudKit
+    /// reads a response which is no WebDAV listing, such as a proxy's login page served with status 200.
+    public var answersWithoutEntriesFromPage: Int?
 
     private let readOperationCountLock = NSLock()
     private var lockedReadOperationCount = 0
+    private var lockedPaginatedReadTokens: [String?] = []
 
     /// The number of read operations performed, safe to read while reads run concurrently.
     public var readOperationCount: Int {
         readOperationCountLock.withLock { lockedReadOperationCount }
+    }
+
+    /// The pagination token of every paginated read in the order of the reads, `nil` for a read without one.
+    public var paginatedReadTokens: [String?] {
+        readOperationCountLock.withLock { lockedPaginatedReadTokens }
+    }
+
+    private let inFlightEnumerationsLock = NSLock()
+    private var lockedInFlightEnumerations = 0
+    private var lockedPeakInFlightEnumerations = 0
+
+    /// The most enumerations this interface ever had in flight at once, for a caller which reads several at a time.
+    public var peakInFlightEnumerations: Int {
+        inFlightEnumerationsLock.withLock { lockedPeakInFlightEnumerations }
     }
 
     /// When non-nil, the upload mock truncates the modification date returned to
@@ -674,8 +707,12 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
     /// Test hook: force `enumerate` to fail for remote paths ending with a given suffix, returning the
     /// associated error instead of reading the mock tree. Lets tests reproduce a working-set scan in
     /// which one folder's PROPFIND fails (e.g. a large container timing out) while the rest succeed.
+    /// `.success` answers with a successful response which lists nothing.
     public var enumerateErrorBySuffix: [String: NKError] = [:]
     public var enumerateResponseStatusCode = 200
+
+    /// Test hook: how long a directory read of a path with the given suffix takes before it answers, as a slow server would.
+    public var enumerateLatencyBySuffix: [String: Duration] = [:]
 
     public init(
         account: Account,
@@ -1267,7 +1304,17 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
         taskHandler: @escaping (URLSessionTask) -> Void = { _ in }
     ) async -> (account: String, files: [NKFile], data: AFDataResponse<Data>?, error: NKError) {
         // Increment read operation counter
-        readOperationCountLock.withLock { lockedReadOperationCount += 1 }
+        readOperationCountLock.withLock {
+            lockedReadOperationCount += 1
+            if options.paginate {
+                lockedPaginatedReadTokens.append(options.paginateToken)
+            }
+        }
+        inFlightEnumerationsLock.withLock {
+            lockedInFlightEnumerations += 1
+            lockedPeakInFlightEnumerations = max(lockedPeakInFlightEnumerations, lockedInFlightEnumerations)
+        }
+        defer { inFlightEnumerationsLock.withLock { lockedInFlightEnumerations -= 1 } }
 
         var remotePath = remotePath
 
@@ -1281,6 +1328,10 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
 
         print("Enumerating \(remotePath)")
 
+        if let latency = enumerateLatencyBySuffix.first(where: { remotePath.hasSuffix($0.key) })?.value {
+            try? await Task.sleep(for: latency)
+        }
+
         // Call the enumerate call handler if it exists
         enumerateCallHandler?(remotePath, depth, showHiddenFiles, includeHiddenFiles, requestBody, account, options, taskHandler)
         if let enumerateHandler {
@@ -1290,6 +1341,11 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
         // Test hook: inject a read failure for a targeted path (see `enumerateErrorBySuffix`).
         if let injected = enumerateErrorBySuffix.first(where: { remotePath.hasSuffix($0.key) })?.value {
             return (account.ncKitAccount, [], nil, injected)
+        }
+
+        if pagination, options.paginate, options.paginateToken != nil, failingTokenReads > 0 {
+            failingTokenReads -= 1
+            return (account.ncKitAccount, [], nil, NKError(statusCode: 500, fallbackDescription: "Internal Server Error"))
         }
 
         guard let item = item(remotePath: remotePath, account: account.ncKitAccount) else {
@@ -1302,15 +1358,18 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
             )
         }
 
-        func generateResponse(itemCount: Int, finalPage: Bool) -> AFDataResponse<Data>? {
+        func generateResponse(itemCount: Int, finalPage: Bool, paginationHeaders: Bool = true) -> AFDataResponse<Data>? {
             var responseHeaders: [String: String] = [:]
-            if pagination, options.paginate {
+            if pagination, options.paginate, paginationHeaders {
                 responseHeaders["X-NC-PAGINATE"] = "true"
-                if options.paginateToken == nil {
+                let listedAgain = !omitsTokenOnFollowUpPages && options.paginateToken != nil
+                if options.paginateToken == nil || listedAgain {
                     responseHeaders["X-NC-PAGINATE-TOTAL"] = String(itemCount)
                 }
-                if finalPage {
+                if finalPage, !listedAgain {
                     expectedEnumerationPaginationTokens.removeValue(forKey: account.ncKitAccount)
+                } else if omitsTokenOnFollowUpPages, options.paginateToken != nil {
+                    // The token of the first page stays valid.
                 } else {
                     let token = UUID().uuidString
                     responseHeaders["X-NC-PAGINATE-TOKEN"] = token
@@ -1339,11 +1398,25 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
         func generateReturn(files: [NKFile]) -> (
             account: String, files: [NKFile], data: AFDataResponse<Data>?, error: NKError
         ) {
+            // A page requested without a token is listed afresh, as the server does.
             if pagination,
                options.paginate,
-               options.paginateToken != expectedEnumerationPaginationTokens[account.ncKitAccount]
+               let token = options.paginateToken,
+               token != expectedEnumerationPaginationTokens[account.ncKitAccount]
             {
                 return (account.ncKitAccount, [], nil, .invalidData)
+            }
+            let pageIndex = itemCount > 0 && itemCount != .max ? firstItem / itemCount : 0
+            if let answersWithoutEntriesFromPage, pageIndex >= answersWithoutEntriesFromPage {
+                return (account.ncKitAccount, [], generateResponse(itemCount: 0, finalPage: true, paginationHeaders: false), .success)
+            }
+            var files = files
+            if servesFollowUpPagesFromTheFirstListing, pagination, options.paginate {
+                if options.paginateToken == nil || !omitsTokenOnFollowUpPages {
+                    firstPageListings[account.ncKitAccount] = files
+                } else if let firstListing = firstPageListings[account.ncKitAccount] {
+                    files = firstListing
+                }
             }
             guard !forceNextPageOnLastContentPage || firstItem < files.count else {
                 let responseData = generateResponse(itemCount: files.count, finalPage: true)
@@ -1353,7 +1426,8 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
             let lastItem = min(firstItem + itemCount, files.count) - 1
             assert(firstItem <= lastItem)
             let itemsPage = Array(files[firstItem ... lastItem])
-            let responseData = generateResponse(itemCount: files.count, finalPage: reachedEnd)
+            let truncated = paginationPageLimit.map { pageIndex + 1 >= $0 } ?? false
+            let responseData = generateResponse(itemCount: files.count, finalPage: reachedEnd || truncated, paginationHeaders: !truncated)
             return (account.ncKitAccount, itemsPage, responseData, .success)
         }
 
@@ -1362,16 +1436,16 @@ public class MockRemoteInterface: RemoteInterface, @unchecked Sendable {
                 let responseData = generateResponse(itemCount: 1, finalPage: true)
                 return (account.ncKitAccount, [item.toNKFile()], responseData, .success)
             case .targetAndDirectChildren:
-                let files = [item.toNKFile()] + item.children.map { $0.toNKFile() }
+                let files = [item.toNKFile()] + item.children.map { $0.toNKFile(asListedByParent: true) }
                 return generateReturn(files: files)
             case .targetAndAllChildren:
                 var files = [NKFile]()
                 var queue = [item]
                 while !queue.isEmpty {
                     var nextQueue = [MockRemoteItem]()
-                    for item in queue {
-                        files.append(item.toNKFile())
-                        nextQueue.append(contentsOf: item.children)
+                    for queued in queue {
+                        files.append(queued.toNKFile(asListedByParent: queued !== item))
+                        nextQueue.append(contentsOf: queued.children)
                     }
                     queue = nextQueue
                 }

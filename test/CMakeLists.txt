@@ -47,19 +47,21 @@ endif()
 nextcloud_add_test(NetrcParser)
 nextcloud_add_test(OwnSql)
 nextcloud_add_test(SyncJournalDB)
+target_link_libraries(SyncJournalDBTest PRIVATE SQLite::SQLite3)
 nextcloud_add_test(SyncFileItem)
 nextcloud_add_test(ProgressDispatcher)
 nextcloud_add_test(ConcatUrl)
 nextcloud_add_test(Cookies)
 nextcloud_add_test(XmlParse)
 nextcloud_add_test(ChecksumValidator)
+nextcloud_add_test(LoggerDebug)
+# Qt's environment rules override the logging rules exercised by these tests.
+set_tests_properties(LoggerDebugTest PROPERTIES ENVIRONMENT "QT_LOGGING_RULES=;QT_LOGGING_CONF=;QT_QPA_PLATFORM=offscreen")
 
 nextcloud_add_test(ClientSideEncryption)
 nextcloud_add_test(ClientSideEncryptionV2)
 
-if (NOT APPLE)
-    nextcloud_add_test(ExcludedFiles)
-endif()
+nextcloud_add_test(ExcludedFiles)
 
 nextcloud_add_test(Utility)
 
@@ -67,10 +69,9 @@ if (APPLE)
     add_subdirectory(macOS)
 endif()
 
-if (NOT APPLE)
-    nextcloud_add_test(SyncEngine)
-    nextcloud_add_test(SyncVirtualFiles)
-endif()
+nextcloud_add_test(SyncEngine)
+nextcloud_add_test(SyncVirtualFiles)
+add_dependencies(SyncVirtualFilesTest nextcloudsync_vfs_suffix)
 
 nextcloud_add_test(SyncMove)
 nextcloud_add_test(SyncDelete)
@@ -120,8 +121,11 @@ nextcloud_add_test(SetUserStatusDialog)
 nextcloud_add_test(TrayAccountMenuPolicy)
 if(NOT APPLE)
     nextcloud_add_test(TrayAccountMenuQt)
+    # The offscreen platform defaults to an 800x800 screen, too narrow for the wide-style menus on some fonts.
+    # The path is relative to the working directory because the platform options are separated by colons.
+    configure_file(trayaccountmenuqt-offscreen.json "${CMAKE_BINARY_DIR}/bin/trayaccountmenuqt-offscreen.json" COPYONLY)
     set_tests_properties(TrayAccountMenuQtTest PROPERTIES ENVIRONMENT
-        "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=1;QT_SCREEN_SCALE_FACTORS=1;QT_FONT_DPI=96;QT_FORCE_STDERR_LOGGING=1")
+        "QT_QPA_PLATFORM=offscreen:configfile=trayaccountmenuqt-offscreen.json;QT_SCALE_FACTOR=1;QT_SCREEN_SCALE_FACTORS=1;QT_FONT_DPI=96;QT_FORCE_STDERR_LOGGING=1")
     if(WIN32)
         file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" tray_menu_font_dir)
         set_property(TEST TrayAccountMenuQtTest APPEND PROPERTY ENVIRONMENT "QT_QPA_FONTDIR=${tray_menu_font_dir}")
@@ -207,6 +211,11 @@ add_test(NAME AccountWizardWindowQmlTest
         -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/accountwizard/tst_accountwizardwindow.qml"
 )
 set_tests_properties(AccountWizardWindowQmlTest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+if(WIN32)
+    # Without a font directory, the offscreen platform on Windows draws every glyph as a box as wide as the font size.
+    file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" account_wizard_font_dir)
+    set_property(TEST AccountWizardWindowQmlTest APPEND PROPERTY ENVIRONMENT "QT_QPA_FONTDIR=${account_wizard_font_dir}")
+endif()
 add_executable(SearchQmlTest qml/search/searchqmltestrunner.cpp)
 target_link_libraries(SearchQmlTest PRIVATE nextcloudCore nextcloudGuiSearch nextcloudGuiSearchplugin Qt::QuickTest)
 target_compile_definitions(SearchQmlTest PRIVATE
@@ -236,7 +245,7 @@ nextcloud_add_test(FileSystem)
 
 nextcloud_add_test(FolderStatusModel)
 
-if(NOT BUILD_LIBRARIES_ONLY AND NOT APPLE)
+if(NOT BUILD_LIBRARIES_ONLY AND BUILD_COMMAND_LINE_CLIENT AND NOT APPLE)
     nextcloud_add_test(NextcloudCmdProvisioning)
     add_dependencies(NextcloudCmdProvisioningTest nextcloudcmd)
 endif()
@@ -282,6 +291,7 @@ nextcloud_add_test(Account)
 nextcloud_add_test(AccountManager)
 nextcloud_add_test(AccountState)
 nextcloud_add_test(AccountWizardController)
+nextcloud_add_test(Application)
 nextcloud_add_test(BrowserReAuthController)
 nextcloud_add_test(ConnectionValidator)
 nextcloud_add_test(Folder)
