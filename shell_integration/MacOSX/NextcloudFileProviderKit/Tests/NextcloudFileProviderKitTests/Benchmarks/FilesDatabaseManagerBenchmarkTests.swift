@@ -26,6 +26,8 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
     static let paginatedFolderChildCount = 2000
     static let workingSetRowCount = 20000
     static let workingSetChangedRowCount = 500
+    static let treeDirectoryCount = 1000
+    static let treeChildCount = 100
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -70,19 +72,6 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
         return options
     }
 
-    private func report(_ name: String, items: Int, durations: [Duration]) {
-        let seconds = durations.map { Double($0.components.seconds) + Double($0.components.attoseconds) / 1e18 }.sorted()
-        guard !seconds.isEmpty else {
-            return
-        }
-
-        let median = seconds[seconds.count / 2]
-        let mean = seconds.reduce(0, +) / Double(seconds.count)
-        let variance = seconds.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(seconds.count)
-        let itemsPerSecond = median > 0 ? Double(items) / median : 0
-        print(String(format: "PERF-BENCH %@ items=%d iterations=%d median_s=%.3f stddev_s=%.3f items_per_s=%.0f", name, items, seconds.count, median, variance.squareRoot(), itemsPerSecond))
-    }
-
     ///
     /// The flat-folder shape that made depth-1 writes quadratic before: one cold pass creating every child, then one warm pass where every etag changed.
     ///
@@ -110,7 +99,7 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
             XCTAssertEqual(warmChangeSet?.updated.count, Self.flatFolderChildCount + 1)
         }
 
-        report("Depth1BatchWriteFlatFolder", items: 2 * (Self.flatFolderChildCount + 1), durations: durations)
+        BenchmarkReport.print("Depth1BatchWriteFlatFolder", items: 2 * (Self.flatFolderChildCount + 1), durations: durations)
     }
 
     ///
@@ -150,7 +139,7 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
             XCTAssertEqual(stored.first { $0.ocId == target.ocId }?.visitedDirectory, true)
         }
 
-        report("PersistPaginatedMetadataColdAndWarm", items: 2 * rows.count, durations: durations)
+        BenchmarkReport.print("PersistPaginatedMetadataColdAndWarm", items: 2 * rows.count, durations: durations)
     }
 
     ///
@@ -177,7 +166,7 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
             XCTAssertFalse(found)
         }
 
-        report("ContainsAnyItemMetadata", items: absentIds.count, durations: durations)
+        BenchmarkReport.print("ContainsAnyItemMetadata", items: absentIds.count, durations: durations)
     }
 
     ///
@@ -206,7 +195,7 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
             XCTAssertEqual(manager.itemMetadata(ocId: "file-0")?.keepDownloaded, true)
         }
 
-        report("DurableLocalStateWrites", items: 1000, durations: durations)
+        BenchmarkReport.print("DurableLocalStateWrites", items: 1000, durations: durations)
     }
 
     ///
@@ -239,6 +228,58 @@ final class FilesDatabaseManagerBenchmarkTests: NextcloudFileProviderKitTestCase
             XCTAssertEqual(changes.deleted.count, 0)
         }
 
-        report("PendingWorkingSetChanges", items: Self.workingSetRowCount, durations: durations)
+        BenchmarkReport.print("PendingWorkingSetChanges", items: Self.workingSetRowCount, durations: durations)
+    }
+
+    ///
+    /// The shape a folder walk leaves behind: many visited directories, each with children the folder pages just handed to the system.
+    ///
+    /// Reports the derivation before any page was marked as reported (every child is a working-set change), after every page was marked (nothing is), and the cost of marking one page.
+    ///
+    func testBenchmarkPendingWorkingSetChangesAfterAFolderWalk() {
+        let anchor = Date().addingTimeInterval(-3600)
+        var unreportedDurations: [Duration] = []
+        var reportedDurations: [Duration] = []
+        var markDurations: [Duration] = []
+
+        measure(metrics: [XCTClockMetric(), XCTMemoryMetric()], options: measureOptions) {
+            let manager = makeManager()
+            var pages: [[SendableItemMetadata]] = []
+            for directoryIndex in 0 ..< Self.treeDirectoryCount {
+                let directoryUrl = Self.account.davFilesUrl + "/Dir-\(directoryIndex)"
+                let directory = makeDirectory(ocId: "dir-\(directoryIndex)", fileName: "Dir-\(directoryIndex)", parentUrl: Self.account.davFilesUrl, etag: "v1")
+                let children = (0 ..< Self.treeChildCount).map { makeFile(index: directoryIndex * Self.treeChildCount + $0, parentUrl: directoryUrl, etag: "v1") }
+                let changes = manager.depth1ReadUpdateItemMetadatas(account: Self.account.ncKitAccount, serverUrl: directoryUrl, updatedMetadatas: [directory] + children, keepExistingDownloadState: true)
+                pages.append(changes?.created ?? [])
+            }
+            let itemCount = Self.treeDirectoryCount * (Self.treeChildCount + 1)
+            XCTAssertEqual(pages.reduce(0) { $0 + $1.count }, itemCount)
+
+            let clock = ContinuousClock()
+            startMeasuring()
+            var start = clock.now
+            let unreported = manager.pendingWorkingSetChanges(since: anchor)!
+            unreportedDurations.append(clock.now - start)
+
+            start = clock.now
+            manager.markReported(pages[0])
+            markDurations.append(clock.now - start)
+            for page in pages.dropFirst() {
+                manager.markReported(page)
+            }
+
+            start = clock.now
+            let reported = manager.pendingWorkingSetChanges(since: anchor)!
+            reportedDurations.append(clock.now - start)
+            stopMeasuring()
+
+            XCTAssertEqual(unreported.updated.count, itemCount, "Before the pages are marked, every visited directory and every child is a working-set change.")
+            XCTAssertEqual(reported.updated.count, 0, "After the pages are marked, nothing is.")
+        }
+
+        let itemCount = Self.treeDirectoryCount * (Self.treeChildCount + 1)
+        BenchmarkReport.print("PendingWorkingSetChangesAfterFolderWalkUnreported", items: itemCount, durations: unreportedDurations)
+        BenchmarkReport.print("PendingWorkingSetChangesAfterFolderWalkReported", items: itemCount, durations: reportedDurations)
+        BenchmarkReport.print("MarkReportedPage", items: Self.treeChildCount + 1, durations: markDurations)
     }
 }

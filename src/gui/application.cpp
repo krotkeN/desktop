@@ -64,6 +64,8 @@
 
 #include <iostream>
 
+using namespace Qt::StringLiterals;
+
 class QSocket;
 
 namespace OCC {
@@ -77,6 +79,8 @@ static const char optionsC[] =
     "  --help, -h                       Show the available command-line options and exit.\n"
     "  --version, -v                    Show version information and exit.\n"
     "  --quit, -q                       Quit the running desktop client.\n"
+    "  --pause                          Pause synchronization of all folders.\n"
+    "  --resume                         Resume synchronization of all folders.\n"
     "  --confdir <directory>            Use a different configuration directory.\n"
     "  --background                     Start without opening the main dialog.\n"
     "  --set-language <language>        Save the interface language and exit.\n"
@@ -435,6 +439,7 @@ Application::Application(int &argc, char **argv)
 
     // create accounts and folders from a legacy desktop client or from the current config file
     setupAccountsAndFolders();
+    applyRequestedSyncPaused();
 
     if (AccountSetupCommandLineManager::instance()->isCommandLineParsed()) {
         if (!AccountSetupCommandLineManager::instance()->setupAccountFromCommandLine()) {
@@ -744,11 +749,13 @@ void Application::showMainDialogRemoteCommand()
 void Application::parseOptionsRemoteCommand(const QStringList &options)
 {
     _showLogWindow = false;
+    _requestedSyncPaused.reset();
     parseOptions(options);
     setupLogging();
     if (_showLogWindow) {
         _gui->slotToggleLogBrowser(); // _showLogWindow is set in parseOptions.
     }
+    applyRequestedSyncPaused();
     if (_quitInstance) {
         qApp->quit();
     }
@@ -944,15 +951,34 @@ void Application::slotownCloudWizardDone(int res)
     }
 }
 
+bool Application::hasLogOutputOverride() const
+{
+    return !_logFile.isEmpty() || !_logDir.isEmpty();
+}
+
+void Application::setTemporaryFolderLoggingEnabled(bool enabled)
+{
+    if (hasLogOutputOverride()) {
+        return;
+    }
+    setupLogOutput(enabled);
+    ConfigFile().setAutomaticLogDir(Logger::instance()->isLoggingToTemporaryFolder());
+}
+
+void Application::setupLogOutput(bool temporaryFolder)
+{
+    const auto config = ConfigFile();
+    const auto expiry = _logExpire > 0 ? _logExpire : config.logExpire();
+    auto logger = Logger::instance();
+    _logFile = logger->configureLogOutput(_logFile, config.logDir(), expiry, temporaryFolder, _logDir);
+    _logDir = logger->explicitLogDir();
+    Q_EMIT logOutputChanged();
+}
+
 void Application::setupLogging()
 {
     // might be called from second instance
     auto logger = Logger::instance();
-    logger->setLogFile(_logFile);
-    if (_logFile.isEmpty()) {
-        logger->setLogDir(_logDir.isEmpty() ? ConfigFile().logDir() : _logDir);
-    }
-    logger->setLogExpire(_logExpire > 0 ? _logExpire : ConfigFile().logExpire());
 #if defined NEXTCLOUD_DEV && NEXTCLOUD_DEV
     logger->setLogFlush(true);
     logger->setLogDebug(true);
@@ -960,17 +986,13 @@ void Application::setupLogging()
     logger->setLogFlush(_logFlush || ConfigFile().logFlush());
     logger->setLogDebug(_logDebug || ConfigFile().logDebug());
 #endif
-    if (!logger->isLoggingToFile() && ConfigFile().automaticLogDir()) {
-        logger->setupTemporaryFolderLogDir();
-    }
 
 #if defined QT_DEBUG
     logger->setLogFlush(true);
     logger->setLogDebug(true);
 #endif
 
-    logger->enterNextLogFile(QStringLiteral("nextcloud.log"), OCC::Logger::LogType::Log);
-    logger->enterNextLogFile(QStringLiteral("permanent_delete.log"), OCC::Logger::LogType::DeleteLog);
+    setupLogOutput(ConfigFile().automaticLogDir());
 
     qCInfo(lcApplication) << "##################" << _theme->appName()
                           << "locale:" << QLocale::system().name()
@@ -1025,6 +1047,8 @@ void Application::parseOptions(const QStringList &options)
             break;
         } else if (option == QLatin1String("--quit") || option == QLatin1String("-q")) {
             _quitInstance = true;
+        } else if (const auto requestedSyncPaused = requestedSyncPausedForOption(option); requestedSyncPaused.has_value()) {
+            _requestedSyncPaused = requestedSyncPaused;
         } else if (option == QLatin1String("--logwindow") || option == QLatin1String("-l")) {
             _showLogWindow = true;
         } else if (option == QLatin1String("--logfile")) {
@@ -1131,6 +1155,27 @@ void Application::parseOptions(const QStringList &options)
     if (shouldExit) {
         std::exit(0);
     }
+}
+
+std::optional<bool> Application::requestedSyncPausedForOption(const QString &option)
+{
+    if (option == "--pause"_L1) {
+        return true;
+    }
+    if (option == "--resume"_L1) {
+        return false;
+    }
+    return {};
+}
+
+void Application::applyRequestedSyncPaused()
+{
+    if (!_requestedSyncPaused.has_value()) {
+        return;
+    }
+
+    qCInfo(lcApplication) << "Setting all sync folders paused from the command line:" << *_requestedSyncPaused;
+    FolderMan::instance()->setSyncPausedForAllFolders(*_requestedSyncPaused);
 }
 
 // Helpers for displaying messages. Note that there is no console on Windows.

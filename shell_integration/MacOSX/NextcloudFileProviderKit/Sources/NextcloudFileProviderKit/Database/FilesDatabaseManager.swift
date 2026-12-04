@@ -90,6 +90,12 @@ public final class FilesDatabaseManager: Sendable {
     /// Downloads of this domain which the system has not yet reported as materialized, kept here because one process can host several domains and each has its own manager.
     let pendingMaterializations = PendingMaterializationRegistry()
 
+    /// Set by a working-set pass which stopped at its budget, consumed when its last batch is acknowledged. Kept here, with the domain, because the framework may deliver that batch through another enumerator.
+    let workingSetResumeRequest = ResumeRequest()
+
+    /// See ``WorkingSetScanProgress``.
+    let workingSetScanProgress = WorkingSetScanProgress()
+
     ///
     /// Open the domain's database, creating, importing or migrating it as needed.
     ///
@@ -523,6 +529,7 @@ public final class FilesDatabaseManager: Sendable {
         logger.debug("Added item metadata.", [.item: metadata.ocId, .name: metadata.fileName, .url: metadata.serverUrl])
     }
 
+    /// Rows of the listed directory which the listing no longer contains. A row already marked deleted is returned again, because its deletion stays to be reported until a delivered batch acknowledges it and removes the row.
     private func processItemMetadatasToDelete(
         existingMetadatas: [ItemMetadataRecord],
         updatedMetadatas: [SendableItemMetadata]
@@ -539,7 +546,7 @@ public final class FilesDatabaseManager: Sendable {
         return deletedMetadatas
     }
 
-    private func processItemMetadatasToUpdate(existingMetadatas: [ItemMetadataRecord], updatedMetadatas: [SendableItemMetadata], keepExistingDownloadState: Bool, in db: Database) throws -> (newMetadatas: [SendableItemMetadata], updatedMetadatas: [SendableItemMetadata], directoriesNeedingRename: [SendableItemMetadata]) {
+    private func processItemMetadatasToUpdate(existingMetadatas: [ItemMetadataRecord], updatedMetadatas: [SendableItemMetadata], keepExistingDownloadState: Bool, listedWithoutStoredRow: Set<String>, in db: Database) throws -> (newMetadatas: [SendableItemMetadata], updatedMetadatas: [SendableItemMetadata], directoriesNeedingRename: [SendableItemMetadata]) {
         var returningNewMetadatas: [SendableItemMetadata] = []
         var returningUpdatedMetadatas: [SendableItemMetadata] = []
         var directoriesNeedingRename: [SendableItemMetadata] = []
@@ -561,6 +568,12 @@ public final class FilesDatabaseManager: Sendable {
 
         for var updatedMetadata in updatedMetadatas {
             let listedHere = existingByOcId[updatedMetadata.ocId]
+
+            // Another listing stored this folder after this one checked for a second mount; the next listing decides where it belongs.
+            if listedHere == nil, listedWithoutStoredRow.contains(updatedMetadata.ocId), storedElsewhereByOcId[updatedMetadata.ocId].map({ !$0.deleted }) == true {
+                logger.debug("Leaving a folder another listing stored since the second-mount check.", [.item: updatedMetadata.ocId])
+                continue
+            }
 
             // A listed item stored at another path was moved here by the server: it keeps downloaded, visited and the pin, and like a new item it takes the server's transfer status.
             if let existingMetadata = listedHere ?? storedElsewhereByOcId[updatedMetadata.ocId],
@@ -619,14 +632,50 @@ public final class FilesDatabaseManager: Sendable {
     /// (in case of directory renames/moves, the changes are recursed down)
     ///
     /// Everything, including the renames of moved directories, happens in one transaction. The rows are server-derived, so the write is relaxed.
+    ///
+    /// - Parameter storedAtListingStart: When the listing was requested, and the remote path of every row then stored at the path read or directly below it, keyed by identifier. A listing which would move such a row that another write moved away since then writes nothing and returns `nil`, because it may be older than that write.
     public func depth1ReadUpdateItemMetadatas(
         account: String,
         serverUrl: String,
         updatedMetadatas: [SendableItemMetadata],
         keepExistingDownloadState: Bool,
-        preserveDeletedTarget: Bool = false
+        preserveDeletedTarget: Bool = false,
+        recordVisit: Bool = true,
+        listedWithoutStoredRow: Set<String> = [],
+        storedAtListingStart: (time: Date, paths: [String: String])? = nil
     ) -> ChangeSet? {
-        write("Could not update any item metadatas.", [.account: account, .url: serverUrl], durability: .relaxed) { db in
+        write("Could not update any item metadatas.", [.account: account, .url: serverUrl], durability: .relaxed) { db -> ChangeSet? in
+            if let storedAtListingStart {
+                let listedByOcId = Dictionary(
+                    updatedMetadatas.filter { storedAtListingStart.paths[$0.ocId] != nil }.map { ($0.ocId, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+
+                for chunk in Array(listedByOcId.keys).chunked(into: Self.inClauseChunkSize) {
+                    let writtenSince = try ItemMetadataRecord
+                        .filter(keys: chunk)
+                        .filter(
+                            ItemMetadataRecord.Columns.ocId != NSFileProviderItemIdentifier.rootContainer.rawValue
+                                && ItemMetadataRecord.Columns.deleted == false
+                                && !ItemMetadataRecord.syncedBefore(storedAtListingStart.time)
+                        )
+                        .fetchRecords(db, logger: logger)
+
+                    let movedAway = writtenSince.first { stored in
+                        guard let listed = listedByOcId[stored.ocId], let pathAtListingStart = storedAtListingStart.paths[stored.ocId] else {
+                            return false
+                        }
+
+                        return !stored.hasSameRemotePath(as: pathAtListingStart) && !stored.hasSameLocation(as: listed)
+                    }
+
+                    if let movedAway {
+                        logger.info("Not writing a listing which would move back an item another write moved since the listing was requested.", [.item: movedAway.ocId, .url: serverUrl])
+                        return nil
+                    }
+                }
+            }
+
             // Find the metadatas that we previously knew to be on the server for this account
             // (we need to check if they were uploaded to prevent deleting ignored/lock files)
             //
@@ -668,12 +717,16 @@ public final class FilesDatabaseManager: Sendable {
                 )
                 .fetchRecords(db, logger: logger)
 
-            let metadatasToDelete = processItemMetadatasToDelete(
+            // Stamped so the working-set derivation finds the deletion by date should the batch carrying it be lost.
+            let deletionTime = Date()
+            let rowsNoLongerListed = processItemMetadatasToDelete(
                 existingMetadatas: existingMetadatas,
                 updatedMetadatas: updatedChildMetadatas
-            ).map {
+            )
+            let metadatasToDelete = rowsNoLongerListed.map {
                 var metadata = $0.metadata
                 metadata.deleted = true
+                metadata.syncTime = deletionTime
                 return metadata
             }
 
@@ -681,6 +734,7 @@ public final class FilesDatabaseManager: Sendable {
                 existingMetadatas: existingMetadatas,
                 updatedMetadatas: updatedChildMetadatas,
                 keepExistingDownloadState: keepExistingDownloadState,
+                listedWithoutStoredRow: listedWithoutStoredRow,
                 in: db
             )
 
@@ -717,7 +771,7 @@ public final class FilesDatabaseManager: Sendable {
             var visitToRecord: String?
 
             if var readTargetMetadata {
-                if readTargetMetadata.directory {
+                if readTargetMetadata.directory, recordVisit {
                     readTargetMetadata.visitedDirectory = true
                 }
 
@@ -725,10 +779,14 @@ public final class FilesDatabaseManager: Sendable {
                     // A folder fetch publishes a deleted directory only after its downloads succeed.
                     let canUpdateTarget = !preserveDeletedTarget || !existing.deleted
 
+                    if readTargetMetadata.directory, !recordVisit {
+                        readTargetMetadata.visitedDirectory = existing.visitedDirectory
+                    }
+
                     // `visitedDirectory` is local-only, so it takes no part in the remote-state
                     // comparison and is recorded separately from `metadatasToUpdate`, which is also
                     // the change set handed to the framework.
-                    if canUpdateTarget, readTargetMetadata.directory, !existing.visitedDirectory {
+                    if canUpdateTarget, readTargetMetadata.directory, recordVisit, !existing.visitedDirectory {
                         visitToRecord = readTargetMetadata.ocId
                     }
 
@@ -770,7 +828,11 @@ public final class FilesDatabaseManager: Sendable {
             for chunk in metadatasToDelete.map(\.ocId).chunked(into: Self.inClauseChunkSize) {
                 try ItemMetadataRecord
                     .filter(keys: chunk)
-                    .updateAll(db, ItemMetadataRecord.Columns.deleted.set(to: true))
+                    .updateAll(
+                        db,
+                        ItemMetadataRecord.Columns.deleted.set(to: true),
+                        ItemMetadataRecord.Columns.syncTime.set(to: deletionTime.timeIntervalSinceReferenceDate)
+                    )
             }
 
             for metadata in metadatasToUpdate + metadatasToCreate {
@@ -787,9 +849,12 @@ public final class FilesDatabaseManager: Sendable {
             let storedDeletions = try itemMetadatas(ocIds: metadatasToDelete.map(\.ocId), in: db)
 
             return ChangeSet(
-                created: metadatasToCreate, updated: metadatasToUpdate, deleted: metadatasToDelete.map { storedDeletions[$0.ocId]?.metadata ?? $0 }
+                created: metadatasToCreate,
+                updated: metadatasToUpdate,
+                deleted: metadatasToDelete.map { storedDeletions[$0.ocId]?.metadata ?? $0 },
+                alreadyDeletedOcIds: Set(rowsNoLongerListed.filter(\.deleted).map(\.ocId))
             )
-        }
+        } ?? nil
     }
 
     /// If setting a downloading or uploading status, also modified the relevant boolean properties
@@ -940,7 +1005,9 @@ public final class FilesDatabaseManager: Sendable {
 
     /// Stores a page and its optional target in one transaction, preserving local metadata.
     /// Returns the metadata for the children after commit, or `nil` if the transaction fails.
-    func persistPaginatedMetadata(target: SendableItemMetadata?, children: [SendableItemMetadata]) -> [SendableItemMetadata]? {
+    ///
+    /// `cachedSince` is when the server listed the result set the page is cut from. A child whose row was stored after it is newer than the page: the row stays as it is and is returned as stored, unless it is a tombstone, which is left out.
+    func persistPaginatedMetadata(target: SendableItemMetadata?, children: [SendableItemMetadata], cachedSince: Date? = nil) -> [SendableItemMetadata]? {
         var currentItem: SendableItemMetadata?
         do {
             return try write(durability: .relaxed) { db in
@@ -953,8 +1020,11 @@ public final class FilesDatabaseManager: Sendable {
                     )
                 }
 
-                let savedChildren = try children.map { child in
+                let savedChildren = try children.compactMap { child -> SendableItemMetadata? in
                     currentItem = child
+                    if let cachedSince, let stored = try itemMetadata(ocId: child.ocId, in: db), stored.syncTime > cachedSince {
+                        return stored.deleted ? nil : stored.metadata
+                    }
                     return try addItemMetadataPreservingLocalState(child, in: db)
                 }
                 currentItem = nil
@@ -978,6 +1048,8 @@ public final class FilesDatabaseManager: Sendable {
         in db: Database
     ) throws -> SendableItemMetadata {
         var toWrite = metadata
+        var unchangedSince: Int64?
+
         if let existing = try itemMetadata(ocId: metadata.ocId, in: db) {
             let hasFailedUpload = !existing.uploaded && existing.status == Status.uploadError.rawValue
             // A listing describes the server copy while the local edit is still pending.
@@ -995,17 +1067,36 @@ public final class FilesDatabaseManager: Sendable {
                 toWrite.keepPermissionsListedByParent(from: existing)
             }
 
-            // An ocId lookup can find a moved or deleted row, so check location and deletion state.
-            // Compare visitedDirectory separately because it is local-only.
-            // Writing other non-normal rows resets their state.
-            if !existing.deleted,
-               existing.status == Status.normal.rawValue,
-               existing.hasSameLocation(as: toWrite),
-               existing.isInSameDatabaseStoreableRemoteState(toWrite),
-               existing.visitedDirectory == toWrite.visitedDirectory
-            {
-                logger.debug("Skipping item metadata write; database already holds this remote state.", [.item: toWrite.ocId, .name: toWrite.fileName])
-                return toWrite
+            // The remote state the system already received is unchanged. A write which
+            // happens anyway, to record a visit, must carry the reported mark past its
+            // new stamp, or the row comes back as a working-set change.
+            let remoteStateUnchanged = !existing.deleted
+                && existing.status == Status.normal.rawValue
+                && existing.hasSameLocation(as: toWrite)
+                && existing.isInSameDatabaseStoreableRemoteState(toWrite)
+
+            if remoteStateUnchanged {
+                // An ocId lookup can find a moved or deleted row, so check location and deletion state.
+                // Compare visitedDirectory separately because it is local-only.
+                // Writing other non-normal rows resets their state.
+                if existing.visitedDirectory == toWrite.visitedDirectory {
+                    logger.debug("Skipping item metadata write; database already holds this remote state.", [.item: toWrite.ocId, .name: toWrite.fileName])
+
+                    // The row is not rewritten, but it was listed: a listing concludes about the
+                    // children it did not return by the stamp of the ones it did, so the stamp moves
+                    // on its own, and the reported mark moves with it.
+                    let unchangedRevision = try revision(ocId: toWrite.ocId, in: db)
+                    try ItemMetadataRecord
+                        .filter(key: toWrite.ocId)
+                        .updateAll(db, ItemMetadataRecord.Columns.syncTime.set(to: max(toWrite.syncTime, existing.syncTime).timeIntervalSinceReferenceDate))
+                    toWrite.syncTime = max(toWrite.syncTime, existing.syncTime)
+                    if let unchangedRevision {
+                        try carryReportedMark(ocId: toWrite.ocId, unchangedSince: unchangedRevision, in: db)
+                    }
+                    return toWrite
+                }
+
+                unchangedSince = try revision(ocId: existing.ocId, in: db)
             }
         } else {
             // The ocId lookup missed. Before falling back to defaults from the
@@ -1047,6 +1138,12 @@ public final class FilesDatabaseManager: Sendable {
 
         _ = try placeDirectory(toWrite, in: db)
         try insertItemMetadata(toWrite, in: db)
+
+        // The rewrite raises the revision although nothing the system sees changed: the remote state is the same and the local flags were carried over. A row the system already had therefore stays reported. The container of a paginated listing depends on this, it is rewritten on every visit but never handed over.
+        if let unchangedSince {
+            try carryReportedMark(ocId: toWrite.ocId, unchangedSince: unchangedSince, in: db)
+        }
+
         return toWrite
     }
 
@@ -1101,6 +1198,8 @@ public final class FilesDatabaseManager: Sendable {
         itemMetadata.updateLocation(serverUrl: newServerUrl, fileName: newFileName)
         itemMetadata.fileNameView = newFileName
         itemMetadata.lockToken = nil
+        // Stamped, so a listing of the new parent started before the move does not take the row for one it never returned.
+        itemMetadata.syncTime = Date()
 
         try itemMetadata.upsertRow(db)
 
@@ -1131,6 +1230,8 @@ public final class FilesDatabaseManager: Sendable {
                 metadata.fileName = newFileName
                 metadata.fileNameView = newFileName
                 metadata.lockToken = nil
+                // Stamped, so a listing of the new parent started before the move does not take the row for one it never returned.
+                metadata.syncTime = Date()
                 _ = try self.placeDirectory(metadata, in: db)
                 try self.insertItemMetadata(metadata, in: db)
                 guard !isCancelled() else { throw CancellationError() }
@@ -1144,8 +1245,12 @@ public final class FilesDatabaseManager: Sendable {
     ) -> NSFileProviderItemIdentifier? {
         let homeServerFilesUrl = metadata.urlBase + Account.webDavFilesUrlSuffix + metadata.userId
         let trashServerFilesUrl = metadata.urlBase + Account.webDavTrashUrlSuffix + metadata.userId + "/trash"
+        // Children of the files root can carry the path the DAV response parser normalized, and only a path ending like the files root can be that.
+        let isInFilesRoot = metadata.serverUrl == homeServerFilesUrl
+            || metadata.serverUrl.hasSuffix(Account.webDavFilesUrlSuffix + metadata.userId)
+            && Account.davResponseForms(of: homeServerFilesUrl, below: metadata.urlBase).contains(metadata.serverUrl)
 
-        if metadata.serverUrl == homeServerFilesUrl {
+        if isInFilesRoot {
             return .rootContainer
         } else if metadata.serverUrl == trashServerFilesUrl {
             return .trashContainer
@@ -1218,6 +1323,8 @@ public final class FilesDatabaseManager: Sendable {
     ///
     /// Look up the not yet synchronized changes and deletions in the materialized items since the last given synchronization time.
     ///
+    /// A materialized row changed after `date` is reported as updated only while the system has not received its current state, that is while its `revision` is newer than the mark `markReported(_:unless:)` keeps; the direct children of every such directory are reported under the same rule. A row changed after `date` which the system holds an older state of is reported too, also outside the materialized set. Deletions are reported regardless of the mark. A write which changes state the system must learn about through enumeration therefore stamps a `syncTime` after `date`, or is followed by a hand-over which marks the row.
+    ///
     /// - Parameters:
     ///     - date: All items with a synchronization time later than this are considered.
     ///
@@ -1227,33 +1334,62 @@ public final class FilesDatabaseManager: Sendable {
         logger.debug("Gathering pending working set changes...")
 
         return read("Could not gather pending working set changes.") { db in
-            let pendingChanges = try ItemMetadataRecord
-                .filter(ItemMetadataRecord.isMaterialised && ItemMetadataRecord.syncedAfter(date))
-                .fetchRecords(db, logger: logger)
-            var updatedItems = pendingChanges.filter { !$0.deleted }.map(\.metadata)
-            var deletedItems = pendingChanges.filter(\.deleted).map(\.metadata)
+            // Every materialized row changed after the anchor: the directories among them are expanded whether the system has their own state or not, because a child may be pending while its directory is not.
+            // Rows the system holds an outdated state of are reported wherever they are, as nothing else reaches a row outside the materialized set once its parent's stamp is behind the anchor. They are not expanded.
+            let unreportedKey = "unreported"
+            let materialisedKey = "materialised"
+            let pendingRows = try Row.fetchCursor(
+                db,
+                ItemMetadataRecord
+                    .filter(ItemMetadataRecord.syncedAfter(date) && (ItemMetadataRecord.isMaterialised || ItemMetadataRecord.hasOutdatedReportedState))
+                    .select(AllColumns(), ItemMetadataRecord.hasUnreportedState.forKey(unreportedKey), ItemMetadataRecord.isMaterialised.forKey(materialisedKey))
+            )
+            var updatedItems: [SendableItemMetadata] = []
+            var deletedItems: [SendableItemMetadata] = []
+            var directoriesToExpand: [SendableItemMetadata] = []
 
-            for item in updatedItems {
-                logger.debug("Found updated item.", [.item: item.ocId, .name: item.fileName])
-            }
+            while let row = try pendingRows.next() {
+                guard let record = ItemMetadataRecord.decode(row, logger: logger) else {
+                    continue
+                }
 
-            for item in deletedItems {
-                logger.debug("Found deleted item.", [.item: item.ocId, .name: item.fileName])
+                let metadata = record.metadata
+
+                if record.deleted {
+                    deletedItems.append(metadata)
+                    logger.debug("Found deleted item.", [.item: metadata.ocId, .name: metadata.fileName])
+                    continue
+                }
+
+                if record.directory, row[materialisedKey] as Bool {
+                    directoriesToExpand.append(metadata)
+                }
+
+                // The system synthesises the root container and never receives its row, so the row is expanded but not reported.
+                guard record.ocId != NSFileProviderItemIdentifier.rootContainer.rawValue else {
+                    continue
+                }
+
+                if row[unreportedKey] as Bool {
+                    updatedItems.append(metadata)
+                    logger.debug("Found updated item.", [.item: metadata.ocId, .name: metadata.fileName])
+                }
             }
 
             var updatedItemIdentifiers = Set(updatedItems.map(\.ocId))
             var deletedItemIdentifiers = Set(deletedItems.map(\.ocId))
 
             // Look for changed children
-            for serverUrl in updatedItems.filter(\.directory).map({ $0.remotePath() }) {
+            for serverUrl in directoriesToExpand.map({ $0.remotePath() }) {
                 let children = try ItemMetadataRecord
                     .filter(
                         ItemMetadataRecord.hasServerUrl(equalTo: serverUrl, includingDescendants: false)
                             && ItemMetadataRecord.syncedAfter(date)
+                            && (ItemMetadataRecord.Columns.deleted == true || ItemMetadataRecord.hasUnreportedState)
                     )
                     .fetchRecords(db, logger: logger)
 
-                for child in children {
+                for child in children where child.ocId != NSFileProviderItemIdentifier.rootContainer.rawValue {
                     let sendableMetadata = child.metadata
 
                     if child.deleted {
@@ -1276,12 +1412,18 @@ public final class FilesDatabaseManager: Sendable {
                 }
             }
 
-            // Look for deleted children recursively
-            for serverUrl in deletedItems.filter(\.directory).map({ $0.remotePath() }) {
+            // Look for deleted children recursively. Only rows marked deleted themselves are reported, as a deletion keeps a pending upload live. A folder parked at a holding path keeps its children for the placement to come, so it is reported alone. A deleted directory whose name a live directory took was recreated: what is below the name now belongs to the new directory.
+            for deletedDirectory in deletedItems.filter(\.directory) where !deletedDirectory.isAtHoldingPath {
+                guard try !isRecreated(deletedDirectory, in: db) else {
+                    continue
+                }
+
+                let serverUrl = deletedDirectory.remotePath()
                 let children = try ItemMetadataRecord
                     .filter(
                         ItemMetadataRecord.hasServerUrl(equalTo: serverUrl, includingDescendants: true)
                             && ItemMetadataRecord.syncedAfter(date)
+                            && ItemMetadataRecord.Columns.deleted == true
                     )
                     .fetchRecords(db, logger: logger)
 
