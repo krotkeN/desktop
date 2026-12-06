@@ -108,9 +108,14 @@ nextcloud_add_test(RecipientModel)
 target_link_libraries(RecipientModelTest PRIVATE nextcloudGuiSharing)
 nextcloud_add_test(SharingDialog)
 target_link_libraries(SharingDialogTest PRIVATE nextcloudGuiSharing nextcloudGuiSharingplugin)
+nextcloud_add_test(SystrayFileDetails)
+target_link_libraries(SystrayFileDetailsTest PRIVATE nextcloudGuiSharing nextcloudGuiSharingplugin)
+set_tests_properties(SystrayFileDetailsTest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 nextcloud_add_test(PushNotifications)
 nextcloud_add_test(Theme)
 nextcloud_add_test(SettingsDialog)
+nextcloud_add_test(WindowShortcutFilter)
+nextcloud_add_test(WindowGeometry)
 nextcloud_add_test(AdvancedSettings)
 nextcloud_add_test(IconUtils)
 nextcloud_add_test(CustomStateIcons)
@@ -200,6 +205,13 @@ add_test(NAME ActivitiesWindowQmlTest
         -import "${CMAKE_SOURCE_DIR}/theme"
         -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/activitieswindow/tst_activitieswindow.qml"
 )
+if(APPLE)
+    # Native window activation uses the runner's shared desktop.
+    set_tests_properties(ActivitiesWindowQmlTest PROPERTIES RUN_SERIAL TRUE)
+    if(TEST WindowShortcutFilterTest)
+        set_tests_properties(WindowShortcutFilterTest PROPERTIES RUN_SERIAL TRUE)
+    endif()
+endif()
 add_test(NAME ActivityFileMenuQmlTest
     COMMAND Qt6::qmltestrunner
         -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/activityfilemenu/testactivityfilemenu.qml"
@@ -238,6 +250,7 @@ nextcloud_add_test(SortedShareModel)
 nextcloud_add_test(SecureFileDrop)
 nextcloud_add_test(FileTagModel)
 nextcloud_add_test(SyncConflictsModel)
+set_tests_properties(SyncConflictsModelTest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 nextcloud_add_test(DateFieldBackend)
 nextcloud_add_test(ClientStatusReporting)
 
@@ -310,6 +323,7 @@ if(NOT BUILD_FILE_PROVIDER_MODULE)
     nextcloud_add_test(AccountSettings)
 endif()
 
+nextcloud_add_test(NetworkInformation)
 nextcloud_add_test(NetworkSettings)
 nextcloud_add_test(UpdateChannel)
 nextcloud_add_test(FileActionsModel)

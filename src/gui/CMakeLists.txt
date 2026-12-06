@@ -126,6 +126,8 @@ set(client_SRCS
     lockwatcher.cpp
     logbrowser.h
     logbrowser.cpp
+    networkinformation.h
+    networkinformation.cpp
     networksettings.h
     networksettings.cpp
     ocsnavigationappsjob.h
@@ -170,6 +172,8 @@ set(client_SRCS
     userinfo.cpp
     vfsdownloaderrordialog.h
     vfsdownloaderrordialog.cpp
+    windowshortcutfilter.h
+    windowshortcutfilter.cpp
     accountstate.h
     accountstate.cpp
     authenticationdialog.h
@@ -304,6 +308,8 @@ IF( APPLE )
         macOS/localnetworkpermission.mm
         macOS/lowpowergpu_mac.h
         macOS/lowpowergpu_mac.mm
+        macOS/quitrequest_mac.h
+        macOS/quitrequest_mac.mm
         macOS/macsandboxfilepicker.h
         macOS/macsandboxfilepicker.mm
         macOS/macsandboxfolderpicker.h
@@ -322,6 +328,8 @@ IF( APPLE )
         macOS/trayaccountpopup/trayaccountpopupviewutils.mm
         macOS/trayaccountpopup/nchoverview.h
         macOS/trayaccountpopup/nchoverview.mm
+        macOS/trayaccountpopup/nchighlightview.h
+        macOS/trayaccountpopup/nchighlightview.mm
         macOS/trayaccountpopup/ncaccountrow.h
         macOS/trayaccountpopup/ncaccountrow.mm
         macOS/trayaccountpopup/ncactionrow.h
@@ -374,12 +382,14 @@ IF( APPLE )
         macOS/trayaccountpopup/trayaccountpopupimageutils.mm
         macOS/trayaccountpopup/trayaccountpopupviewutils.mm
         macOS/trayaccountpopup/nchoverview.mm
+        macOS/trayaccountpopup/nchighlightview.mm
         macOS/trayaccountpopup/ncaccountrow.mm
         macOS/trayaccountpopup/ncstaticinforow.mm
         macOS/trayaccountpopup/ncsectionheaderrow.mm
         systray_mac_common.mm
         notificationsoundplayer_mac.mm
         macOS/lowpowergpu_mac.mm
+        macOS/quitrequest_mac.mm
         macOS/macsandboxfilepicker.mm
         macOS/macsandboxfolderpicker.mm
         macOS/macsandboxpanelutils.mm
