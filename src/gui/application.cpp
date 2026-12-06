@@ -18,6 +18,7 @@
 #include "folder.h"
 #include "folderman.h"
 #include "logger.h"
+#include "networkinformation.h"
 #include "pushnotifications.h"
 #include "socketapi/socketapi.h"
 #include "theme.h"
@@ -44,9 +45,10 @@
 #include "macOS/fileprovider.h"
 #include "macOS/fileprovidersettingscontroller.h"
 #include "macOS/findersyncbrokerregistrar.h"
-#include "macOS/findersyncxpc.h"
 #include "macOS/findersyncservice.h"
+#include "macOS/findersyncxpc.h"
 #include "macOS/lowpowergpu_mac.h"
+#include "macOS/quitrequest_mac.h"
 #endif
 
 #include <QLocale>
@@ -200,6 +202,7 @@ bool Application::configVersionMigration()
 
         box.exec();
         if (box.clickedButton() != continueBtn) {
+            qCInfo(lcApplication) << "Quitting because the user declined to continue with incompatible settings";
             QTimer::singleShot(0, qApp, &QCoreApplication::quit);
             return false;
         }
@@ -513,8 +516,12 @@ Application::Application(int &argc, char **argv)
     QTimer::singleShot(0, this, &Application::slotCheckConnection);
 
     // Can't use onlineStateChanged because it is always true on modern systems because of many interfaces
-    connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged,
-        this, &Application::slotSystemOnlineConfigurationChanged);
+    const auto networkInformation = NetworkInformation::loadBackend();
+    if (networkInformation && networkInformation->supports(QNetworkInformation::Feature::Reachability)) {
+        connect(networkInformation, &QNetworkInformation::reachabilityChanged, this, &Application::slotSystemOnlineConfigurationChanged);
+    } else {
+        qCInfo(lcApplication) << "Network reachability is not reported, relying on periodic connection checks";
+    }
 
 #if defined(BUILD_UPDATER)
     // Update checks
@@ -757,6 +764,7 @@ void Application::parseOptionsRemoteCommand(const QStringList &options)
     }
     applyRequestedSyncPaused();
     if (_quitInstance) {
+        qCInfo(lcApplication) << "Quitting because another instance was started with --quit";
         qApp->quit();
     }
 
@@ -901,14 +909,15 @@ void Application::slotCleanup()
 // FIXME: This is not ideal yet since a ConnectionValidator might already be running and is in
 // progress of timing out in some seconds.
 // Maybe we need 2 validators, one triggered by timer, one by network configuration changes?
-void Application::slotSystemOnlineConfigurationChanged()
+void Application::slotSystemOnlineConfigurationChanged(QNetworkInformation::Reachability reachability)
 {
-    if (QNetworkInformation::instance()->reachability() == QNetworkInformation::Reachability::Site ||
-            QNetworkInformation::instance()->reachability() == QNetworkInformation::Reachability::Online) {
-        const auto list = AccountManager::instance()->accounts();
-        for (const auto &accountState : list) {
-            accountState->systemOnlineConfigurationChanged();
-        }
+    if (!NetworkInformation::isReachable(reachability)) {
+        return;
+    }
+
+    const auto list = AccountManager::instance()->accounts();
+    for (const auto &accountState : list) {
+        accountState->systemOnlineConfigurationChanged();
     }
 }
 
@@ -1472,6 +1481,12 @@ bool Application::event(QEvent *event)
     } else if (event->type() == QEvent::ApplicationPaletteChange) {
         qCInfo(lcApplication) << "application palette changed";
         Q_EMIT systemPaletteChanged();
+    } else if (event->type() == QEvent::Quit) {
+#ifdef Q_OS_MACOS
+        qCInfo(lcApplication) << "Quit requested:" << Mac::currentQuitRequestDescription();
+#else
+        qCInfo(lcApplication) << "Quit requested";
+#endif
     }
     return QGuiApplication::event(event);
 }
