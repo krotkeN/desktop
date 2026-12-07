@@ -19,6 +19,7 @@
 #include <QUrl>
 class QLocalSocket;
 class QFileInfo;
+class TestSocketApi;
 
 namespace OCC
 {
@@ -64,6 +65,7 @@ class SocketApi : public QObject
 
 public:
     explicit SocketApi(QObject *parent = nullptr);
+    explicit SocketApi(const QString &socketPathOverride, QObject *parent = nullptr);
     ~SocketApi() override;
 
     [[nodiscard]] QString socketPath() const;
@@ -119,6 +121,8 @@ private:
         QString serverRelativePath;
     };
 
+    void readFromSocket(QIODevice *socket);
+    void removeDisconnectedSocket(QIODevice *socket);
     void broadcastMessage(const QString &msg, bool doWait = false);
 
     // opens share dialog, sends reply
@@ -212,6 +216,8 @@ private:
     QMap<QIODevice *, QSharedPointer<SocketListener>> _listeners;
     QLocalServer _localServer;
     QString m_socketPath;
+
+    friend class ::TestSocketApi;
 };
 }
 

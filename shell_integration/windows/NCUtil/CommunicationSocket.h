@@ -24,8 +24,12 @@ public:
     CommunicationSocket();
     ~CommunicationSocket();
 
-    bool Connect(const std::wstring& pipename);
+    bool Connect(const std::wstring &pipename);
     bool Close();
+    [[nodiscard]] bool IsConnected() const
+    {
+        return _pipe != INVALID_HANDLE_VALUE;
+    }
 
     bool SendMsg(const wchar_t*) const;
     bool ReadLine(std::wstring*);

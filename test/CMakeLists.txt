@@ -294,6 +294,28 @@ if( UNIX AND NOT APPLE )
     nextcloud_add_test(InotifyWatcher)
 endif()
 
+if(NOT APPLE)
+    nextcloud_add_test(SocketApi)
+    if(WIN32 AND BUILD_SHELL_INTEGRATION)
+        target_sources(SocketApiTest PRIVATE
+            "${CMAKE_SOURCE_DIR}/shell_integration/windows/NCUtil/CommunicationSocket.cpp"
+            "${CMAKE_SOURCE_DIR}/shell_integration/windows/NCUtil/StringUtil.cpp"
+            "${CMAKE_SOURCE_DIR}/shell_integration/windows/NCContextMenu/NCClientInterface.cpp"
+        )
+        target_include_directories(SocketApiTest PRIVATE
+            "${CMAKE_SOURCE_DIR}/shell_integration/windows/NCUtil"
+            "${CMAKE_SOURCE_DIR}/shell_integration/windows/NCContextMenu"
+            "${CMAKE_BINARY_DIR}/shell_integration/windows"
+        )
+        target_compile_definitions(SocketApiTest PRIVATE
+            NEXTCLOUD_TEST_WIN_SHELLEXT
+            WIN32_LEAN_AND_MEAN
+            _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
+        )
+        target_link_libraries(SocketApiTest PRIVATE advapi32)
+    endif()
+endif()
+
 if (WIN32)
     include_directories(
         ${CMAKE_BINARY_DIR}/src/libsync/vfs/cfapi

@@ -280,6 +280,11 @@ void SocketListener::sendMessage(const QString &message, bool doWait) const
 }
 
 SocketApi::SocketApi(QObject *parent)
+    : SocketApi(QString{}, parent)
+{
+}
+
+SocketApi::SocketApi(const QString &socketPathOverride, QObject *parent)
     : QObject(parent)
 {
     qRegisterMetaType<SocketListener *>("SocketListener*");
@@ -287,32 +292,33 @@ SocketApi::SocketApi(QObject *parent)
     qRegisterMetaType<QSharedPointer<SocketApiJobV2>>("QSharedPointer<SocketApiJobV2>");
 
 #if defined(Q_OS_MACOS)
+    Q_UNUSED(socketPathOverride)
     // On macOS, shell extensions communicate via XPC (FinderSyncXPC / FinderSyncService).
     // No local socket listener is needed.
     qCInfo(lcSocketApi) << "macOS XPC mode: skipping local socket listener";
 #else
-    QString socketPath;
+    auto socketPath = socketPathOverride;
 
-    if (Utility::isWindows()) {
-        socketPath = QLatin1String(R"(\\.\pipe\)")
-            + QLatin1String(APPLICATION_EXECUTABLE)
-            + QLatin1String("-")
-            + QString::fromLocal8Bit(qgetenv("USERNAME"));
-        // TODO: once the windows extension supports multiple
-        // client connections, switch back to the theme name
-        // See issue #2388
-        // + Theme::instance()->appName();
-    } else if (Utility::isMac()) {
-    #ifdef Q_OS_MACOS
-        socketPath = socketApiSocketUrl().toLocalFile();
-        qCDebug(lcSocketApi) << "macOS socket path:" << socketPath;
-    #endif
-    } else if (Utility::isLinux() || Utility::isBSD()) {
-        QString runtimeDir;
-        runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
-        socketPath = runtimeDir + "/" + Theme::instance()->appName() + "/socket";
-    } else {
-        qCWarning(lcSocketApi) << "An unexpected system detected, this probably won't work.";
+    if (socketPath.isEmpty()) {
+        if (Utility::isWindows()) {
+            socketPath =
+                QLatin1String(R"(\\.\pipe\)") + QLatin1String(APPLICATION_EXECUTABLE) + QLatin1String("-") + QString::fromLocal8Bit(qgetenv("USERNAME"));
+            // TODO: once the windows extension supports multiple
+            // client connections, switch back to the theme name
+            // See issue #2388
+            // + Theme::instance()->appName();
+        } else if (Utility::isMac()) {
+#ifdef Q_OS_MACOS
+            socketPath = socketApiSocketUrl().toLocalFile();
+            qCDebug(lcSocketApi) << "macOS socket path:" << socketPath;
+#endif
+        } else if (Utility::isLinux() || Utility::isBSD()) {
+            QString runtimeDir;
+            runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+            socketPath = runtimeDir + "/" + Theme::instance()->appName() + "/socket";
+        } else {
+            qCWarning(lcSocketApi) << "An unexpected system detected, this probably won't work.";
+        }
     }
 
     m_socketPath = socketPath;
@@ -354,38 +360,74 @@ SocketApi::SocketApi(QObject *parent)
 #endif
 }
 
-
 SocketApi::~SocketApi()
 {
     qCDebug(lcSocketApi) << "dtor";
 #if !defined(Q_OS_MACOS) || !defined(BUILD_FILE_PROVIDER_MODULE)
     _localServer.close();
-    // All remaining sockets will be destroyed with _localServer, their parent
-    ASSERT(_listeners.isEmpty() || _listeners.first()->socket->parent() == &_localServer)
     _listeners.clear();
+    // Disconnect and dispose accepted sockets while SocketApi state is still alive;
+    // on Windows, destroying a connected QLocalSocket can synchronously emit disconnected().
+    const auto sockets = _localServer.findChildren<QLocalSocket *>(Qt::FindDirectChildrenOnly);
+    for (auto *const socket : sockets) {
+        socket->disconnect(this);
+        socket->abort();
+        delete socket;
+    }
 #endif
+}
+
+void SocketApi::removeDisconnectedSocket(QIODevice *socket)
+{
+    if (!socket) {
+        return;
+    }
+    _listeners.remove(socket);
+    socket->disconnect(this);
+    socket->deleteLater();
 }
 
 void SocketApi::slotNewConnection()
 {
-    QIODevice *socket = _localServer.nextPendingConnection();
+    while (auto *const socket = _localServer.nextPendingConnection()) {
+        qCDebug(lcSocketApi) << "New connection" << socket;
+        if (socket->state() != QLocalSocket::ConnectedState) {
+            // Fire-and-forget clients (such as NCClientInterface::SendRequest) may write a
+            // command and close their handle before slotNewConnection() runs. Process any
+            // buffered lines, but never keep an already-disconnected socket in _listeners.
+            if (socket->bytesAvailable() > 0) {
+                readFromSocket(socket);
+            }
+            socket->deleteLater();
+            continue;
+        }
 
-    if (!socket) {
-        return;
-    }
-    qCDebug(lcSocketApi) << "New connection" << socket;
-    connect(socket, &QIODevice::readyRead, this, &SocketApi::slotReadSocket);
-    connect(socket, SIGNAL(disconnected()), this, SLOT(onLostConnection()));
-    connect(socket, &QObject::destroyed, this, &SocketApi::slotSocketDestroyed);
-    ASSERT(socket->readAll().isEmpty());
+        connect(socket, &QIODevice::readyRead, this, &SocketApi::slotReadSocket);
+        connect(socket, &QLocalSocket::disconnected, this, &SocketApi::onLostConnection);
+        connect(socket, &QObject::destroyed, this, &SocketApi::slotSocketDestroyed);
 
-    auto listener = QSharedPointer<SocketListener>::create(socket);
-    _listeners.insert(socket, listener);
-    for (Folder *f : FolderMan::instance()->map()) {
-        if (f->canSync()) {
-            QString message = buildRegisterPathMessage(removeTrailingSlash(f->path()));
-            qCDebug(lcSocketApi) << "Trying to send SocketAPI Register Path Message -->" << message << "to" << listener->socket;
-            listener->sendMessage(message);
+        auto listener = QSharedPointer<SocketListener>::create(socket);
+        _listeners.insert(socket, listener);
+        if (const auto *const folderMan = FolderMan::instance()) {
+            for (Folder *f : folderMan->map()) {
+                if (socket->state() != QLocalSocket::ConnectedState) {
+                    break;
+                }
+                if (f->canSync()) {
+                    const auto message = buildRegisterPathMessage(removeTrailingSlash(f->path()));
+                    qCDebug(lcSocketApi) << "Trying to send SocketAPI Register Path Message -->" << message << "to" << listener->socket;
+                    listener->sendMessage(message);
+                }
+            }
+        }
+
+        const auto socketPtr = QPointer<QLocalSocket>{socket};
+        if (socketPtr && socketPtr->bytesAvailable() > 0) {
+            readFromSocket(socketPtr);
+        }
+
+        if (socketPtr && socketPtr->state() != QLocalSocket::ConnectedState) {
+            removeDisconnectedSocket(socketPtr);
         }
     }
 }
@@ -393,11 +435,12 @@ void SocketApi::slotNewConnection()
 void SocketApi::onLostConnection()
 {
     qCInfo(lcSocketApi) << "Lost connection " << sender();
-    sender()->deleteLater();
-
-    auto socket = qobject_cast<QIODevice *>(sender());
+    auto *const socket = qobject_cast<QIODevice *>(sender());
     ASSERT(socket);
-    _listeners.remove(socket);
+    if (socket && socket->bytesAvailable() > 0) {
+        readFromSocket(socket);
+    }
+    removeDisconnectedSocket(socket);
 }
 
 void SocketApi::slotSocketDestroyed(QObject *obj)
@@ -408,8 +451,19 @@ void SocketApi::slotSocketDestroyed(QObject *obj)
 
 void SocketApi::slotReadSocket()
 {
-    auto *socket = qobject_cast<QIODevice *>(sender());
+    auto *const socket = qobject_cast<QIODevice *>(sender());
     ASSERT(socket);
+    if (!socket) {
+        return;
+    }
+    readFromSocket(socket);
+}
+
+void SocketApi::readFromSocket(QIODevice *socket)
+{
+    if (!socket) {
+        return;
+    }
 
     // Find the SocketListener
     //
@@ -419,7 +473,8 @@ void SocketApi::slotReadSocket()
     // a SocketListener that doesn't send any messages.
     static auto invalidListener = QSharedPointer<SocketListener>::create(nullptr);
     const auto listener = _listeners.value(socket, invalidListener);
-    while (socket->canReadLine()) {
+    const auto socketPtr = QPointer<QIODevice>{socket};
+    while (socketPtr && socketPtr->canReadLine()) {
         // Make sure to normalize the input from the socket to
         // make sure that the path will match, especially on OS X.
         const QString line = QString::fromUtf8(socket->readLine().trimmed()).normalized(QString::NormalizationForm_C);
@@ -511,9 +566,17 @@ void SocketApi::slotRegisterPath(const QString &alias)
     if (f) {
         const QString path = removeTrailingSlash(f->path());
         const QString message = buildRegisterPathMessage(path);
-        for (const auto &listener : std::as_const(_listeners)) {
+        const auto listeners = _listeners.values();
+        for (const auto &listener : listeners) {
+            if (auto *const localSocket = qobject_cast<QLocalSocket *>(listener->socket); localSocket && localSocket->state() != QLocalSocket::ConnectedState) {
+                removeDisconnectedSocket(localSocket);
+                continue;
+            }
             qCInfo(lcSocketApi) << "Trying to send SocketAPI Register Path Message -->" << message << "to" << listener->socket;
             listener->sendMessage(message);
+            if (auto *const postSocket = qobject_cast<QLocalSocket *>(listener->socket); postSocket && postSocket->state() != QLocalSocket::ConnectedState) {
+                removeDisconnectedSocket(postSocket);
+            }
         }
 
 #if defined(Q_OS_MACOS)
@@ -608,8 +671,16 @@ void SocketApi::slotUpdateFolderView(Folder *f)
 
 void SocketApi::broadcastMessage(const QString &msg, bool doWait)
 {
-    for (const auto &listener : std::as_const(_listeners)) {
+    const auto listeners = _listeners.values();
+    for (const auto &listener : listeners) {
+        if (auto *const localSocket = qobject_cast<QLocalSocket *>(listener->socket); localSocket && localSocket->state() != QLocalSocket::ConnectedState) {
+            removeDisconnectedSocket(localSocket);
+            continue;
+        }
         listener->sendMessage(msg, doWait);
+        if (auto *const postSocket = qobject_cast<QLocalSocket *>(listener->socket); postSocket && postSocket->state() != QLocalSocket::ConnectedState) {
+            removeDisconnectedSocket(postSocket);
+        }
     }
 }
 

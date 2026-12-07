@@ -21,54 +21,69 @@
 
 using namespace std;
 
-#define PIPE_TIMEOUT  5*1000 //ms
+namespace
+{
+constexpr auto contextMenuPipeWaitTimeoutMs = DWORD{250};
+constexpr auto sendRequestPipeWaitTimeoutMs = DWORD{1000};
+constexpr auto pollSleepIntervalMs = DWORD{50};
+constexpr auto noReplyMaxPollIterations = 20;
+constexpr auto replyMaxPollIterations = 200;
+}
 
 NCClientInterface::ContextMenuInfo NCClientInterface::FetchInfo(const std::wstring &files)
 {
-    auto pipename = CommunicationSocket::DefaultPipePath();
+    return FetchInfo(files, CommunicationSocket::DefaultPipePath());
+}
 
-    CommunicationSocket socket;
-    if (!WaitNamedPipe(pipename.data(), PIPE_TIMEOUT)) {
+NCClientInterface::ContextMenuInfo NCClientInterface::FetchInfo(const std::wstring &files, const std::wstring &pipeName)
+{
+    auto socket = CommunicationSocket{};
+    if (!WaitNamedPipe(pipeName.data(), contextMenuPipeWaitTimeoutMs)) {
         return {};
     }
-    if (!socket.Connect(pipename)) {
+    if (!socket.Connect(pipeName)) {
         return {};
     }
-    socket.SendMsg(L"GET_STRINGS:CONTEXT_MENU_TITLE\n");
-    socket.SendMsg((L"GET_MENU_ITEMS:" + files + L"\n").data());
+    if (!socket.SendMsg(L"GET_STRINGS:CONTEXT_MENU_TITLE\n") || !socket.SendMsg((L"GET_MENU_ITEMS:" + files + L"\n").data())) {
+        return {};
+    }
 
-    ContextMenuInfo info;
-    std::wstring response;
-    int sleptCount = 0;
-    constexpr auto noReplyTimeout = 20;
-    constexpr auto replyTimeout = 200;
-    bool receivedReplyFromDesktopClient = false;
-    while ((!receivedReplyFromDesktopClient && sleptCount < noReplyTimeout) || (receivedReplyFromDesktopClient && sleptCount < replyTimeout)) {
+    auto info = ContextMenuInfo{};
+    auto response = std::wstring{};
+    auto sleptCount = 0;
+    auto receivedReplyFromDesktopClient = false;
+    while (socket.IsConnected()
+           && ((!receivedReplyFromDesktopClient && sleptCount < noReplyMaxPollIterations)
+               || (receivedReplyFromDesktopClient && sleptCount < replyMaxPollIterations))) {
         if (socket.ReadLine(&response)) {
             if (StringUtil::begins_with(response, wstring(L"REGISTER_PATH:"))) {
                 wstring responsePath = response.substr(14); // length of REGISTER_PATH
                 info.watchedDirectories.push_back(responsePath);
-            }
-            else if (StringUtil::begins_with(response, wstring(L"STRING:"))) {
+            } else if (StringUtil::begins_with(response, wstring(L"STRING:"))) {
                 wstring stringName, stringValue;
-                if (!StringUtil::extractChunks(response, stringName, stringValue))
+                if (!StringUtil::extractChunks(response, stringName, stringValue)) {
                     continue;
-                if (stringName == L"CONTEXT_MENU_TITLE")
+                }
+                if (stringName == L"CONTEXT_MENU_TITLE") {
                     info.contextMenuTitle = move(stringValue);
+                }
             } else if (StringUtil::begins_with(response, wstring(L"MENU_ITEM:"))) {
                 wstring commandName, flags, title;
-                if (!StringUtil::extractChunks(response, commandName, flags, title))
+                if (!StringUtil::extractChunks(response, commandName, flags, title)) {
                     continue;
-                info.menuItems.push_back({ commandName, flags, title });
+                }
+                info.menuItems.push_back({commandName, flags, title});
             } else if (StringUtil::begins_with(response, wstring(L"GET_MENU_ITEMS:BEGIN"))) {
                 receivedReplyFromDesktopClient = true;
                 continue;
             } else if (StringUtil::begins_with(response, wstring(L"GET_MENU_ITEMS:END"))) {
                 break; // Stop once we completely received the last sent request
             }
-        }
-        else {
-            Sleep(50);
+        } else {
+            if (!socket.IsConnected()) {
+                break;
+            }
+            Sleep(pollSleepIntervalMs);
             ++sleptCount;
         }
     }
@@ -77,13 +92,16 @@ NCClientInterface::ContextMenuInfo NCClientInterface::FetchInfo(const std::wstri
 
 void NCClientInterface::SendRequest(const wchar_t *verb, const std::wstring &path)
 {
-    auto pipename = CommunicationSocket::DefaultPipePath();
+    SendRequest(verb, path, CommunicationSocket::DefaultPipePath());
+}
 
-    CommunicationSocket socket;
-    if (!WaitNamedPipe(pipename.data(), PIPE_TIMEOUT)) {
+void NCClientInterface::SendRequest(const wchar_t *verb, const std::wstring &path, const std::wstring &pipeName)
+{
+    auto socket = CommunicationSocket{};
+    if (!WaitNamedPipe(pipeName.data(), sendRequestPipeWaitTimeoutMs)) {
         return;
     }
-    if (!socket.Connect(pipename)) {
+    if (!socket.Connect(pipeName)) {
         return;
     }
 

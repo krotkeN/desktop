@@ -32,7 +32,9 @@ public:
         std::vector<MenuItem> menuItems;
     };
     static ContextMenuInfo FetchInfo(const std::wstring &files);
+    static ContextMenuInfo FetchInfo(const std::wstring &files, const std::wstring &pipeName);
     static void SendRequest(const wchar_t *verb, const std::wstring &path);
+    static void SendRequest(const wchar_t *verb, const std::wstring &path, const std::wstring &pipeName);
 };
 
 #endif //ABSTRACTSOCKETHANDLER_H

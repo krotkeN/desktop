@@ -21,16 +21,16 @@ using namespace std;
 
 namespace {
 
-std::wstring getUserName() {
-    DWORD  len = DEFAULT_BUFLEN;
-    TCHAR  buf[DEFAULT_BUFLEN];
-    if (GetUserName(buf, &len)) {
-        return std::wstring(&buf[0], len);
-    } else {
-        return std::wstring();
+std::wstring getUserName()
+{
+    auto len = DWORD{DEFAULT_BUFLEN};
+    auto buf = std::array<TCHAR, DEFAULT_BUFLEN>{};
+    if (GetUserName(buf.data(), &len) && len > 0) {
+        const auto nameLen = (buf[len - 1] == L'\0') ? (len - 1) : len;
+        return std::wstring(buf.data(), nameLen);
     }
+    return {};
 }
-
 }
 
 std::wstring CommunicationSocket::DefaultPipePath()
@@ -54,6 +54,7 @@ CommunicationSocket::~CommunicationSocket()
 
 bool CommunicationSocket::Close()
 {
+    _buffer.clear();
     if (_pipe == INVALID_HANDLE_VALUE) {
         return false;
     }
@@ -61,7 +62,6 @@ bool CommunicationSocket::Close()
     _pipe = INVALID_HANDLE_VALUE;
     return true;
 }
-
 
 bool CommunicationSocket::Connect(const std::wstring &pipename)
 {
@@ -76,18 +76,22 @@ bool CommunicationSocket::Connect(const std::wstring &pipename)
 
 bool CommunicationSocket::SendMsg(const wchar_t* message) const
 {
-    auto utf8_msg = StringUtil::toUtf8(message);
-
-    DWORD numBytesWritten = 0;
-    auto result = WriteFile( _pipe, utf8_msg.c_str(), DWORD(utf8_msg.size()), &numBytesWritten, nullptr);
-
-    if (result) {
-        return true;
-    } else {
-        const_cast<CommunicationSocket*>(this)->Close();
-
+    if (_pipe == INVALID_HANDLE_VALUE || !message) {
         return false;
     }
+
+    const auto utf8_msg = StringUtil::toUtf8(message);
+
+    auto numBytesWritten = DWORD{0};
+    const auto expectedBytes = static_cast<DWORD>(utf8_msg.size());
+    const auto result = WriteFile(_pipe, utf8_msg.c_str(), expectedBytes, &numBytesWritten, nullptr);
+
+    if (result && numBytesWritten == expectedBytes) {
+        return true;
+    }
+
+    const_cast<CommunicationSocket *>(this)->Close();
+    return false;
 }
 
 bool CommunicationSocket::ReadLine(wstring* response)
