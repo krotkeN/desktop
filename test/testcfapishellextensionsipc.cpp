@@ -1650,6 +1650,8 @@ private Q_SLOTS:
             mgr->setRequestDeadlineMs(10000);
             mgr->clearCache();
             mgr->setMaxConcurrentRequests(4);
+            mgr->setMaxConcurrentPrefetchRequests(2);
+            mgr->setPrefetchLookahead(4);
         });
 
         const auto fetchFullBlocking = [](const QString &fullPath, const QSize &size = QSize{256, 256}) {
@@ -1689,6 +1691,7 @@ private Q_SLOTS:
         const auto v3Full = QString{fakeFolder.localPath() + v3Rel};
 
         mgr->clearCache();
+        mgr->setPrefetchLookahead(0);
         requestedPreviewFileIds.clear();
         previewHttpStatusByFileId.clear();
         previewRetryAfterByFileId.clear();
@@ -1895,6 +1898,254 @@ private Q_SLOTS:
             QCOMPARE(fetchFullBlocking(secondFull), altBmp);
             QCOMPARE(secondRequestedIds.size(), 2);
         }
+    }
+
+    void testIndexedSiblingPrefetchReservedDemandAndSpeculativeDeadline()
+    {
+        auto *const realFolder = FolderMan::instance()->folderForPath(fakeFolder.localPath());
+        QVERIFY(realFolder);
+        auto *const mgr = _shellExtensionsServer->thumbnailManager();
+        QVERIFY(mgr);
+
+        const auto smallPng = dummyImages.value(dummmyImageNames.at(1));
+        QVERIFY(!smallPng.isEmpty());
+
+        const auto insertRecord = [](Folder *folder,
+                                     const QString &relativePath,
+                                     const QByteArray &fileId,
+                                     const QByteArray &etag,
+                                     ItemType type,
+                                     SyncJournalFileRecord::EncryptionStatus e2ee = SyncJournalFileRecord::EncryptionStatus::NotEncrypted) {
+            auto rec = SyncJournalFileRecord{};
+            rec._path = relativePath.toUtf8();
+            rec._fileId = fileId;
+            rec._etag = etag;
+            rec._type = type;
+            rec._e2eEncryptionStatus = e2ee;
+            return folder->journalDb()->setFileRecord(rec);
+        };
+
+        auto virtualImagePaths = QStringList{};
+        for (auto i = 1; i <= 8; ++i) {
+            const auto relPath = QStringLiteral("A/vfs_prefetch/v%1.png").arg(i, 2, 10, QLatin1Char('0'));
+            const auto numericId = QStringLiteral("000800%1").arg(i, 2, 10, QLatin1Char('0'));
+            QVERIFY(insertRecord(realFolder,
+                                 relPath,
+                                 QByteArray{numericId.toUtf8() + "ocinst"_ba},
+                                 QByteArray{"etag-p-"_ba + QByteArray::number(i)},
+                                 ItemTypeVirtualFile));
+            virtualImagePaths.append(relPath);
+            previewPayloadByFileId.insert(numericId, smallPng);
+        }
+        QVERIFY(insertRecord(realFolder, "A/vfs_prefetch/v02_subdir"_L1, "00080100ocinst"_ba, "etag-sub"_ba, ItemTypeVirtualDirectory));
+        QVERIFY(insertRecord(realFolder, "A/vfs_prefetch/v02_subdir/nested.png"_L1, "00080104ocinst"_ba, "etag-nested"_ba, ItemTypeVirtualFile));
+        QVERIFY(insertRecord(realFolder, "A/vfs_prefetch/v02_hydrated.png"_L1, "00080101ocinst"_ba, "etag-hyd"_ba, ItemTypeFile));
+        QVERIFY(insertRecord(realFolder,
+                             "A/vfs_prefetch/v02_e2ee.png"_L1,
+                             "00080102ocinst"_ba,
+                             "etag-e2e"_ba,
+                             ItemTypeVirtualFile,
+                             SyncJournalFileRecord::EncryptionStatus::EncryptedMigratedV2_0));
+        QVERIFY(insertRecord(realFolder, "A/vfs_prefetch/v02_notes.txt"_L1, "00080103ocinst"_ba, "etag-txt"_ba, ItemTypeVirtualFile));
+        QVERIFY(insertRecord(realFolder, "A/other/demand_now.png"_L1, "00080200ocinst"_ba, "etag-other"_ba, ItemTypeVirtualFile));
+        previewPayloadByFileId.insert("00080200"_L1, smallPng);
+
+        // #1 Indexed listSiblingNeighbors: forward + backward, skips nested subdir children, stops early on false.
+        {
+            auto forwardSeen = QStringList{};
+            QVERIFY(realFolder->journalDb()->listSiblingNeighbors("A/vfs_prefetch"_ba,
+                                                                  "A/vfs_prefetch/v02.png"_ba,
+                                                                  /*forward=*/true,
+                                                                  32,
+                                                                  [&forwardSeen](const SyncJournalFileRecord &rec) {
+                                                                      forwardSeen.append(rec.path());
+                                                                      return forwardSeen.size() < 6;
+                                                                  }));
+            QVERIFY(!forwardSeen.contains("A/vfs_prefetch/v02_subdir/nested.png"_L1));
+            QVERIFY(forwardSeen.contains("A/vfs_prefetch/v03.png"_L1));
+
+            auto backwardSeen = QStringList{};
+            QVERIFY(realFolder->journalDb()->listSiblingNeighbors("A/vfs_prefetch"_ba,
+                                                                  "A/vfs_prefetch/v05.png"_ba,
+                                                                  /*forward=*/false,
+                                                                  32,
+                                                                  [&backwardSeen](const SyncJournalFileRecord &rec) {
+                                                                      backwardSeen.append(rec.path());
+                                                                      return backwardSeen.size() < 2;
+                                                                  }));
+            QCOMPARE(backwardSeen, (QStringList{"A/vfs_prefetch/v04.png"_L1, "A/vfs_prefetch/v03.png"_L1}));
+        }
+
+        const auto fetchBlocking = [this](const QString &relativePath) {
+            auto loop = QEventLoop{};
+            auto bytes = QByteArray{};
+            const auto fullPath = QString{fakeFolder.localPath() + relativePath};
+            auto worker = std::thread{[&]() {
+                auto ipc = VfsShellExtensions::ThumbnailProviderIpc{};
+                bytes = ipc.fetchThumbnailForFile(fullPath, QSize{256, 256});
+                QMetaObject::invokeMethod(&loop, &QEventLoop::quit, Qt::QueuedConnection);
+            }};
+            loop.exec();
+            worker.join();
+            return bytes;
+        };
+
+        auto fakeNowMs = qint64{2000000};
+        mgr->setClockForTesting([&fakeNowMs]() {
+            return fakeNowMs;
+        });
+        const auto resetPrefetchTestState = qScopeGuard([this, mgr]() {
+            previewDelayMs = 0;
+            previewPayloadByFileId.clear();
+            mgr->setClockForTesting({});
+            mgr->setRequestDeadlineMs(10000);
+            mgr->clearCache();
+            mgr->setMaxConcurrentRequests(4);
+            mgr->setMaxConcurrentPrefetchRequests(2);
+            mgr->setPrefetchLookahead(4);
+        });
+
+        mgr->clearCache();
+        mgr->setMaxConcurrentRequests(4);
+        mgr->setMaxConcurrentPrefetchRequests(2);
+        mgr->setPrefetchLookahead(3);
+        requestedPreviewFileIds.clear();
+        previewDelayMs = 0;
+
+        // #2 Single-file lookup and non-sequential stride jump (v01 -> v08, stride 7 > 3) must NOT prefetch.
+        QCOMPARE(fetchBlocking(virtualImagePaths.at(0)), smallPng);
+        QCOMPARE(requestedPreviewFileIds, QStringList{"00080001"_L1});
+        fakeNowMs += 100;
+        QCOMPARE(fetchBlocking(virtualImagePaths.at(7)), smallPng);
+        QCOMPARE(requestedPreviewFileIds, (QStringList{"00080001"_L1, "00080008"_L1}));
+
+        // #3 Sequential browsing starts max 2 concurrent prefetches, skips non-eligible entries,
+        // and immediately runs an injected unrelated demand request in a reserved slot while both prefetches are active!
+        mgr->clearCache();
+        requestedPreviewFileIds.clear();
+        previewDelayMs = 50;
+        QCOMPARE(fetchBlocking(virtualImagePaths.at(0)), smallPng);
+        fakeNowMs += 100;
+
+        previewDelayMs = 600;
+        activePreviewCount = 0;
+        peakPreviewCount = 0;
+        {
+            auto demandV2 = QLocalSocket{};
+            auto demandOther = QLocalSocket{};
+            demandV2.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            demandOther.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            QTRY_COMPARE_WITH_TIMEOUT(demandV2.state(), QLocalSocket::ConnectedState, 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(demandOther.state(), QLocalSocket::ConnectedState, 2000);
+
+            const auto reqV2 = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+                {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
+                 QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, QString{fakeFolder.localPath() + virtualImagePaths.at(1)}},
+                             {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 256}, {"height"_L1, 256}}}}}});
+            const auto reqOther = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+                {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
+                 QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, QString{fakeFolder.localPath() + "A/other/demand_now.png"_L1}},
+                             {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 256}, {"height"_L1, 256}}}}}});
+
+            QCOMPARE(demandV2.write(reqV2), reqV2.size());
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 3, 2000);
+            QVERIFY(!requestedPreviewFileIds.contains("00080005"_L1));
+
+            QCOMPARE(demandOther.write(reqOther), reqOther.size());
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 4, 2000);
+            QVERIFY(requestedPreviewFileIds.contains("00080200"_L1));
+
+            QTRY_VERIFY_WITH_TIMEOUT(demandV2.bytesAvailable() > 0, 2000);
+            QTRY_VERIFY_WITH_TIMEOUT(demandOther.bytesAvailable() > 0, 2000);
+            demandV2.disconnectFromServer();
+            demandOther.disconnectFromServer();
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 0, 3000);
+        }
+
+        QVERIFY(!requestedPreviewFileIds.contains("00080100"_L1)); // subdir
+        QVERIFY(!requestedPreviewFileIds.contains("00080104"_L1)); // nested file inside subdir
+        QVERIFY(!requestedPreviewFileIds.contains("00080101"_L1)); // hydrated
+        QVERIFY(!requestedPreviewFileIds.contains("00080102"_L1)); // E2EE
+        QVERIFY(!requestedPreviewFileIds.contains("00080103"_L1)); // .txt
+
+        // #4 Speculative prefetch jobs must enforce an absolute deadline and abort slow-drip responses.
+        mgr->clearCache();
+        mgr->setRequestDeadlineMs(150);
+        mgr->setPrefetchLookahead(2);
+        requestedPreviewFileIds.clear();
+        abortedPreviewCount = 0;
+        previewDelayMs = 20;
+        QCOMPARE(fetchBlocking(virtualImagePaths.at(0)), smallPng);
+        fakeNowMs += 100;
+        previewDelayMs = 2000;
+        {
+            auto demandV2 = QLocalSocket{};
+            demandV2.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            QTRY_COMPARE_WITH_TIMEOUT(demandV2.state(), QLocalSocket::ConnectedState, 2000);
+            const auto reqV2 = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+                {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
+                 QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, QString{fakeFolder.localPath() + virtualImagePaths.at(1)}},
+                             {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 256}, {"height"_L1, 256}}}}}});
+            QCOMPARE(demandV2.write(reqV2), reqV2.size());
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 3, 2000);
+            // All 3 (1 demand + 2 speculative prefetches) must abort cleanly on their 150 ms absolute deadlines.
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 0, 1000);
+            QVERIFY(abortedPreviewCount >= 3);
+            demandV2.disconnectFromServer();
+        }
+        mgr->setRequestDeadlineMs(10000);
+
+        // #5 Sequential 12-item benchmark using production defaults (maxConcurrent=4, maxPrefetch=2).
+        constexpr auto itemCount = 12;
+        constexpr auto simulatedRttMs = 120;
+        auto benchPaths = QStringList{};
+        for (auto i = 1; i <= itemCount; ++i) {
+            const auto relPath = QStringLiteral("A/bench/img_%1.png").arg(i, 2, 10, QLatin1Char('0'));
+            const auto numericId = QStringLiteral("000700%1").arg(i, 2, 10, QLatin1Char('0'));
+            QVERIFY(insertRecord(realFolder,
+                                 relPath,
+                                 QByteArray{numericId.toUtf8() + "ocinst"_ba},
+                                 QByteArray{"etag-b-"_ba + QByteArray::number(i)},
+                                 ItemTypeVirtualFile));
+            benchPaths.append(relPath);
+            previewPayloadByFileId.insert(numericId, smallPng);
+        }
+
+        mgr->setClockForTesting({});
+        const auto runWalk = [&](int lookahead) -> std::tuple<qint64, int, int> {
+            mgr->clearCache();
+            mgr->setMaxConcurrentRequests(4);
+            mgr->setMaxConcurrentPrefetchRequests(2);
+            mgr->setPrefetchLookahead(lookahead);
+            requestedPreviewFileIds.clear();
+            previewDelayMs = simulatedRttMs;
+            activePreviewCount = 0;
+
+            auto timer = QElapsedTimer{};
+            timer.start();
+            auto matched = 0;
+            for (const auto &rel : benchPaths) {
+                if (fetchBlocking(rel) == smallPng) {
+                    ++matched;
+                }
+            }
+            return {timer.elapsed(), requestedPreviewFileIds.size(), matched};
+        };
+
+        const auto [serialMs, serialReqs, serialMatched] = runWalk(0);
+        QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 0, 3000);
+        const auto [prefetchMs, prefetchReqs, prefetchMatched] = runWalk(4);
+        QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 0, 3000);
+
+        qInfo() << "Sequential VFS thumbnail benchmark (12 items, 120ms RTT, maxPrefetch=2):"
+                << "lookahead=0:" << serialMs << "ms (" << serialReqs << "requests),"
+                << "lookahead=4:" << prefetchMs << "ms (" << prefetchReqs << "requests)";
+
+        QCOMPARE(serialMatched, itemCount);
+        QCOMPARE(prefetchMatched, itemCount);
+        QCOMPARE(serialReqs, itemCount);
+        QCOMPARE(prefetchReqs, itemCount);
+        QVERIFY2(prefetchMs < serialMs, "Bounded sibling prefetch must reduce total sequential directory latency");
     }
 
     void cleanupTestCase()

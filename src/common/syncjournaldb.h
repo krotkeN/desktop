@@ -60,6 +60,16 @@ public:
     [[nodiscard]] bool getFileRecordsByFileId(const QByteArray &fileId, const std::function<void(const SyncJournalFileRecord &)> &rowCallback);
     [[nodiscard]] bool getFilesBelowPath(const QByteArray &path, const std::function<void(const SyncJournalFileRecord&)> &rowCallback);
     [[nodiscard]] bool listFilesInPath(const QByteArray &path, const std::function<void(const SyncJournalFileRecord&)> &rowCallback);
+    /**
+     * Scans up to maxScanRows direct-child neighbors of anchorPath inside directoryPath
+     * using the metadata_path B-Tree index without temporary sorting.
+     * Return false from rowCallback to stop scanning early.
+     */
+    [[nodiscard]] bool listSiblingNeighbors(const QByteArray &directoryPath,
+                                            const QByteArray &anchorPath,
+                                            bool forward,
+                                            qsizetype maxScanRows,
+                                            const std::function<bool(const SyncJournalFileRecord &)> &rowCallback);
     [[nodiscard]] Result<void, QString> setFileRecord(const SyncJournalFileRecord &record);
     [[nodiscard]] bool getRootE2eFolderRecord(const QString &remoteFolderPath, SyncJournalFileRecord *rec);
     [[nodiscard]] bool listAllE2eeFoldersWithEncryptionStatusLessThan(const int status, const std::function<void(const SyncJournalFileRecord &)> &rowCallback);

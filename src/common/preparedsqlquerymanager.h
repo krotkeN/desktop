@@ -6,18 +6,22 @@
 
 #pragma once
 
+#include "common/asserts.h"
 #include "ocsynclib.h"
 #include "ownsql.h"
-#include "common/asserts.h"
 
-namespace OCC {
+namespace OCC
+{
 
 class OCSYNC_EXPORT PreparedSqlQuery
 {
 public:
     ~PreparedSqlQuery();
 
-    explicit operator bool() const { return _ok; }
+    explicit operator bool() const
+    {
+        return _ok;
+    }
 
     SqlQuery *operator->() const
     {
@@ -99,8 +103,10 @@ public:
         FolderUpdateInvalidEncryptionStatus,
         FileUpdateInvalidEncryptionStatus,
         HasFileIdQuery,
+        ListSiblingNeighborsAscQuery,
+        ListSiblingNeighborsDescQuery,
 
-        PreparedQueryCount
+        PreparedQueryCount,
     };
     PreparedSqlQueryManager() = default;
     /**

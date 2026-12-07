@@ -29,24 +29,41 @@ namespace
 Q_LOGGING_CATEGORY(lcShellThumbMgr, "nextcloud.gui.shellextensions.thumbnails", QtInfoMsg)
 
 constexpr auto defaultMaxConcurrentRequests = 4;
+constexpr auto defaultMaxConcurrentPrefetchRequests = 2;
 constexpr auto defaultMaxPendingDemandRequests = 64;
 constexpr auto maxCoalescedWaitersPerKey = 32;
 constexpr auto maxThumbnailDimension = 2048;
 constexpr auto defaultMaxResponseBytes = qint64{4} * 1024 * 1024;
 constexpr auto defaultRequestDeadlineMs = qint64{10000};
 constexpr auto thumbnailNetworkInactivityTimeoutMs = qint64{10000};
+constexpr auto defaultPrefetchLookahead = 4;
 constexpr auto thumbnailCacheMaxBytes = qsizetype{16} * 1024 * 1024;
 constexpr auto thumbnailCacheTtlMs = qint64{5} * 60 * 1000;
 constexpr auto thumbnailNegativeCacheTtlMs = qint64{60} * 1000;
 constexpr auto thumbnailNegativeCacheEntryCost = qsizetype{256};
+constexpr auto directoryBrowsingWindowMs = qint64{5000};
+constexpr auto maxNeighborScanRows = qsizetype{64};
+constexpr auto maxSequentialStrideForPrefetch = qsizetype{3};
 constexpr auto defaultBackoffMs = qint64{60} * 1000;
 constexpr auto minBackoffMs = qint64{15} * 1000;
 constexpr auto maxRetryAfterMs = qint64{60} * 60 * 1000; // 1 hour ceiling to prevent overflow
 constexpr auto davMinPaddedFileIdDigits = 8;
+constexpr auto maxConsecutiveFailuresForBackoff = 4;
 
 qint64 steadyClockNowMs()
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+QString parentDirectoryPath(const QString &relativePath)
+{
+    const auto lastSlash = relativePath.lastIndexOf('/'_L1);
+    return lastSlash > 0 ? relativePath.left(lastSlash) : QString{};
+}
+
+QString makeDirectoryKey(const QString &accountId, const QString &folderAlias, const QString &directoryPath)
+{
+    return accountId + '\0'_L1 + folderAlias + '\0'_L1 + directoryPath;
 }
 }
 
@@ -58,7 +75,9 @@ ShellThumbnailManager::ShellThumbnailManager(QObject *parent)
     , _clockFn(steadyClockNowMs)
     , _cache(thumbnailCacheMaxBytes)
     , _maxConcurrentRequests(defaultMaxConcurrentRequests)
+    , _maxConcurrentPrefetchRequests(defaultMaxConcurrentPrefetchRequests)
     , _maxPendingDemandRequests(defaultMaxPendingDemandRequests)
+    , _prefetchLookahead(defaultPrefetchLookahead)
     , _maxResponseBytes(defaultMaxResponseBytes)
     , _requestDeadlineMs(defaultRequestDeadlineMs)
 {
@@ -176,6 +195,9 @@ void ShellThumbnailManager::connectLifecycleSignals()
                     removedFolders.insert(it.key().folderAlias);
                 }
             }
+            if (!_lastDirectory.folderAlias.isEmpty() && !folders.contains(_lastDirectory.folderAlias)) {
+                removedFolders.insert(_lastDirectory.folderAlias);
+            }
             for (const auto &alias : removedFolders) {
                 evictForFolder(alias);
             }
@@ -207,6 +229,11 @@ void ShellThumbnailManager::setMaxConcurrentRequests(int maxConcurrent)
     _maxConcurrentRequests = qMax(1, maxConcurrent);
 }
 
+void ShellThumbnailManager::setMaxConcurrentPrefetchRequests(int maxConcurrentPrefetch)
+{
+    _maxConcurrentPrefetchRequests = qMax(0, maxConcurrentPrefetch);
+}
+
 void ShellThumbnailManager::setMaxPendingDemandRequests(int maxPending)
 {
     _maxPendingDemandRequests = qMax(1, maxPending);
@@ -222,6 +249,14 @@ void ShellThumbnailManager::setRequestDeadlineMs(qint64 deadlineMs)
     _requestDeadlineMs = qMax<qint64>(50, deadlineMs);
 }
 
+void ShellThumbnailManager::setPrefetchLookahead(int lookahead)
+{
+    _prefetchLookahead = qMax(0, lookahead);
+    if (_prefetchLookahead == 0) {
+        dropQueuedPrefetches();
+    }
+}
+
 void ShellThumbnailManager::setClockForTesting(ClockFn clockFn)
 {
     _clockFn = clockFn ? std::move(clockFn) : ClockFn{steadyClockNowMs};
@@ -231,6 +266,8 @@ void ShellThumbnailManager::clearCache()
 {
     _cache.clear();
     _accountThrottle.clear();
+    _lastDirectory = {};
+    dropQueuedPrefetches();
 }
 
 void ShellThumbnailManager::shutdown()
@@ -253,6 +290,7 @@ void ShellThumbnailManager::shutdown()
     }
     _cache.clear();
     _accountThrottle.clear();
+    _lastDirectory = {};
 }
 
 void ShellThumbnailManager::evictForAccount(const QString &accountId, bool clearThrottle)
@@ -271,6 +309,10 @@ void ShellThumbnailManager::evictForAccount(const QString &accountId, bool clear
 
     if (clearThrottle) {
         _accountThrottle.remove(accountId);
+    }
+
+    if (_lastDirectory.accountId == accountId) {
+        _lastDirectory = {};
     }
 
     auto canceledWaiters = QList<DemandWaiter>{};
@@ -322,6 +364,10 @@ void ShellThumbnailManager::evictForFolder(const QString &folderAlias)
         if (key.folderAlias == folderAlias) {
             _cache.remove(key);
         }
+    }
+
+    if (_lastDirectory.folderAlias == folderAlias) {
+        _lastDirectory = {};
     }
 
     auto canceledWaiters = QList<DemandWaiter>{};
@@ -408,6 +454,8 @@ void ShellThumbnailManager::requestThumbnail(QLocalSocket *socket,
             if (onComplete) {
                 onComplete(dataCopy);
             }
+            maybeScheduleSiblingPrefetch(folder, accountId, record, size);
+            drainQueue();
             return;
         }
         _cache.remove(key);
@@ -422,11 +470,18 @@ void ShellThumbnailManager::requestThumbnail(QLocalSocket *socket,
         return;
     }
 
-    enqueueDemandRequest(socket, key, record.path(), std::move(onComplete));
+    const auto canonicalPath = record.path();
+    const auto directoryKey = makeDirectoryKey(accountId, folder->alias(), parentDirectoryPath(canonicalPath));
+    enqueueDemandRequest(socket, key, canonicalPath, directoryKey, std::move(onComplete));
+    maybeScheduleSiblingPrefetch(folder, accountId, record, size);
     drainQueue();
 }
 
-void ShellThumbnailManager::enqueueDemandRequest(QLocalSocket *socket, const ThumbnailCacheKey &key, const QString &relativePath, CompletionCallback onComplete)
+void ShellThumbnailManager::enqueueDemandRequest(QLocalSocket *socket,
+                                                 const ThumbnailCacheKey &key,
+                                                 const QString &relativePath,
+                                                 const QString &directoryKey,
+                                                 CompletionCallback onComplete)
 {
     const auto socketPtr = QPointer<QLocalSocket>{socket};
     const auto deadlineMs = nowMs() + _requestDeadlineMs;
@@ -441,12 +496,20 @@ void ShellThumbnailManager::enqueueDemandRequest(QLocalSocket *socket, const Thu
         attachWaiterLifecycleHandlers(socket, key, deadlineMs);
         activeIt->waiters.append(DemandWaiter{socketPtr, std::move(onComplete), deadlineMs});
         activeIt->isDemand = true;
+        if (activeIt->speculativeDeadlineTimer) {
+            activeIt->speculativeDeadlineTimer->stop();
+        }
         return;
     }
 
     const auto existingIt = std::find_if(_pendingQueue.begin(), _pendingQueue.end(), [&key](const PendingRequest &entry) {
         return entry.key == key;
     });
+
+    auto insertPos = qsizetype{0};
+    while (insertPos < _pendingQueue.size() && _pendingQueue.at(insertPos).isDemand()) {
+        ++insertPos;
+    }
 
     if (existingIt != _pendingQueue.end()) {
         if (existingIt->waiters.size() >= maxCoalescedWaitersPerKey) {
@@ -455,16 +518,27 @@ void ShellThumbnailManager::enqueueDemandRequest(QLocalSocket *socket, const Thu
             }
             return;
         }
+        const auto existingIndex = static_cast<qsizetype>(std::distance(_pendingQueue.begin(), existingIt));
+        const auto wasDemand = existingIt->isDemand();
         attachWaiterLifecycleHandlers(socket, key, deadlineMs);
         existingIt->waiters.append(DemandWaiter{socketPtr, std::move(onComplete), deadlineMs});
+        if (!wasDemand && existingIndex > insertPos) {
+            auto promoted = std::move(*existingIt);
+            _pendingQueue.removeAt(existingIndex);
+            _pendingQueue.insert(insertPos, std::move(promoted));
+        }
         return;
     }
 
-    if (_pendingQueue.size() >= _maxPendingDemandRequests) {
+    if (insertPos >= _maxPendingDemandRequests) {
         pruneDeadDemandWaiters();
+        insertPos = 0;
+        while (insertPos < _pendingQueue.size() && _pendingQueue.at(insertPos).isDemand()) {
+            ++insertPos;
+        }
     }
 
-    if (_pendingQueue.size() >= _maxPendingDemandRequests) {
+    if (insertPos >= _maxPendingDemandRequests) {
         qCWarning(lcShellThumbMgr) << "Thumbnail demand queue limit reached; rejecting request for" << relativePath;
         if (onComplete) {
             onComplete({});
@@ -473,7 +547,7 @@ void ShellThumbnailManager::enqueueDemandRequest(QLocalSocket *socket, const Thu
     }
 
     attachWaiterLifecycleHandlers(socket, key, deadlineMs);
-    _pendingQueue.append(PendingRequest{key, relativePath, {DemandWaiter{socketPtr, std::move(onComplete), deadlineMs}}});
+    _pendingQueue.insert(insertPos, PendingRequest{key, relativePath, directoryKey, {DemandWaiter{socketPtr, std::move(onComplete), deadlineMs}}});
 }
 
 void ShellThumbnailManager::attachWaiterLifecycleHandlers(QLocalSocket *socket, const ThumbnailCacheKey &key, qint64 deadlineMs)
@@ -540,22 +614,211 @@ void ShellThumbnailManager::removeWaiter(const QPointer<QLocalSocket> &socketPtr
     }
 }
 
-void ShellThumbnailManager::applyAccountThrottle(const QString &accountId, int httpStatus, const QByteArray &retryAfterHeader)
+void ShellThumbnailManager::maybeScheduleSiblingPrefetch(const Folder *folder, const QString &accountId, const SyncJournalFileRecord &record, const QSize &size)
 {
-    if (httpStatus != 429 && httpStatus != 503) {
+    if (!folder || _prefetchLookahead <= 0 || _maxConcurrentPrefetchRequests <= 0 || !isImageMimePath(record.path())) {
         return;
     }
 
     const auto currentMs = nowMs();
-    const auto backoffMs = parseRetryAfterMs(retryAfterHeader, QDateTime::currentMSecsSinceEpoch(), defaultBackoffMs);
+    if (const auto throttleIt = _accountThrottle.constFind(accountId);
+        throttleIt != _accountThrottle.cend() && (currentMs < throttleIt->prefetchPausedUntilMs || currentMs < throttleIt->requestCooldownUntilMs)) {
+        return;
+    }
+
+    const auto recordPath = record.path();
+    const auto directoryPath = parentDirectoryPath(recordPath);
+    const auto folderAlias = folder->alias();
+    const auto sameDirectory = _lastDirectory.accountId == accountId && _lastDirectory.folderAlias == folderAlias
+        && _lastDirectory.directoryPath == directoryPath && (currentMs - _lastDirectory.lastRequestMs) <= directoryBrowsingWindowMs;
+
+    if (!sameDirectory) {
+        dropQueuedPrefetches(accountId, folderAlias);
+        _lastDirectory = LastDirectoryState{accountId, folderAlias, directoryPath, recordPath, currentMs};
+        return;
+    }
+
+    const auto previousFilePath = _lastDirectory.lastFilePath;
+    _lastDirectory.lastFilePath = recordPath;
+    _lastDirectory.lastRequestMs = currentMs;
+
+    if (previousFilePath == recordPath) {
+        return;
+    }
+
+    struct Candidate {
+        QString relativePath;
+        QByteArray numericFileId;
+        QByteArray etag;
+    };
+
+    // Compare UTF-8 bytes so browsing direction matches SQLite BINARY ordering on metadata_path
+    // (including supplementary-plane UTF-8 code points vs high-BMP characters).
+    const auto forward = recordPath.toUtf8() > previousFilePath.toUtf8();
+    auto foundCurrent = false;
+    auto eligibleBeforeCurrent = qsizetype{0};
+    auto candidates = QList<Candidate>{};
+
+    // Single O(log N + K) B-Tree range query on metadata_path (zero temporary sort):
+    // confirms sequential browsing within maxSequentialStrideForPrefetch and gathers up to _prefetchLookahead neighbors.
+    if (!folder->journalDb()->listSiblingNeighbors(
+            directoryPath.toUtf8(),
+            previousFilePath.toUtf8(),
+            forward,
+            maxNeighborScanRows,
+            [this, folder, &recordPath, &foundCurrent, &eligibleBeforeCurrent, &candidates](const SyncJournalFileRecord &sibling) -> bool {
+                if (!sibling.isValid() || sibling.isDirectory() || !sibling.isVirtualFile() || sibling.isE2eEncrypted()) {
+                    return true;
+                }
+                const auto siblingPath = sibling.path();
+                if (!isImageMimePath(siblingPath)) {
+                    return true;
+                }
+
+                if (!foundCurrent) {
+                    if (siblingPath == recordPath) {
+                        foundCurrent = true;
+                        return true;
+                    }
+                    ++eligibleBeforeCurrent;
+                    return eligibleBeforeCurrent < maxSequentialStrideForPrefetch;
+                }
+
+                const auto numericFileId = resolveNumericFileId(folder, sibling);
+                if (!numericFileId.isEmpty()) {
+                    candidates.append(Candidate{siblingPath, numericFileId, sibling._etag});
+                }
+                return candidates.size() < _prefetchLookahead;
+            })) {
+        return;
+    }
+
+    if (!foundCurrent || candidates.isEmpty()) {
+        return;
+    }
+
+    const auto directoryKey = makeDirectoryKey(accountId, folderAlias, directoryPath);
+    auto queuedPrefetchCount = static_cast<qsizetype>(std::count_if(_pendingQueue.cbegin(), _pendingQueue.cend(), [](const PendingRequest &entry) {
+        return !entry.isDemand();
+    }));
+
+    for (const auto &candidate : candidates) {
+        if (queuedPrefetchCount >= _prefetchLookahead) {
+            break;
+        }
+        const auto siblingKey = ThumbnailCacheKey{accountId, folderAlias, candidate.numericFileId, candidate.etag, size};
+        if (isThumbnailCached(siblingKey, currentMs) || isThumbnailQueuedOrActive(siblingKey)) {
+            continue;
+        }
+        _pendingQueue.append(PendingRequest{siblingKey, candidate.relativePath, directoryKey, {}});
+        ++queuedPrefetchCount;
+    }
+}
+
+void ShellThumbnailManager::dropQueuedPrefetches(const QString &accountIdFilter, const QString &folderAliasFilter)
+{
+    _pendingQueue.erase(std::remove_if(_pendingQueue.begin(),
+                                       _pendingQueue.end(),
+                                       [&accountIdFilter, &folderAliasFilter](const PendingRequest &entry) {
+                                           if (entry.isDemand()) {
+                                               return false;
+                                           }
+                                           const auto matchesAccount = accountIdFilter.isEmpty() || entry.key.accountId == accountIdFilter;
+                                           const auto matchesFolder = folderAliasFilter.isEmpty() || entry.key.folderAlias == folderAliasFilter;
+                                           return matchesAccount && matchesFolder;
+                                       }),
+                        _pendingQueue.end());
+}
+
+void ShellThumbnailManager::applyAccountThrottle(const QString &accountId, int httpStatus, const QByteArray &retryAfterHeader)
+{
+    const auto currentMs = nowMs();
     auto &throttle = _accountThrottle[accountId];
-    throttle.requestCooldownUntilMs = qMax(throttle.requestCooldownUntilMs, currentMs + backoffMs);
-    qCInfo(lcShellThumbMgr) << "Applying thumbnail cooldown of" << backoffMs << "ms for account" << accountId << "after HTTP" << httpStatus;
+
+    if (httpStatus == 429 || httpStatus == 503) {
+        const auto backoffMs = parseRetryAfterMs(retryAfterHeader, QDateTime::currentMSecsSinceEpoch(), defaultBackoffMs);
+        throttle.requestCooldownUntilMs = qMax(throttle.requestCooldownUntilMs, currentMs + backoffMs);
+        throttle.prefetchPausedUntilMs = qMax(throttle.prefetchPausedUntilMs, currentMs + backoffMs);
+        dropQueuedPrefetches(accountId);
+        qCInfo(lcShellThumbMgr) << "Applying thumbnail cooldown of" << backoffMs << "ms for account" << accountId << "after HTTP" << httpStatus;
+        return;
+    }
+
+    if (httpStatus == 401 || httpStatus >= 500) {
+        const auto backoffMs = parseRetryAfterMs(retryAfterHeader, QDateTime::currentMSecsSinceEpoch(), defaultBackoffMs);
+        throttle.prefetchPausedUntilMs = qMax(throttle.prefetchPausedUntilMs, currentMs + backoffMs);
+        dropQueuedPrefetches(accountId);
+        qCInfo(lcShellThumbMgr) << "Pausing thumbnail prefetching for" << backoffMs << "ms for account" << accountId << "after HTTP" << httpStatus;
+        return;
+    }
+
+    ++throttle.consecutiveFailures;
+    if (throttle.consecutiveFailures >= maxConsecutiveFailuresForBackoff) {
+        throttle.prefetchPausedUntilMs = qMax(throttle.prefetchPausedUntilMs, currentMs + defaultBackoffMs);
+        dropQueuedPrefetches(accountId);
+        qCInfo(lcShellThumbMgr) << "Pausing thumbnail prefetching for" << defaultBackoffMs << "ms for account" << accountId << "after"
+                                << throttle.consecutiveFailures << "consecutive failures";
+    }
+}
+
+bool ShellThumbnailManager::isThumbnailCached(const ThumbnailCacheKey &key, qint64 currentMs)
+{
+    const auto *const cached = _cache.object(key);
+    if (!cached) {
+        return false;
+    }
+    const auto ttlMs = cached->isNegative ? thumbnailNegativeCacheTtlMs : thumbnailCacheTtlMs;
+    if (currentMs - cached->storedAtMs >= ttlMs) {
+        _cache.remove(key);
+        return false;
+    }
+    return true;
+}
+
+bool ShellThumbnailManager::isThumbnailQueuedOrActive(const ThumbnailCacheKey &key) const
+{
+    if (_activeRequests.contains(key)) {
+        return true;
+    }
+    return std::any_of(_pendingQueue.cbegin(), _pendingQueue.cend(), [&key](const PendingRequest &entry) {
+        return entry.key == key;
+    });
+}
+
+bool ShellThumbnailManager::isImageMimePath(const QString &relativePath) const
+{
+    const auto mime = _mimeDb.mimeTypeForFile(relativePath, QMimeDatabase::MatchExtension);
+    return mime.isValid() && mime.name().startsWith("image/"_L1);
+}
+
+bool ShellThumbnailManager::revalidatePrefetchEntry(const PendingRequest &request, const Folder *folder) const
+{
+    if (!folder || request.relativePath.isEmpty()) {
+        return false;
+    }
+    auto record = SyncJournalFileRecord{};
+    if (!folder->journalDb()->getFileRecord(request.relativePath, &record) || !record.isValid()) {
+        return false;
+    }
+    if (record.isDirectory() || !record.isVirtualFile() || record.isE2eEncrypted()) {
+        return false;
+    }
+    return record._etag == request.key.etag && resolveNumericFileId(folder, record) == request.key.numericFileId;
+}
+
+int ShellThumbnailManager::activePrefetchCount() const
+{
+    return static_cast<int>(std::count_if(_activeRequests.cbegin(), _activeRequests.cend(), [](const ActiveRequest &active) {
+        return !active.isDemand;
+    }));
 }
 
 void ShellThumbnailManager::pruneDeadDemandWaiters()
 {
     for (auto i = _pendingQueue.size() - 1; i >= 0; --i) {
+        if (!_pendingQueue.at(i).isDemand()) {
+            continue;
+        }
         auto &waiters = _pendingQueue[i].waiters;
         waiters.erase(std::remove_if(waiters.begin(),
                                      waiters.end(),
@@ -578,46 +841,69 @@ void ShellThumbnailManager::drainQueue()
     const auto currentMs = nowMs();
 
     while (_activeRequests.size() < _maxConcurrentRequests && !_pendingQueue.isEmpty()) {
+        const auto nextIsDemand = _pendingQueue.first().isDemand();
+        // Reserve capacity for demand requests so demand never stalls behind speculative prefetches.
+        if (!nextIsDemand && activePrefetchCount() >= _maxConcurrentPrefetchRequests) {
+            break;
+        }
+
         auto request = _pendingQueue.takeFirst();
-        auto liveWaiters = QList<DemandWaiter>{};
+        const auto isDemand = request.isDemand();
 
-        for (auto &waiter : request.waiters) {
-            if (!waiter.socket || waiter.socket->state() != QLocalSocket::ConnectedState) {
+        if (isDemand) {
+            auto liveWaiters = QList<DemandWaiter>{};
+            for (auto &waiter : request.waiters) {
+                if (!waiter.socket || waiter.socket->state() != QLocalSocket::ConnectedState) {
+                    continue;
+                }
+                if (waiter.deadlineMs <= currentMs) {
+                    if (waiter.onComplete) {
+                        waiter.onComplete({});
+                    }
+                    continue;
+                }
+                liveWaiters.append(std::move(waiter));
+            }
+            if (liveWaiters.isEmpty()) {
                 continue;
             }
-            if (waiter.deadlineMs <= currentMs) {
-                if (waiter.onComplete) {
-                    waiter.onComplete({});
+            request.waiters = std::move(liveWaiters);
+        }
+
+        if (const auto throttleIt = _accountThrottle.constFind(request.key.accountId); throttleIt != _accountThrottle.cend()) {
+            if (currentMs < throttleIt->requestCooldownUntilMs) {
+                if (isDemand) {
+                    for (const auto &waiter : request.waiters) {
+                        if (waiter.socket && waiter.socket->state() == QLocalSocket::ConnectedState && waiter.onComplete) {
+                            waiter.onComplete({});
+                        }
+                    }
                 }
                 continue;
             }
-            liveWaiters.append(std::move(waiter));
-        }
-
-        if (liveWaiters.isEmpty()) {
-            continue;
-        }
-        request.waiters = std::move(liveWaiters);
-
-        if (const auto throttleIt = _accountThrottle.constFind(request.key.accountId);
-            throttleIt != _accountThrottle.cend() && currentMs < throttleIt->requestCooldownUntilMs) {
-            for (const auto &waiter : request.waiters) {
-                if (waiter.socket && waiter.socket->state() == QLocalSocket::ConnectedState && waiter.onComplete) {
-                    waiter.onComplete({});
-                }
+            if (!isDemand && currentMs < throttleIt->prefetchPausedUntilMs) {
+                continue;
             }
+        }
+
+        if (!isDemand && isThumbnailCached(request.key, currentMs)) {
             continue;
         }
 
         if (const auto activeIt = _activeRequests.find(request.key); activeIt != _activeRequests.end()) {
-            for (auto &waiter : request.waiters) {
-                if (activeIt->waiters.size() < maxCoalescedWaitersPerKey) {
-                    activeIt->waiters.append(std::move(waiter));
-                } else if (waiter.onComplete) {
-                    waiter.onComplete({});
+            if (isDemand) {
+                for (auto &waiter : request.waiters) {
+                    if (activeIt->waiters.size() < maxCoalescedWaitersPerKey) {
+                        activeIt->waiters.append(std::move(waiter));
+                    } else if (waiter.onComplete) {
+                        waiter.onComplete({});
+                    }
+                }
+                activeIt->isDemand = true;
+                if (activeIt->speculativeDeadlineTimer) {
+                    activeIt->speculativeDeadlineTimer->stop();
                 }
             }
-            activeIt->isDemand = true;
             continue;
         }
 
@@ -631,6 +917,10 @@ void ShellThumbnailManager::drainQueue()
             continue;
         }
 
+        if (!isDemand && !revalidatePrefetchEntry(request, folder)) {
+            continue;
+        }
+
         auto queryItems = QUrlQuery{};
         queryItems.addQueryItem("fileId"_L1, QString::fromUtf8(request.key.numericFileId));
         queryItems.addQueryItem("x"_L1, QString::number(request.key.size.width()));
@@ -638,15 +928,35 @@ void ShellThumbnailManager::drainQueue()
         queryItems.addQueryItem("a"_L1, "true"_L1); // Keep aspect ratio
         const auto jobUrl = Utility::concatUrlPath(folder->accountState()->account()->url(), fetchThumbnailPath(), queryItems);
         auto *const job = new BoundedThumbnailJob(folder->accountState()->account(), _maxResponseBytes, this);
-        // Use the transport's own inactivity timeout; individual waiter timers abort the job
-        // only when the last live waiter leaves, so a late coalesced waiter with a longer budget survives.
+        // Use the transport's own inactivity timeout; demand waiters manage independent per-waiter deadlines,
+        // and speculative prefetch jobs get an absolute deadline timer below.
         job->setTimeout(thumbnailNetworkInactivityTimeoutMs);
+
+        auto *speculativeTimer = static_cast<QTimer *>(nullptr);
+        if (!isDemand) {
+            speculativeTimer = new QTimer(job);
+            speculativeTimer->setSingleShot(true);
+            speculativeTimer->setInterval(static_cast<int>(qMin<qint64>(_requestDeadlineMs, std::numeric_limits<int>::max())));
+            connect(speculativeTimer, &QTimer::timeout, job, [job]() {
+                if (auto *const activeReply = job->reply(); activeReply && activeReply->isRunning()) {
+                    activeReply->abort();
+                }
+            });
+            speculativeTimer->start();
+        }
 
         const auto key = request.key;
         const auto requestId = ++_nextRequestId;
         const auto accountGen = _accountGeneration.value(key.accountId);
         const auto folderGen = _folderGeneration.value(key.folderAlias);
-        _activeRequests.insert(key, ActiveRequest{requestId, accountGen, folderGen, QPointer<BoundedThumbnailJob>{job}, std::move(request.waiters), true});
+        _activeRequests.insert(key,
+                               ActiveRequest{requestId,
+                                             accountGen,
+                                             folderGen,
+                                             QPointer<BoundedThumbnailJob>{job},
+                                             QPointer<QTimer>{speculativeTimer},
+                                             std::move(request.waiters),
+                                             isDemand});
 
         connect(job, &QObject::destroyed, this, [this, key, requestId]() {
             if (_isShuttingDown) {
@@ -692,6 +1002,7 @@ void ShellThumbnailManager::drainQueue()
                 && contentType.startsWith("image/"_ba) && !job->responseData().isEmpty();
 
             if (hasValidImage) {
+                _accountThrottle[key.accountId].consecutiveFailures = 0;
                 const auto cacheCost = qMax<qsizetype>(1, job->responseData().size());
                 if (cacheCost <= _cache.maxCost()) {
                     _cache.insert(key, new CachedThumbnail{job->responseData(), completedAtMs, false}, cacheCost);

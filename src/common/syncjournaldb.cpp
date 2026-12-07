@@ -1702,6 +1702,80 @@ bool SyncJournalDb::listFilesInPath(const QByteArray& path,
     return true;
 }
 
+bool SyncJournalDb::listSiblingNeighbors(const QByteArray &directoryPath,
+                                         const QByteArray &anchorPath,
+                                         bool forward,
+                                         qsizetype maxScanRows,
+                                         const std::function<bool(const SyncJournalFileRecord &)> &rowCallback)
+{
+    QMutexLocker locker(&_mutex);
+
+    if (_metadataTableIsEmpty || maxScanRows <= 0) {
+        return true;
+    }
+
+    if (!checkConnect()) {
+        return false;
+    }
+
+    const auto isRoot = directoryPath.isEmpty();
+    const auto dirPrefix = isRoot ? QByteArray{} : QByteArray{directoryPath + '/'};
+    // '/' is 0x2F and '0' is 0x30, so [dirPrefix, directoryPath + '0') bounds all paths under directoryPath.
+    const auto upperBound = isRoot ? QByteArray(1, '\xFF') : QByteArray{directoryPath + '0'};
+
+    const auto query = forward ? _queryManager.get(PreparedSqlQueryManager::ListSiblingNeighborsAscQuery,
+                                                   QByteArrayLiteral(GET_FILE_RECORD_QUERY " WHERE path > ?1 AND path < ?2 ORDER BY path ASC LIMIT ?3"),
+                                                   _db)
+                               : _queryManager.get(PreparedSqlQueryManager::ListSiblingNeighborsDescQuery,
+                                                   QByteArrayLiteral(GET_FILE_RECORD_QUERY " WHERE path >= ?1 AND path < ?2 ORDER BY path DESC LIMIT ?3"),
+                                                   _db);
+    if (!query) {
+        qCWarning(lcDb) << "database error:" << query->error();
+        return false;
+    }
+
+    if (forward) {
+        query->bindValue(1, anchorPath);
+        query->bindValue(2, upperBound);
+    } else {
+        query->bindValue(1, dirPrefix);
+        query->bindValue(2, anchorPath);
+    }
+    query->bindValue(3, static_cast<qint64>(maxScanRows));
+
+    if (!query->exec()) {
+        qCWarning(lcDb) << "database error:" << query->error();
+        return false;
+    }
+
+    Q_FOREVER {
+        auto next = query->next();
+        if (!next.ok) {
+            qCWarning(lcDb) << "database error:" << query->error();
+            return false;
+        }
+
+        if (!next.hasData) {
+            break;
+        }
+
+        SyncJournalFileRecord rec;
+        fillFileRecordFromGetQuery(rec, *query);
+        if (!isRoot && !rec._path.startsWith(dirPrefix)) {
+            continue;
+        }
+        if (rec._path.indexOf('/', dirPrefix.size()) != -1) {
+            continue;
+        }
+        if (!rowCallback(rec)) {
+            query->reset_and_clear_bindings();
+            break;
+        }
+    }
+
+    return true;
+}
+
 int SyncJournalDb::getFileRecordCount()
 {
     QMutexLocker locker(&_mutex);
