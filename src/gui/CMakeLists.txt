@@ -482,6 +482,8 @@ IF( WIN32 )
         boundedthumbnailjob.h
         boundedthumbnailjob.cpp
         shellextensionsserver.cpp
+        shellthumbnailmanager.h
+        shellthumbnailmanager.cpp
         ${CMAKE_SOURCE_DIR}/src/common/shellextensionutils.cpp)
 ENDIF()
 

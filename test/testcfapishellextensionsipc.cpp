@@ -35,11 +35,13 @@
 #include <QPainter>
 #include <QScopeGuard>
 #include <QTemporaryDir>
+#include <QTimeZone>
 #include <QTimer>
 #include <QtTest>
 #include <atomic>
 #include <cstring>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 long dllObjectsCount = 0;
@@ -278,6 +280,8 @@ public:
                         int delayMs,
                         std::function<void()> onDone,
                         std::function<void()> onAbort,
+                        int httpStatus = 200,
+                        QByteArray retryAfter = {},
                         QObject *parent = nullptr)
         : FakeReply(parent)
         , _payload(std::move(payload))
@@ -288,17 +292,32 @@ public:
         setUrl(request.url());
         setOperation(op);
         open(QIODevice::ReadOnly);
-        setHeader(QNetworkRequest::ContentTypeHeader, "image/png"_ba);
-        setAttribute(QNetworkRequest::HttpStatusCodeAttribute, 200);
+        if (httpStatus == 200) {
+            setHeader(QNetworkRequest::ContentTypeHeader, "image/png"_ba);
+        } else {
+            setHeader(QNetworkRequest::ContentTypeHeader, "text/plain"_ba);
+            if (!retryAfter.isEmpty()) {
+                setRawHeader("Retry-After"_ba, retryAfter);
+            }
+        }
+        setAttribute(QNetworkRequest::HttpStatusCodeAttribute, httpStatus);
 
         _timer.setSingleShot(true);
-        connect(&_timer, &QTimer::timeout, this, [this]() {
+        connect(&_timer, &QTimer::timeout, this, [this, httpStatus]() {
             if (_finished) {
                 return;
             }
             _finished = true;
             if (_onDone) {
                 _onDone();
+            }
+            if (httpStatus >= 400) {
+                const auto err = httpStatus == 404 ? QNetworkReply::ContentNotFoundError : QNetworkReply::ProtocolInvalidOperationError;
+                setError(err, QStringLiteral("HTTP %1").arg(httpStatus));
+                setFinished(true);
+                Q_EMIT errorOccurred(err);
+                Q_EMIT finished();
+                return;
             }
             setFinished(true);
             Q_EMIT readyRead();
@@ -392,6 +411,9 @@ class TestCfApiShellExtensionsIPC : public QObject
     QString currentImage;
     QStringList requestedPreviewFileIds;
     QMap<QString, QByteArray> previewPayloadByFileId;
+    QMap<QString, int> previewHttpStatusByFileId;
+    QMap<QString, QByteArray> previewRetryAfterByFileId;
+    int lastPreviewTransferTimeoutMs = 0;
     int previewDelayMs = 0;
     int activePreviewCount = 0;
     int peakPreviewCount = 0;
@@ -495,6 +517,7 @@ private Q_SLOTS:
                     reply = new FakePayloadReply(op, req, {}, nullptr);
                 }
             } else if (path.endsWith(ShellExtensionsServer::getFetchThumbnailPath())) {
+                lastPreviewTransferTimeoutMs = req.transferTimeout();
                 const auto urlQuery = QUrlQuery(req.url());
                 const auto fileId = urlQuery.queryItemValue(QStringLiteral("fileId"));
                 const auto x = urlQuery.queryItemValue(QStringLiteral("x")).toInt();
@@ -512,14 +535,16 @@ private Q_SLOTS:
                         currentImage.clear();
                     }
 
-                    if (previewDelayMs > 0) {
+                    const auto httpStatus = previewHttpStatusByFileId.value(fileId, 200);
+                    const auto retryAfter = previewRetryAfterByFileId.value(fileId);
+                    if (previewDelayMs > 0 || httpStatus != 200) {
                         ++activePreviewCount;
                         peakPreviewCount = qMax(peakPreviewCount, activePreviewCount);
                         reply = new DelayedPreviewReply(
                             op,
                             req,
                             byteArray,
-                            previewDelayMs,
+                            qMax(0, previewDelayMs),
                             [this]() {
                                 --activePreviewCount;
                             },
@@ -527,6 +552,8 @@ private Q_SLOTS:
                                 --activePreviewCount;
                                 ++abortedPreviewCount;
                             },
+                            httpStatus,
+                            retryAfter,
                             nullptr);
                     } else {
                         auto fakePayloadReply = new FakePayloadReply(op, req, byteArray, nullptr);
@@ -857,16 +884,19 @@ private Q_SLOTS:
         constexpr auto replyDelayMs = 600;
         constexpr auto maxAllowedCustomStateMs = 450;
 
+        _shellExtensionsServer->thumbnailManager()->clearCache();
         _shellExtensionsServer->setMaxConcurrentThumbnailRequests(maxConcurrent);
         requestedPreviewFileIds.clear();
         previewPayloadByFileId.clear();
+        previewHttpStatusByFileId.clear();
+        previewRetryAfterByFileId.clear();
         previewPayloadByFileId.insert("00099001"_L1, smallPng);
         previewDelayMs = replyDelayMs;
         activePreviewCount = 0;
         peakPreviewCount = 0;
         abortedPreviewCount = 0;
 
-        // #1 Run 8 concurrent thumbnail workers + 4 concurrent custom-state workers simultaneously.
+        // #1 Run 8 concurrent distinct-key thumbnail workers + 4 concurrent custom-state workers simultaneously.
         {
             auto loop = QEventLoop{};
             auto remaining = std::atomic<int>{totalThumbnailWorkers + totalStateWorkers};
@@ -878,9 +908,9 @@ private Q_SLOTS:
             workers.reserve(totalThumbnailWorkers + totalStateWorkers);
 
             for (auto i = 0; i < totalThumbnailWorkers; ++i) {
-                workers.emplace_back([&]() {
+                workers.emplace_back([&, i]() {
                     auto ipc = VfsShellExtensions::ThumbnailProviderIpc{};
-                    const auto bytes = ipc.fetchThumbnailForFile(fakeFolder.localPath() + sampleImageRel, QSize{256, 256});
+                    const auto bytes = ipc.fetchThumbnailForFile(QString{fakeFolder.localPath() + sampleImageRel}, QSize{256 + i, 256 + i});
                     if (bytes == smallPng) {
                         ++thumbSucceeded;
                     }
@@ -923,6 +953,7 @@ private Q_SLOTS:
 
         // #2 Disconnecting a client while its thumbnail HTTP job is in flight must abort the job and release its slot.
         {
+            _shellExtensionsServer->thumbnailManager()->clearCache();
             _shellExtensionsServer->setMaxConcurrentThumbnailRequests(1);
             previewDelayMs = 5000;
             abortedPreviewCount = 0;
@@ -1248,8 +1279,11 @@ private Q_SLOTS:
             QVERIFY(tightOversized);
         }
 
+        _shellExtensionsServer->thumbnailManager()->clearCache();
         requestedPreviewFileIds.clear();
         previewPayloadByFileId.clear();
+        previewHttpStatusByFileId.clear();
+        previewRetryAfterByFileId.clear();
         previewDelayMs = 0;
         previewPayloadByFileId.insert("00021543"_L1, smallPng);
 
@@ -1262,6 +1296,7 @@ private Q_SLOTS:
         QVERIFY(requestedPreviewFileIds.isEmpty());
 
         // #3 Oversized HTTP response (> maxThumbnailResponseBytes) must be rejected before base64 encoding.
+        _shellExtensionsServer->thumbnailManager()->clearCache();
         const auto largePng = makeLargeNonTrivialPng(320, 320);
         QVERIFY(largePng.size() > 64 * 1024);
         previewPayloadByFileId.insert("00021543"_L1, largePng);
@@ -1271,6 +1306,7 @@ private Q_SLOTS:
 
         // #4 Delayed Windows named-pipe reader with a small 4 KiB Qt read buffer must keep >96 KB
         // unread in the OS pipe during the delay and still receive the full payload intact.
+        _shellExtensionsServer->thumbnailManager()->clearCache();
         {
             auto client = QLocalSocket{};
             client.setReadBufferSize(4096);
@@ -1317,17 +1353,18 @@ private Q_SLOTS:
 
         // #5 Queue admission cap must reject excess queued requests cleanly.
         {
+            _shellExtensionsServer->thumbnailManager()->clearCache();
             _shellExtensionsServer->setMaxConcurrentThumbnailRequests(1);
             _shellExtensionsServer->setMaxPendingThumbnailRequests(1);
             previewPayloadByFileId.insert("00021543"_L1, smallPng);
             previewDelayMs = 2000;
             activePreviewCount = 0;
 
-            auto makeReqPayload = [&]() {
+            auto makeReqPayload = [&](int dim) {
                 const auto reqMsg = QVariantMap{
                     {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
                      QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, QString{fakeFolder.localPath() + sampleImageRel}},
-                                 {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 128}, {"height"_L1, 128}}}}}};
+                                 {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, dim}, {"height"_L1, dim}}}}}};
                 return VfsShellExtensions::Protocol::createJsonMessage(reqMsg);
             };
 
@@ -1341,12 +1378,14 @@ private Q_SLOTS:
             QTRY_COMPARE_WITH_TIMEOUT(c2.state(), QLocalSocket::ConnectedState, 2000);
             QTRY_COMPARE_WITH_TIMEOUT(c3.state(), QLocalSocket::ConnectedState, 2000);
 
-            const auto reqBytes = makeReqPayload();
-            QCOMPARE(c1.write(reqBytes), reqBytes.size());
+            const auto req1 = makeReqPayload(128);
+            const auto req2 = makeReqPayload(129);
+            const auto req3 = makeReqPayload(130);
+            QCOMPARE(c1.write(req1), req1.size());
             QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 1, 2000);
-            QCOMPARE(c2.write(reqBytes), reqBytes.size());
+            QCOMPARE(c2.write(req2), req2.size());
             QTest::qWait(50);
-            QCOMPARE(c3.write(reqBytes), reqBytes.size());
+            QCOMPARE(c3.write(req3), req3.size());
 
             // c3 exceeds maxPending=1 and must receive an immediate empty JSON reply while c1 is still active.
             QTRY_VERIFY_WITH_TIMEOUT(c3.bytesAvailable() > 0, 1500);
@@ -1368,9 +1407,9 @@ private Q_SLOTS:
             queuedClient.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
             QTRY_COMPARE_WITH_TIMEOUT(busyClient.state(), QLocalSocket::ConnectedState, 2000);
             QTRY_COMPARE_WITH_TIMEOUT(queuedClient.state(), QLocalSocket::ConnectedState, 2000);
-            QCOMPARE(busyClient.write(reqBytes), reqBytes.size());
+            QCOMPARE(busyClient.write(req1), req1.size());
             QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 1, 2000);
-            QCOMPARE(queuedClient.write(reqBytes), reqBytes.size());
+            QCOMPARE(queuedClient.write(req2), req2.size());
             QTRY_VERIFY_WITH_TIMEOUT(queuedClient.bytesAvailable() > 0, 800);
             const auto queuedDoc = QJsonDocument::fromJson(queuedClient.readAll()).toVariant().toMap();
             QVERIFY(queuedDoc.value(VfsShellExtensions::Protocol::ThumnailProviderDataKey).toByteArray().isEmpty());
@@ -1535,6 +1574,7 @@ private Q_SLOTS:
             teamRec._lastShareStateFetchedTimestamp = 0;
             QVERIFY(teamFolder->journalDb()->setFileRecord(teamRec));
 
+            _shellExtensionsServer->thumbnailManager()->clearCache();
             _shellExtensionsServer->setMaxConcurrentThumbnailRequests(1);
             previewDelayMs = 5000;
             activePreviewCount = 0;
@@ -1551,16 +1591,20 @@ private Q_SLOTS:
 
             const auto statePayload = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
                 {VfsShellExtensions::Protocol::CustomStateProviderRequestKey, QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, teamFullPath}}}});
-            const auto thumbPayload = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+            const auto thumbPayloadActive = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
                 {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
                  QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, QString{fakeFolder.localPath() + dummmyImageNames.first()}},
                              {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 256}, {"height"_L1, 256}}}}}});
+            const auto thumbPayloadQueued = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+                {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
+                 QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, QString{fakeFolder.localPath() + dummmyImageNames.first()}},
+                             {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 257}, {"height"_L1, 257}}}}}});
 
             QCOMPARE(stateClient.write(statePayload), statePayload.size());
-            QCOMPARE(thumbActive.write(thumbPayload), thumbPayload.size());
+            QCOMPARE(thumbActive.write(thumbPayloadActive), thumbPayloadActive.size());
             QTRY_COMPARE_WITH_TIMEOUT(manualPropfindReplies.size(), 1, 2000);
             QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 1, 2000);
-            QCOMPARE(thumbQueued.write(thumbPayload), thumbPayload.size());
+            QCOMPARE(thumbQueued.write(thumbPayloadQueued), thumbPayloadQueued.size());
             QTest::qWait(50);
 
             // Destroy server while all 3 sockets and both network jobs are still live.
@@ -1571,6 +1615,285 @@ private Q_SLOTS:
             stateClient.abort();
             thumbActive.abort();
             thumbQueued.abort();
+        }
+    }
+
+    void testShellThumbnailManagerCacheCoalescingThrottlingAndEviction()
+    {
+        auto *const realFolder = FolderMan::instance()->folderForPath(fakeFolder.localPath());
+        QVERIFY(realFolder);
+        auto *const mgr = _shellExtensionsServer->thumbnailManager();
+        QVERIFY(mgr);
+
+        const auto smallPng = dummyImages.value(dummmyImageNames.at(1));
+        const auto altBmp = dummyImages.value(dummmyImageNames.at(2));
+        QVERIFY(!smallPng.isEmpty() && !altBmp.isEmpty() && smallPng != altBmp);
+
+        // #1 RFC 9110 Retry-After parsing: delta-seconds (>5 min preserved, overflow safe) and HTTP-date.
+        const auto baseWallMs = QDateTime(QDate(2026, 12, 7), QTime(12, 0, 0), QTimeZone::utc()).toMSecsSinceEpoch();
+        QCOMPARE(ShellThumbnailManager::parseRetryAfterMs("600"_ba, baseWallMs, 60000), qint64{600000});
+        QCOMPARE(ShellThumbnailManager::parseRetryAfterMs("999999999999"_ba, baseWallMs, 60000), qint64{3600000});
+        QCOMPARE(ShellThumbnailManager::parseRetryAfterMs("5"_ba, baseWallMs, 60000), qint64{15000});
+        QCOMPARE(ShellThumbnailManager::parseRetryAfterMs("Mon, 07 Dec 2026 12:07:30 GMT"_ba, baseWallMs, 60000), qint64{450000});
+        QCOMPARE(ShellThumbnailManager::parseRetryAfterMs("invalid"_ba, baseWallMs, 60000), qint64{60000});
+
+        auto fakeNowMs = qint64{1000000};
+        mgr->setClockForTesting([&fakeNowMs]() {
+            return fakeNowMs;
+        });
+        const auto resetManagerState = qScopeGuard([this, mgr]() {
+            previewDelayMs = 0;
+            previewPayloadByFileId.clear();
+            previewHttpStatusByFileId.clear();
+            previewRetryAfterByFileId.clear();
+            mgr->setClockForTesting({});
+            mgr->setRequestDeadlineMs(10000);
+            mgr->clearCache();
+            mgr->setMaxConcurrentRequests(4);
+        });
+
+        const auto fetchFullBlocking = [](const QString &fullPath, const QSize &size = QSize{256, 256}) {
+            auto loop = QEventLoop{};
+            auto bytes = QByteArray{};
+            auto worker = std::thread{[&]() {
+                auto ipc = VfsShellExtensions::ThumbnailProviderIpc{};
+                bytes = ipc.fetchThumbnailForFile(fullPath, size);
+                QMetaObject::invokeMethod(&loop, &QEventLoop::quit, Qt::QueuedConnection);
+            }};
+            loop.exec();
+            worker.join();
+            return bytes;
+        };
+
+        const auto insertRecord = [](Folder *folder, const QString &relativePath, const QByteArray &fileId, const QByteArray &etag, ItemType type) {
+            auto rec = SyncJournalFileRecord{};
+            rec._path = relativePath.toUtf8();
+            rec._fileId = fileId;
+            rec._etag = etag;
+            rec._type = type;
+            return folder->journalDb()->setFileRecord(rec);
+        };
+
+        const auto v1Rel = "A/cache_test/v01.png"_L1;
+        const auto v2Rel = "A/cache_test/v02.png"_L1;
+        const auto v3Rel = "A/cache_test/v03.png"_L1;
+        QVERIFY(insertRecord(realFolder, QString{v1Rel}, "00081001ocinst"_ba, "etag-1"_ba, ItemTypeVirtualFile));
+        QVERIFY(insertRecord(realFolder, QString{v2Rel}, "00081002ocinst"_ba, "etag-2"_ba, ItemTypeVirtualFile));
+        QVERIFY(insertRecord(realFolder, QString{v3Rel}, "00081003ocinst"_ba, "etag-3"_ba, ItemTypeVirtualFile));
+        previewPayloadByFileId.insert("00081001"_L1, smallPng);
+        previewPayloadByFileId.insert("00081002"_L1, smallPng);
+        previewPayloadByFileId.insert("00081003"_L1, smallPng);
+
+        const auto v1Full = QString{fakeFolder.localPath() + v1Rel};
+        const auto v2Full = QString{fakeFolder.localPath() + v2Rel};
+        const auto v3Full = QString{fakeFolder.localPath() + v3Rel};
+
+        mgr->clearCache();
+        requestedPreviewFileIds.clear();
+        previewHttpStatusByFileId.clear();
+        previewRetryAfterByFileId.clear();
+        previewDelayMs = 0;
+
+        // #2 Monotonic TTL, ETag invalidation, 404 negative cache, and 4-way in-flight coalescing.
+        QCOMPARE(fetchFullBlocking(v1Full), smallPng);
+        QCOMPARE(requestedPreviewFileIds, QStringList{"00081001"_L1});
+        fakeNowMs += 4 * 60 * 1000;
+        QCOMPARE(fetchFullBlocking(v1Full), smallPng);
+        QCOMPARE(requestedPreviewFileIds, QStringList{"00081001"_L1});
+        fakeNowMs += 2 * 60 * 1000;
+        QCOMPARE(fetchFullBlocking(v1Full), smallPng);
+        QCOMPARE(requestedPreviewFileIds.size(), 2);
+
+        QVERIFY(insertRecord(realFolder, QString{v1Rel}, "00081001ocinst"_ba, "etag-1-v2"_ba, ItemTypeVirtualFile));
+        QCOMPARE(fetchFullBlocking(v1Full), smallPng);
+        QCOMPARE(requestedPreviewFileIds.size(), 3);
+
+        // 404 negative cache.
+        previewHttpStatusByFileId.insert("00081002"_L1, 404);
+        requestedPreviewFileIds.clear();
+        QVERIFY(fetchFullBlocking(v2Full).isEmpty());
+        QCOMPARE(requestedPreviewFileIds, QStringList{"00081002"_L1});
+        QVERIFY(fetchFullBlocking(v2Full).isEmpty());
+        QCOMPARE(requestedPreviewFileIds, QStringList{"00081002"_L1});
+        previewHttpStatusByFileId.remove("00081002"_L1);
+
+        // 4-way in-flight coalescing + independent per-waiter deadline expiry on a coalesced waiter.
+        mgr->clearCache();
+        requestedPreviewFileIds.clear();
+        previewDelayMs = 400;
+        {
+            mgr->setRequestDeadlineMs(2000);
+            auto cLong = QLocalSocket{};
+            auto cShort = QLocalSocket{};
+            cLong.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            cShort.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            QTRY_COMPARE_WITH_TIMEOUT(cLong.state(), QLocalSocket::ConnectedState, 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(cShort.state(), QLocalSocket::ConnectedState, 2000);
+
+            const auto reqPayload = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+                {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
+                 QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, v1Full},
+                             {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 256}, {"height"_L1, 256}}}}}});
+            QCOMPARE(cLong.write(reqPayload), reqPayload.size());
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 1, 2000);
+
+            // Second waiter joins the exact same in-flight job with a much shorter 100 ms deadline.
+            mgr->setRequestDeadlineMs(100);
+            QCOMPARE(cShort.write(reqPayload), reqPayload.size());
+            QTRY_VERIFY_WITH_TIMEOUT(cShort.bytesAvailable() > 0, 300);
+            const auto shortMap = QJsonDocument::fromJson(cShort.readAll()).toVariant().toMap();
+            QVERIFY(shortMap.value(VfsShellExtensions::Protocol::ThumnailProviderDataKey).toByteArray().isEmpty());
+
+            // Original long-deadline waiter must STILL receive the valid thumbnail from the single HTTP request.
+            QTRY_VERIFY_WITH_TIMEOUT(cLong.bytesAvailable() > 0, 1500);
+            const auto longMap = QJsonDocument::fromJson(cLong.readAll()).toVariant().toMap();
+            QCOMPARE(QByteArray::fromBase64(longMap.value(VfsShellExtensions::Protocol::ThumnailProviderDataKey).toByteArray()), smallPng);
+            QCOMPARE(requestedPreviewFileIds, QStringList{"00081001"_L1});
+            cLong.disconnectFromServer();
+            cShort.disconnectFromServer();
+
+            // Reverse order (short-first, long-second): expiring the initial 150 ms waiter must NOT kill
+            // the shared transport before a second waiter with a 2000 ms budget finishes!
+            mgr->clearCache();
+            requestedPreviewFileIds.clear();
+            previewDelayMs = 450;
+            auto cShortFirst = QLocalSocket{};
+            auto cLongSecond = QLocalSocket{};
+            cShortFirst.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            cLongSecond.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            QTRY_COMPARE_WITH_TIMEOUT(cShortFirst.state(), QLocalSocket::ConnectedState, 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(cLongSecond.state(), QLocalSocket::ConnectedState, 2000);
+
+            mgr->setRequestDeadlineMs(150);
+            lastPreviewTransferTimeoutMs = 0;
+            QCOMPARE(cShortFirst.write(reqPayload), reqPayload.size());
+            QTRY_COMPARE_WITH_TIMEOUT(activePreviewCount, 1, 2000);
+            // Transport inactivity timeout must remain at its own 10 s limit, not shrink to the 150 ms waiter deadline.
+            QCOMPARE(lastPreviewTransferTimeoutMs, 10000);
+
+            mgr->setRequestDeadlineMs(2000);
+            QCOMPARE(cLongSecond.write(reqPayload), reqPayload.size());
+
+            QTRY_VERIFY_WITH_TIMEOUT(cShortFirst.bytesAvailable() > 0, 500);
+            const auto shortFirstMap = QJsonDocument::fromJson(cShortFirst.readAll()).toVariant().toMap();
+            QVERIFY(shortFirstMap.value(VfsShellExtensions::Protocol::ThumnailProviderDataKey).toByteArray().isEmpty());
+
+            QTRY_VERIFY_WITH_TIMEOUT(cLongSecond.bytesAvailable() > 0, 1500);
+            const auto longSecondMap = QJsonDocument::fromJson(cLongSecond.readAll()).toVariant().toMap();
+            QCOMPARE(QByteArray::fromBase64(longSecondMap.value(VfsShellExtensions::Protocol::ThumnailProviderDataKey).toByteArray()), smallPng);
+            QCOMPARE(requestedPreviewFileIds, QStringList{"00081001"_L1});
+            cShortFirst.disconnectFromServer();
+            cLongSecond.disconnectFromServer();
+            mgr->setRequestDeadlineMs(10000);
+        }
+
+        // #3 Multi-account overlapping fileId isolation, Retry-After surviving transient disconnect,
+        // and in-flight eviction race (late reply must NOT repopulate cache or answer waiter).
+        // Account::setCredentials takes ownership of the QNAM via QSharedPointer(..., &QObject::deleteLater).
+        auto secondAccount = OCC::Account::create();
+        auto *const secondQnam = new FakeQNAM({});
+        secondAccount->setCredentials(new FakeCredentials{secondQnam});
+        secondAccount->setUrl(QUrl("http://second.example.de"_L1));
+        const auto clearSecondOverride = qScopeGuard([secondQnam]() {
+            secondQnam->setOverride({});
+        });
+        auto secondRequestedIds = QStringList{};
+        auto secondReplyDelayMs = 0;
+        auto secondActiveCount = 0;
+        secondQnam->setOverride([&](QNetworkAccessManager::Operation op, const QNetworkRequest &req, QIODevice *) -> QNetworkReply * {
+            const auto fileId = QUrlQuery{req.url()}.queryItemValue("fileId"_L1);
+            secondRequestedIds.append(fileId);
+            if (secondReplyDelayMs > 0) {
+                ++secondActiveCount;
+                return new DelayedPreviewReply(
+                    op,
+                    req,
+                    altBmp,
+                    secondReplyDelayMs,
+                    [&]() {
+                        --secondActiveCount;
+                    },
+                    [&]() {
+                        --secondActiveCount;
+                    },
+                    200,
+                    {},
+                    nullptr);
+            }
+            auto *const rep = new FakePayloadReply(op, req, altBmp, nullptr);
+            rep->_additionalHeaders = {{QNetworkRequest::ContentTypeHeader, "image/bmp"_ba}};
+            return rep;
+        });
+
+        const auto secondAccountState = OCC::AccountManager::instance()->addAccount(secondAccount);
+        QVERIFY(secondAccountState);
+        const auto cleanupSecondAccount = qScopeGuard([secondAccountState]() {
+            OCC::AccountManager::instance()->removeAccountState(secondAccountState);
+        });
+
+        auto secondDir = QTemporaryDir{};
+        QVERIFY(secondDir.isValid());
+        auto secondDef = folderDefinition(secondDir.path());
+        secondDef.targetPath = "/"_L1;
+        secondDef.alias = "second-account-folder"_L1;
+        auto *const secondFolder = FolderMan::instance()->addFolder(secondAccountState, secondDef);
+        QVERIFY(secondFolder);
+        const auto cleanupSecondFolder = qScopeGuard([secondFolder]() {
+            FolderMan::instance()->removeFolder(secondFolder);
+        });
+        secondFolder->setSyncPaused(true);
+        QVERIFY(insertRecord(secondFolder, "overlap.png"_L1, "00081001ocinst"_ba, "etag-1-v2"_ba, ItemTypeVirtualFile));
+        const auto secondFull = QString{secondFolder->path() + "overlap.png"_L1};
+
+        mgr->clearCache();
+        requestedPreviewFileIds.clear();
+        previewDelayMs = 10;
+
+        // Trigger HTTP 429 (Retry-After: 120s) on Account 1, then simulate transient disconnect eviction (clearThrottle=false).
+        QCOMPARE(fetchFullBlocking(v1Full), smallPng);
+        previewHttpStatusByFileId.insert("00081002"_L1, 429);
+        previewRetryAfterByFileId.insert("00081002"_L1, "120"_ba);
+        QVERIFY(fetchFullBlocking(v2Full).isEmpty());
+        previewHttpStatusByFileId.remove("00081002"_L1);
+        previewRetryAfterByFileId.remove("00081002"_L1);
+
+        // Transient disconnect evicts cache for Account 1 but MUST preserve its 429 cooldown!
+        mgr->evictForAccount(account->id(), /*clearThrottle=*/false);
+        const auto countBeforeCooldownCheck = requestedPreviewFileIds.size();
+        QVERIFY(fetchFullBlocking(v3Full).isEmpty());
+        QCOMPARE(requestedPreviewFileIds.size(), countBeforeCooldownCheck);
+
+        // Account 2 with overlapping fileId "00081001" is completely unaffected.
+        QCOMPARE(fetchFullBlocking(secondFull), altBmp);
+        QCOMPARE(secondRequestedIds, QStringList{"00081001"_L1});
+
+        // In-flight eviction race: start a slow request for Account 2, then evict Account 2 mid-flight.
+        mgr->evictForAccount(secondAccount->id(), /*clearThrottle=*/true);
+        secondRequestedIds.clear();
+        secondReplyDelayMs = 1000;
+        {
+            auto inflightClient = QLocalSocket{};
+            inflightClient.connectToServer(VfsShellExtensions::serverNameForApplicationNameDefault());
+            QTRY_COMPARE_WITH_TIMEOUT(inflightClient.state(), QLocalSocket::ConnectedState, 2000);
+            const auto reqPayload = VfsShellExtensions::Protocol::createJsonMessage(QVariantMap{
+                {VfsShellExtensions::Protocol::ThumbnailProviderRequestKey,
+                 QVariantMap{{VfsShellExtensions::Protocol::FilePathKey, secondFull},
+                             {VfsShellExtensions::Protocol::ThumbnailProviderRequestFileSizeKey, QVariantMap{{"width"_L1, 256}, {"height"_L1, 256}}}}}});
+            QCOMPARE(inflightClient.write(reqPayload), reqPayload.size());
+            QTRY_COMPARE_WITH_TIMEOUT(secondActiveCount, 1, 2000);
+
+            // Evict Account 2 while its network job is in flight: waiter must get empty immediately and job aborts.
+            mgr->evictForAccount(secondAccount->id(), /*clearThrottle=*/true);
+            QTRY_VERIFY_WITH_TIMEOUT(inflightClient.bytesAvailable() > 0, 1000);
+            const auto evictedMap = QJsonDocument::fromJson(inflightClient.readAll()).toVariant().toMap();
+            QVERIFY(evictedMap.value(VfsShellExtensions::Protocol::ThumnailProviderDataKey).toByteArray().isEmpty());
+            QTRY_COMPARE_WITH_TIMEOUT(secondActiveCount, 0, 1500);
+            inflightClient.disconnectFromServer();
+
+            // Verify cache was NOT repopulated by the aborted/evicted request: a fresh request must hit the network.
+            secondReplyDelayMs = 0;
+            QCOMPARE(fetchFullBlocking(secondFull), altBmp);
+            QCOMPARE(secondRequestedIds.size(), 2);
         }
     }
 

@@ -6,7 +6,6 @@
 #include "shellextensionsserver.h"
 #include "account.h"
 #include "accountstate.h"
-#include "boundedthumbnailjob.h"
 #include "common/shellextensionutils.h"
 #include "folder.h"
 #include "folderman.h"
@@ -18,11 +17,8 @@
 #include <QJsonParseError>
 #include <QLocalSocket>
 #include <QTimer>
-#include <QUrlQuery>
 #include <algorithm>
-#include <chrono>
 #include <libsync/vfs/cfapi/shellext/configvfscfapishellext.h>
-#include <limits>
 #include <memory>
 
 using namespace Qt::StringLiterals;
@@ -30,27 +26,15 @@ using namespace Qt::StringLiterals;
 namespace
 {
 constexpr auto isSharedInvalidationInterval = 2 * 60 * 1000; // 2 minutes, so we don't make fetch sharees requests too often
-constexpr auto defaultMaxConcurrentThumbnailRequests = 4;
-constexpr auto defaultMaxPendingThumbnailRequests = 64;
-constexpr auto maxThumbnailDimension = 2048;
-constexpr auto defaultMaxThumbnailResponseBytes = qint64{4} * 1024 * 1024;
-constexpr auto defaultThumbnailRequestDeadlineMs = qint64{10000};
 constexpr auto incomingRequestReadTimeoutMs = 5000;
 constexpr auto peerCloseTimeoutMs = 5000;
 constexpr auto maxIncomingMessageBytes = qint64{64} * 1024;
-constexpr auto thumbnailRequestTimeoutMs = 10000;
-constexpr auto davMinPaddedFileIdDigits = 8;
 
 #ifdef Q_OS_WIN
 constexpr auto pathCaseSensitivity = Qt::CaseInsensitive;
 #else
 constexpr auto pathCaseSensitivity = Qt::CaseSensitive;
 #endif
-
-qint64 steadyNowMs()
-{
-    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-}
 
 QString normalizedFolderPrefix(const QString &folderPath)
 {
@@ -148,10 +132,6 @@ ShellExtensionsServer::ShellExtensionsServer(QObject *parent)
     : QObject(parent)
 {
     _isSharedInvalidationInterval = isSharedInvalidationInterval;
-    _maxConcurrentThumbnailRequests = defaultMaxConcurrentThumbnailRequests;
-    _maxPendingThumbnailRequests = defaultMaxPendingThumbnailRequests;
-    _maxThumbnailResponseBytes = defaultMaxThumbnailResponseBytes;
-    _thumbnailRequestDeadlineMs = defaultThumbnailRequestDeadlineMs;
     _localServer.listen(VfsShellExtensions::serverNameForApplicationNameDefault());
     connect(&_localServer, &QLocalServer::newConnection, this, &ShellExtensionsServer::slotNewConnection);
 }
@@ -175,24 +155,14 @@ ShellExtensionsServer::~ShellExtensionsServer()
         }
     }
 
-    _pendingThumbnailRequests.clear();
-
-    const auto activeThumbnailJobs = std::move(_activeThumbnailJobs);
-    _activeThumbnailJobs.clear();
-    for (const auto &job : activeThumbnailJobs) {
-        if (job) {
-            job->disconnect(this);
-            if (auto *const activeReply = job->reply(); activeReply && activeReply->isRunning()) {
-                activeReply->abort();
-            }
-        }
-    }
+    _thumbnailManager.shutdown();
 
     // Disconnect and dispose all accepted sockets while server members are still alive;
     // on Windows, destroying a connected QLocalSocket can synchronously emit disconnected().
     const auto sockets = _localServer.findChildren<QLocalSocket *>(Qt::FindDirectChildrenOnly);
     for (auto *const socket : sockets) {
         socket->disconnect(this);
+        socket->disconnect(&_thumbnailManager);
         socket->abort();
         delete socket;
     }
@@ -200,7 +170,7 @@ ShellExtensionsServer::~ShellExtensionsServer()
 
 QString ShellExtensionsServer::getFetchThumbnailPath()
 {
-    return QStringLiteral("/index.php/core/preview");
+    return ShellThumbnailManager::fetchThumbnailPath();
 }
 
 void ShellExtensionsServer::setIsSharedInvalidationInterval(qint64 interval)
@@ -210,22 +180,27 @@ void ShellExtensionsServer::setIsSharedInvalidationInterval(qint64 interval)
 
 void ShellExtensionsServer::setMaxConcurrentThumbnailRequests(int maxConcurrent)
 {
-    _maxConcurrentThumbnailRequests = qMax(1, maxConcurrent);
+    _thumbnailManager.setMaxConcurrentRequests(maxConcurrent);
 }
 
 void ShellExtensionsServer::setMaxPendingThumbnailRequests(int maxPending)
 {
-    _maxPendingThumbnailRequests = qMax(1, maxPending);
+    _thumbnailManager.setMaxPendingDemandRequests(maxPending);
 }
 
 void ShellExtensionsServer::setMaxThumbnailResponseBytes(qint64 maxBytes)
 {
-    _maxThumbnailResponseBytes = qMax<qint64>(1, maxBytes);
+    _thumbnailManager.setMaxResponseBytes(maxBytes);
 }
 
 void ShellExtensionsServer::setThumbnailRequestDeadlineMs(qint64 deadlineMs)
 {
-    _thumbnailRequestDeadlineMs = qMax<qint64>(50, deadlineMs);
+    _thumbnailManager.setRequestDeadlineMs(deadlineMs);
+}
+
+ShellThumbnailManager *ShellExtensionsServer::thumbnailManager()
+{
+    return &_thumbnailManager;
 }
 
 void ShellExtensionsServer::sendJsonMessageWithVersion(QLocalSocket *socket, const QVariantMap &message)
@@ -240,6 +215,13 @@ void ShellExtensionsServer::sendJsonMessageWithVersion(QLocalSocket *socket, con
 void ShellExtensionsServer::sendEmptyDataAndCloseSession(QLocalSocket *socket)
 {
     sendJsonMessageWithVersion(socket, QVariantMap{});
+    closeSession(socket);
+}
+
+void ShellExtensionsServer::sendThumbnailDataAndCloseSession(QLocalSocket *socket, const QByteArray &imageData)
+{
+    const auto messageReplyWithThumbnail = QVariantMap{{VfsShellExtensions::Protocol::ThumnailProviderDataKey, imageData.toBase64()}};
+    sendJsonMessageWithVersion(socket, messageReplyWithThumbnail);
     closeSession(socket);
 }
 
@@ -296,32 +278,6 @@ QString ShellExtensionsServer::relativePathForFolder(const Folder *folder, const
     }
 
     return normalizedItemPath.mid(folderPrefix.size());
-}
-
-QByteArray ShellExtensionsServer::resolveNumericFileId(const Folder *folder, const SyncJournalFileRecord &record)
-{
-    if (folder) {
-        const auto instanceId = folder->rootFileIdInstanceId();
-        if (!instanceId.isEmpty() && record._fileId.size() > instanceId.size() && record._fileId.endsWith(instanceId)) {
-            const auto candidate = record._fileId.chopped(instanceId.size());
-            const auto allDigits = std::all_of(candidate.cbegin(), candidate.cend(), [](char ch) {
-                return ch >= '0' && ch <= '9';
-            });
-            if (!candidate.isEmpty() && allDigits) {
-                return candidate;
-            }
-        }
-    }
-
-    const auto prefix = record.numericFileId();
-    // DAV pads numeric file IDs to at least 8 digits, so any >8-digit prefix is ambiguous without a
-    // persisted rootFileIdInstanceId (e.g., 12345678 + 1abcde vs 123456781 + abcde, or 00021543 + 12345abcde).
-    // Defer until discovery persists rootFileIdInstanceId rather than requesting a wrong preview ID.
-    if (prefix.size() > davMinPaddedFileIdDigits) {
-        return {};
-    }
-
-    return prefix;
 }
 
 void ShellExtensionsServer::processCustomStateRequest(QLocalSocket *socket, const CustomStateRequestInfo &customStateRequestInfo)
@@ -508,27 +464,6 @@ void ShellExtensionsServer::processThumbnailRequest(QLocalSocket *socket, const 
         return;
     }
 
-    if (thumbnailRequestInfo.size.width() <= 0 || thumbnailRequestInfo.size.height() <= 0 || thumbnailRequestInfo.size.width() > maxThumbnailDimension
-        || thumbnailRequestInfo.size.height() > maxThumbnailDimension) {
-        sendEmptyDataAndCloseSession(socket);
-        return;
-    }
-
-    if (_pendingThumbnailRequests.size() >= _maxPendingThumbnailRequests) {
-        _pendingThumbnailRequests.erase(std::remove_if(_pendingThumbnailRequests.begin(),
-                                                       _pendingThumbnailRequests.end(),
-                                                       [](const PendingThumbnailRequest &entry) {
-                                                           return !entry.socket || entry.socket->state() != QLocalSocket::ConnectedState;
-                                                       }),
-                                        _pendingThumbnailRequests.end());
-    }
-
-    if (_pendingThumbnailRequests.size() >= _maxPendingThumbnailRequests) {
-        qCWarning(lcShellExtServer) << "Thumbnail request queue limit reached; rejecting request for" << thumbnailRequestInfo.path;
-        sendEmptyDataAndCloseSession(socket);
-        return;
-    }
-
     const auto folder = FolderMan::instance()->folder(thumbnailRequestInfo.folderAlias);
     if (!folder) {
         sendEmptyDataAndCloseSession(socket);
@@ -543,123 +478,17 @@ void ShellExtensionsServer::processThumbnailRequest(QLocalSocket *socket, const 
         return;
     }
 
-    const auto numericFileId = resolveNumericFileId(folder, record);
-    if (numericFileId.isEmpty()) {
-        sendEmptyDataAndCloseSession(socket);
-        return;
-    }
-
     const auto socketPtr = QPointer<QLocalSocket>{socket};
-    const auto deadlineMs = steadyNowMs() + _thumbnailRequestDeadlineMs;
-    auto *const queuedDeadlineTimer = new QTimer(socket);
-    queuedDeadlineTimer->setSingleShot(true);
-    queuedDeadlineTimer->setInterval(static_cast<int>(qMin<qint64>(_thumbnailRequestDeadlineMs, std::numeric_limits<int>::max())));
-    connect(queuedDeadlineTimer, &QTimer::timeout, this, [this, socketPtr]() {
+    _thumbnailManager.requestThumbnail(socket, folder, record, thumbnailRequestInfo.size, [this, socketPtr](const QByteArray &imageData) {
         if (_isShuttingDown || !socketPtr || socketPtr->state() != QLocalSocket::ConnectedState) {
             return;
         }
-        auto removedFromQueue = false;
-        for (auto i = _pendingThumbnailRequests.size() - 1; i >= 0; --i) {
-            if (_pendingThumbnailRequests.at(i).socket == socketPtr) {
-                _pendingThumbnailRequests.removeAt(i);
-                removedFromQueue = true;
-            }
-        }
-        if (removedFromQueue) {
+        if (imageData.isEmpty()) {
             sendEmptyDataAndCloseSession(socketPtr);
+        } else {
+            sendThumbnailDataAndCloseSession(socketPtr, imageData);
         }
     });
-    queuedDeadlineTimer->start();
-
-    _pendingThumbnailRequests.enqueue(PendingThumbnailRequest{socketPtr, thumbnailRequestInfo, numericFileId, deadlineMs});
-    drainThumbnailQueue();
-}
-
-void ShellExtensionsServer::drainThumbnailQueue()
-{
-    if (_isShuttingDown) {
-        return;
-    }
-
-    while (_activeThumbnailJobs.size() < _maxConcurrentThumbnailRequests && !_pendingThumbnailRequests.isEmpty()) {
-        const auto request = _pendingThumbnailRequests.dequeue();
-        if (!request.socket || request.socket->state() != QLocalSocket::ConnectedState) {
-            continue;
-        }
-
-        const auto remainingDeadlineMs = request.deadlineMs - steadyNowMs();
-        if (remainingDeadlineMs <= 0) {
-            sendEmptyDataAndCloseSession(request.socket);
-            continue;
-        }
-
-        const auto folder = FolderMan::instance()->folder(request.info.folderAlias);
-        if (!folder || !folder->accountState() || !folder->accountState()->account()) {
-            sendEmptyDataAndCloseSession(request.socket);
-            continue;
-        }
-
-        auto queryItems = QUrlQuery{};
-        queryItems.addQueryItem("fileId"_L1, QString::fromUtf8(request.numericFileId));
-        queryItems.addQueryItem("x"_L1, QString::number(request.info.size.width()));
-        queryItems.addQueryItem("y"_L1, QString::number(request.info.size.height()));
-        queryItems.addQueryItem("a"_L1, "true"_L1); // Keep aspect ratio
-        const auto jobUrl = Utility::concatUrlPath(folder->accountState()->account()->url(), getFetchThumbnailPath(), queryItems);
-        auto *const job = new BoundedThumbnailJob(folder->accountState()->account(), _maxThumbnailResponseBytes, this);
-        job->setTimeout(qMin<qint64>(thumbnailRequestTimeoutMs, remainingDeadlineMs));
-
-        const auto jobId = ++_nextThumbnailJobId;
-        _activeThumbnailJobs.insert(jobId, QPointer<SimpleNetworkJob>{job});
-
-        auto *const deadlineTimer = new QTimer(job);
-        deadlineTimer->setSingleShot(true);
-        deadlineTimer->setInterval(static_cast<int>(qMin<qint64>(remainingDeadlineMs, std::numeric_limits<int>::max())));
-        connect(deadlineTimer, &QTimer::timeout, job, [job]() {
-            if (auto *const activeReply = job->reply(); activeReply && activeReply->isRunning()) {
-                activeReply->abort();
-            }
-        });
-        deadlineTimer->start();
-
-        const auto releaseSlot = [this, jobId]() {
-            if (_isShuttingDown) {
-                return;
-            }
-            if (_activeThumbnailJobs.remove(jobId) > 0) {
-                drainThumbnailQueue();
-            }
-        };
-
-        connect(job, &QObject::destroyed, this, releaseSlot);
-
-        const auto socketPtr = request.socket;
-        connect(socketPtr, &QLocalSocket::disconnected, job, [job]() {
-            if (auto *const activeReply = job->reply(); activeReply && activeReply->isRunning()) {
-                activeReply->abort();
-            }
-        });
-
-        connect(job, &SimpleNetworkJob::finishedSignal, this, [this, job, socketPtr, deadlineMs = request.deadlineMs, releaseSlot](QNetworkReply *reply) {
-            if (_isShuttingDown) {
-                return;
-            }
-            if (socketPtr && socketPtr->state() == QLocalSocket::ConnectedState) {
-                const auto contentType = reply ? reply->header(QNetworkRequest::ContentTypeHeader).toByteArray() : QByteArray{};
-                const auto expired = steadyNowMs() >= deadlineMs;
-                if (!reply || expired || job->isOversized() || reply->error() != QNetworkReply::NoError || !contentType.startsWith("image/"_ba)
-                    || job->responseData().isEmpty()) {
-                    sendEmptyDataAndCloseSession(socketPtr);
-                } else {
-                    const auto messageReplyWithThumbnail = QVariantMap{{VfsShellExtensions::Protocol::ThumnailProviderDataKey, job->responseData().toBase64()}};
-                    sendJsonMessageWithVersion(socketPtr, messageReplyWithThumbnail);
-                    closeSession(socketPtr);
-                }
-            }
-            releaseSlot();
-        });
-
-        job->startRequest("GET"_ba, jobUrl);
-    }
 }
 
 void ShellExtensionsServer::slotNewConnection()
