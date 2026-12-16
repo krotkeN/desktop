@@ -183,6 +183,26 @@ jobs:
           )
 
           $savedPatches = @()
+
+          # Upstream master commits already merged into our merge-base that older stable
+          # release tags may still lack (skipped cleanly via reverse-apply check once backported).
+          $upstreamCompatCommits = @(
+              @{ Sha = "0af1e17b08dbf9daa818fd96a7c971b74cfc9228"; File = "test/testupdater.cpp"; Optional = $true }
+          )
+          foreach ($compat in $upstreamCompatCommits) {
+              & git cat-file -e "$($compat.Sha)~1^{commit}" 2>$null
+              if ($LASTEXITCODE -ne 0) {
+                  git fetch nc-upstream $compat.Sha --depth=2
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream compatibility commit $($compat.Sha)" }
+              }
+              $pFile = Join-Path $patchDir ("compat_" + $compat.Sha.Substring(0, 10) + "_" + ($compat.File -replace '[/\\]', '_') + ".patch")
+              git diff --output="$pFile" "$($compat.Sha)^..$($compat.Sha)" -- $compat.File
+              if ($LASTEXITCODE -ne 0) { throw "Failed to generate compatibility patch for $($compat.Sha)" }
+              if ((Test-Path $pFile) -and (Get-Item $pFile).Length -gt 0) {
+                  $savedPatches += [pscustomobject]@{ File = $compat.File; Patch = $pFile; Optional = $compat.Optional }
+              }
+          }
+
           foreach ($entry in @(
               ($requiredPatchFiles | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $false } }),
               ($optionalPatchFiles | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $true } })
