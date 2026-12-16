@@ -5,10 +5,12 @@
 
 #import "ncaccountrow.h"
 
-#import "nchighlightview.h"
 #import "trayaccountpopupmetrics.h"
+#import "trayaccountpopupviewutils.h"
 
 static_assert(__has_feature(objc_arc), "The native tray account row requires ARC.");
+
+using namespace OCC::Mac::TrayPopupViewUtils;
 
 @implementation NCAccountRow {
     NSView *_hoverView;
@@ -22,7 +24,9 @@ static_assert(__has_feature(objc_arc), "The native tray account row requires ARC
     if (!self) return nil;
     self.layer.backgroundColor = CGColorGetConstantColor(kCGColorClear);
 
-    _hoverView = [[NCHighlightView alloc] init];
+    _hoverView = [[NSView alloc] init];
+    _hoverView.wantsLayer = YES;
+    _hoverView.layer.backgroundColor = hoverColor().CGColor;
     _hoverView.layer.cornerRadius = kHoverRadius;
     _hoverView.hidden = YES;
     [self addSubview:_hoverView];

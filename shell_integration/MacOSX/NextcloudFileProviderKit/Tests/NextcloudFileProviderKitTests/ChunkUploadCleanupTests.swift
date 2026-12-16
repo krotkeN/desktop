@@ -4,6 +4,7 @@
 @preconcurrency import FileProvider
 @testable import NextcloudFileProviderKit
 import NextcloudFileProviderKitMocks
+import RealmSwift
 import TestInterface
 import XCTest
 
@@ -25,7 +26,9 @@ final class ChunkUploadCleanupTests: NextcloudFileProviderKitTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let count = dbManager.remoteFileChunks(uploadId: uploadIdentifier)?.count
+        let count = dbManager.ncDatabase().objects(RemoteFileChunk.self)
+            .where { $0.remoteChunkStoreFolderName == uploadIdentifier }
+            .count
         XCTAssertEqual(count, expectedCount, file: file, line: line)
     }
 
@@ -35,7 +38,7 @@ final class ChunkUploadCleanupTests: NextcloudFileProviderKitTestCase {
 
     override func setUp() {
         super.setUp()
-        dbManager = try! FilesDatabaseManager(
+        dbManager = FilesDatabaseManager(
             account: Self.account,
             databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier(name),
@@ -88,23 +91,6 @@ final class ChunkUploadCleanupTests: NextcloudFileProviderKitTestCase {
             dbManager.itemMetadata(ocId: seeded.itemIdentifier)?.chunkUploadId,
             seeded.uploadIdentifier
         )
-        assertChunkCount(for: seeded.uploadIdentifier, equals: 1)
-    }
-
-    func testStartupCleanupIsSkippedWhenTheDecisionCannotBeRead() throws {
-        let seeded = try seedChunkUpload(
-            itemIdentifier: "undecidable-item",
-            metadataStatus: .normal
-        )
-        try dbManager.breakTableForTesting(ItemMetadataRecord.databaseTableName)
-
-        cleanupAbandonedChunkUploads(
-            usingRemoteInterface: remoteInterface,
-            dbManager: dbManager,
-            logger: makeLogger()
-        )
-
-        XCTAssertTrue(FileManager.default.fileExists(atPath: seeded.directory.path), "Without a complete decision nothing is discarded.")
         assertChunkCount(for: seeded.uploadIdentifier, equals: 1)
     }
 
@@ -245,7 +231,9 @@ final class ChunkUploadCleanupTests: NextcloudFileProviderKitTestCase {
 
         XCTAssertTrue(FileManager.default.fileExists(atPath: directory.path))
         XCTAssertEqual(
-            dbManager.pendingChunkUploadCleanupIdentifiers().filter { $0 == uploadIdentifier }.count,
+            dbManager.ncDatabase().objects(RealmPendingChunkUploadCleanup.self)
+                .where { $0.uploadIdentifier == uploadIdentifier }
+                .count,
             1
         )
 
@@ -258,25 +246,11 @@ final class ChunkUploadCleanupTests: NextcloudFileProviderKitTestCase {
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
         XCTAssertEqual(
-            dbManager.pendingChunkUploadCleanupIdentifiers().filter { $0 == uploadIdentifier }.count,
+            dbManager.ncDatabase().objects(RealmPendingChunkUploadCleanup.self)
+                .where { $0.uploadIdentifier == uploadIdentifier }
+                .count,
             0
         )
-    }
-
-    func testDiscardChunkUploadsWithUnreadableChunkRowsDiscardsOnlyTheBoundUpload() throws {
-        let boundUpload = try seedChunkUpload(uploadIdentifier: chunkUploadIdentifierPrefix(forItemWithIdentifier: "a") + "bound", itemIdentifier: "a", metadataStatus: .normal)
-        let staleUpload = try seedChunkUpload(uploadIdentifier: chunkUploadIdentifierPrefix(forItemWithIdentifier: "a") + "stale", itemIdentifier: "a", metadataStatus: nil)
-        try dbManager.breakTableForTesting(RemoteFileChunkRecord.databaseTableName)
-
-        discardChunkUploads(
-            forItemIdentifiers: ["a"],
-            usingRemoteInterface: remoteInterface,
-            dbManager: dbManager,
-            logger: makeLogger()
-        )
-
-        XCTAssertFalse(FileManager.default.fileExists(atPath: boundUpload.directory.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: staleUpload.directory.path), "Nothing is swept by prefix on a guess.")
     }
 
     func testDiscardChunkUploadsDoesNotMatchSimilarItemIdentifiers() throws {
@@ -346,13 +320,14 @@ final class ChunkUploadCleanupTests: NextcloudFileProviderKitTestCase {
         remoteInterface.chunkUploadDirectories[uploadIdentifier] = directory
 
         if includeChunkRow {
-            dbManager.addRemoteFileChunks([
-                RemoteFileChunk(
+            let db = dbManager.ncDatabase()
+            try db.write {
+                db.add(RemoteFileChunk(
                     fileName: "1",
                     size: 1,
                     remoteChunkStoreFolderName: uploadIdentifier
-                )
-            ])
+                ))
+            }
         }
 
         return (uploadIdentifier, itemIdentifier, directory)

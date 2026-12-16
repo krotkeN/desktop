@@ -123,11 +123,11 @@ final class AccountTests: NextcloudFileProviderKitTestCase {
         XCTAssertFalse(account.ownsDAVReadURL(trashedFile.remotePath()))
         XCTAssertFalse(account.ownsDAVReadURL(filesRoot + "-old/Folder", sourceMetadata: file))
         XCTAssertFalse(account.ownsDAVReadURL(trashRoot + "-old/Folder", sourceMetadata: trashedFile))
-        XCTAssertEqual(account.filesRootRelativePath(for: account.davFilesUrl + "/Folder"), "Folder")
-        XCTAssertEqual(account.filesRootRelativePath(for: file.remotePath(), sourceMetadata: file), "File")
-        XCTAssertNil(account.filesRootRelativePath(for: file.remotePath()))
-        XCTAssertNil(account.filesRootRelativePath(for: trashedFile.remotePath(), sourceMetadata: trashedFile))
-        XCTAssertNil(account.filesRootRelativePath(for: filesRoot + "-old/Folder", sourceMetadata: file))
+
+        XCTAssertTrue(account.isDAVFilesRootURL(account.davFilesUrl, sourceMetadata: file))
+        XCTAssertTrue(account.isDAVFilesRootURL(filesRoot, sourceMetadata: file))
+        XCTAssertFalse(account.isDAVFilesRootURL(file.remotePath(), sourceMetadata: file))
+        XCTAssertFalse(account.isDAVFilesRootURL(trashRoot, sourceMetadata: trashedFile))
     }
 
     func testDAVResponseRootRequiresByteExactBaseAndUserProvenance() {
@@ -142,11 +142,12 @@ final class AccountTests: NextcloudFileProviderKitTestCase {
         differentBase.urlBase = "https://example.com/cafe\u{0301}/"
         XCTAssertEqual(differentBase.urlBase, account.serverUrl)
         XCTAssertFalse(account.ownsDAVReadURL(url, sourceMetadata: differentBase))
-        XCTAssertNil(account.filesRootRelativePath(for: url, sourceMetadata: differentBase))
+        XCTAssertFalse(account.isDAVFilesRootURL(file.serverUrl, sourceMetadata: differentBase))
 
         var differentUser = file
         differentUser.userId = "use\u{0301}r"
         XCTAssertEqual(differentUser.userId, account.id)
         XCTAssertFalse(account.ownsDAVReadURL(url, sourceMetadata: differentUser))
+        XCTAssertFalse(account.isDAVFilesRootURL(file.serverUrl, sourceMetadata: differentUser))
     }
 }

@@ -5,6 +5,7 @@
 @testable import NextcloudFileProviderKit
 import NextcloudFileProviderKitMocks
 import NextcloudKit
+import RealmSwift
 @testable import TestInterface
 import XCTest
 
@@ -15,7 +16,7 @@ final class LockTokenInvalidationTests: NextcloudFileProviderKitTestCase {
         user: "testUser", id: "testUserId", serverUrl: "https://mock.nc.com", password: "abcd"
     )
 
-    static let dbManager = try! FilesDatabaseManager(
+    static let dbManager = FilesDatabaseManager(
         account: account,
         databaseDirectory: makeDatabaseDirectory(),
         fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
@@ -24,17 +25,18 @@ final class LockTokenInvalidationTests: NextcloudFileProviderKitTestCase {
 
     override func setUp() {
         super.setUp()
-        try! Self.dbManager.removeAllRowsForTesting()
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
     }
 
     func testRenameItemMetadataClearsLockToken() throws {
-        var metadata = SendableItemMetadata.rawRow(ocId: "lock-1")
+        let metadata = RealmItemMetadata()
+        metadata.ocId = "lock-1"
         metadata.account = "TestAccount"
-        metadata.serverUrl = "https://cloud.example.com/files/old"
-        metadata.fileName = "doc.txt"
+        metadata.updateLocation(serverUrl: "https://cloud.example.com/files/old", fileName: "doc.txt")
         metadata.lockToken = "opaquelocktoken:abc123"
 
-        try Self.dbManager.insertForTesting(metadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(metadata) }
 
         Self.dbManager.renameItemMetadata(
             ocId: "lock-1",
@@ -48,20 +50,23 @@ final class LockTokenInvalidationTests: NextcloudFileProviderKitTestCase {
     }
 
     func testRenameDirectoryClearsLockTokenOnChildren() throws {
-        var dir = SendableItemMetadata.rawRow(ocId: "lock-dir")
+        let dir = RealmItemMetadata()
+        dir.ocId = "lock-dir"
         dir.account = "TestAccount"
-        dir.serverUrl = "https://cloud.example.com/files"
-        dir.fileName = "folder"
+        dir.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "folder")
         dir.directory = true
 
-        var child = SendableItemMetadata.rawRow(ocId: "lock-child")
+        let child = RealmItemMetadata()
+        child.ocId = "lock-child"
         child.account = "TestAccount"
-        child.serverUrl = "https://cloud.example.com/files/folder"
-        child.fileName = "important.docx"
+        child.updateLocation(serverUrl: "https://cloud.example.com/files/folder", fileName: "important.docx")
         child.lockToken = "opaquelocktoken:xyz789"
 
-        try Self.dbManager.insertForTesting(dir)
-        try Self.dbManager.insertForTesting(child)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(dir)
+            realm.add(child)
+        }
 
         _ = Self.dbManager.renameDirectoryAndPropagateToChildren(
             ocId: "lock-dir",
@@ -178,29 +183,6 @@ final class LockTokenInvalidationTests: NextcloudFileProviderKitTestCase {
 // MARK: - NKError extensions (Fix 3)
 
 final class NKErrorExtensionsTests: XCTestCase {
-    func testCancellationErrorMapping() {
-        let cancellationError = NKError(errorCode: NSURLErrorCancelled, errorDescription: "Cancelled")
-        XCTAssertTrue(cancellationError.isCancelledError)
-        let cancellation = cancellationError.fileProviderError(handlingNoSuchItemErrorUsingItemIdentifier: .init("file"))
-        XCTAssertEqual((cancellation as? CocoaError)?.code, .userCancelled)
-        for error in [NKError.success, NKError(errorCode: -4, errorDescription: "Write failed"), .errorChunkMoveFile, NKError(errorCode: 507, errorDescription: "Insufficient quota")] {
-            XCTAssertFalse(error.isCancelledError)
-            let mappedError = error.fileProviderError(handlingNoSuchItemErrorUsingItemIdentifier: .init("file"))
-            XCTAssertNotEqual((mappedError as? CocoaError)?.code, .userCancelled)
-            XCTAssertEqual((mappedError as? NSFileProviderError)?.code, error.fileProviderError?.code)
-        }
-    }
-
-    func testChunkPreparationErrorsAreNotCancellationWithoutContext() {
-        for description in ["Files empty.", "Chunking was cancelled."] {
-            let error = NKError(errorCode: -5, errorDescription: description)
-            XCTAssertFalse(error.isCancelledError)
-            let mappedError = error.fileProviderError(handlingNoSuchItemErrorUsingItemIdentifier: .init("file"))
-            XCTAssertEqual((mappedError as? NSFileProviderError)?.code, .cannotSynchronize)
-            XCTAssertNotEqual((mappedError as? CocoaError)?.code, .userCancelled)
-        }
-    }
-
     func testPreconditionFailedError() {
         let error = NKError(errorCode: 412, errorDescription: "Precondition Failed")
         XCTAssertTrue(error.isPreconditionFailedError)

@@ -126,8 +126,6 @@ set(client_SRCS
     lockwatcher.cpp
     logbrowser.h
     logbrowser.cpp
-    networkinformation.h
-    networkinformation.cpp
     networksettings.h
     networksettings.cpp
     ocsnavigationappsjob.h
@@ -172,8 +170,6 @@ set(client_SRCS
     userinfo.cpp
     vfsdownloaderrordialog.h
     vfsdownloaderrordialog.cpp
-    windowshortcutfilter.h
-    windowshortcutfilter.cpp
     accountstate.h
     accountstate.cpp
     authenticationdialog.h
@@ -308,8 +304,6 @@ IF( APPLE )
         macOS/localnetworkpermission.mm
         macOS/lowpowergpu_mac.h
         macOS/lowpowergpu_mac.mm
-        macOS/quitrequest_mac.h
-        macOS/quitrequest_mac.mm
         macOS/macsandboxfilepicker.h
         macOS/macsandboxfilepicker.mm
         macOS/macsandboxfolderpicker.h
@@ -328,8 +322,6 @@ IF( APPLE )
         macOS/trayaccountpopup/trayaccountpopupviewutils.mm
         macOS/trayaccountpopup/nchoverview.h
         macOS/trayaccountpopup/nchoverview.mm
-        macOS/trayaccountpopup/nchighlightview.h
-        macOS/trayaccountpopup/nchighlightview.mm
         macOS/trayaccountpopup/ncaccountrow.h
         macOS/trayaccountpopup/ncaccountrow.mm
         macOS/trayaccountpopup/ncactionrow.h
@@ -382,14 +374,12 @@ IF( APPLE )
         macOS/trayaccountpopup/trayaccountpopupimageutils.mm
         macOS/trayaccountpopup/trayaccountpopupviewutils.mm
         macOS/trayaccountpopup/nchoverview.mm
-        macOS/trayaccountpopup/nchighlightview.mm
         macOS/trayaccountpopup/ncaccountrow.mm
         macOS/trayaccountpopup/ncstaticinforow.mm
         macOS/trayaccountpopup/ncsectionheaderrow.mm
         systray_mac_common.mm
         notificationsoundplayer_mac.mm
         macOS/lowpowergpu_mac.mm
-        macOS/quitrequest_mac.mm
         macOS/macsandboxfilepicker.mm
         macOS/macsandboxfolderpicker.mm
         macOS/macsandboxpanelutils.mm
@@ -483,6 +473,16 @@ IF( WIN32 )
         ${CMAKE_SOURCE_DIR}/src/common/shellextensionutils.cpp)
 ENDIF()
 
+set(3rdparty_SRC
+    ../3rdparty/kmessagewidget/kmessagewidget.h
+    ../3rdparty/kmessagewidget/kmessagewidget.cpp
+    ../3rdparty/kirigami/wheelhandler.h
+    ../3rdparty/kirigami/wheelhandler.cpp
+   )
+
+set_property(SOURCE ../3rdparty/kmessagewidget/kmessagewidget.cpp PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
+set_property(SOURCE ../3rdparty/kirigami/wheelhandler.cpp PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
+
 find_package(Qt${QT_VERSION_MAJOR} ${REQUIRED_QT_VERSION} COMPONENTS LinguistTools)
 if(Qt${QT_MAJOR_VERSION}LinguistTools_FOUND)
     qt_add_translation(client_I18N ${TRANSLATIONS})
@@ -505,6 +505,7 @@ set( final_src
     ${client_UI_SRCS}
     ${guiMoc}
     ${client_I18N}
+    ${3rdparty_SRC}
     ${3rdparty_MOC}
 )
 
@@ -673,6 +674,8 @@ set_target_properties(nextcloudCore
 
 target_include_directories(nextcloudCore
   PUBLIC
+  ${CMAKE_SOURCE_DIR}/src/3rdparty/kirigami
+  ${CMAKE_SOURCE_DIR}/src/3rdparty/kmessagewidget
   ${CMAKE_CURRENT_BINARY_DIR}
   ${CMAKE_CURRENT_SOURCE_DIR}
 )
@@ -708,22 +711,6 @@ else()
     else()
         set(MACOSX_BUNDLE_ICON_FILE "${APPLICATION_ICON_NAME}.icns")
         set(MACOSX_BUNDLE_ICON_NAME_BLOCK "")
-    endif()
-
-    # Only Sparkle reads these keys.
-    if(BUILD_UPDATER)
-        set(MACOSX_BUNDLE_SPARKLE_BLOCK
-            "<key>SUShowReleaseNotes</key>\n"
-            "    <false/>\n"
-            "    <key>SUPublicDSAKeyFile</key>\n"
-            "    <string>dsa_pub.pem</string>\n"
-            "    <key>SUPublicEDKey</key>\n"
-            "    <string>${APPLICATION_SPARKLE_PUBLIC_ED_KEY}</string>\n"
-            "    <key>SUEnableInstallerLauncherService</key>\n"
-            "    <true/>")
-        string(JOIN "" MACOSX_BUNDLE_SPARKLE_BLOCK ${MACOSX_BUNDLE_SPARKLE_BLOCK})
-    else()
-        set(MACOSX_BUNDLE_SPARKLE_BLOCK "")
     endif()
 
     # we must add MACOSX_BUNDLE only if building a bundle
@@ -887,20 +874,12 @@ if(BUILD_OWNCLOUD_OSX_BUNDLE AND NOT BUILD_LIBRARIES_ONLY)
         set(NO_STRIP "")
     endif()
 
-    if(BUILD_COMMAND_LINE_CLIENT)
-        set(DEPLOY_CMD_EXECUTABLE "-executable=$<TARGET_FILE_DIR:nextcloud>/${cmd_NAME}")
-    else()
-        set(DEPLOY_CMD_EXECUTABLE "")
-        # The bundle of an incremental build may still contain it from an earlier configuration.
-        file(REMOVE "${BIN_OUTPUT_DIRECTORY}/${OWNCLOUD_OSX_BUNDLE}/Contents/MacOS/${cmd_NAME}")
-    endif()
-
     add_custom_command(TARGET nextcloud POST_BUILD
         COMMAND "${MACDEPLOYQT_EXECUTABLE}"
         "$<TARGET_FILE_DIR:nextcloud>/../.."
         "-qmldir=${CMAKE_SOURCE_DIR}/src/gui"
         -always-overwrite
-        ${DEPLOY_CMD_EXECUTABLE}
+        "-executable=$<TARGET_FILE_DIR:nextcloud>/${cmd_NAME}"
         "-libpath=${MACDEPLOYQT_LIB_DIR}"
         "-libpath=${BIN_OUTPUT_DIRECTORY}"
         ${NO_STRIP}

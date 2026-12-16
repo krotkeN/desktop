@@ -5,6 +5,7 @@
 @testable import NextcloudFileProviderKit
 import NextcloudFileProviderKitMocks
 import NextcloudKit
+import RealmSwift
 @testable import TestInterface
 import XCTest
 
@@ -15,7 +16,7 @@ final class PathBoundaryPrefixTests: NextcloudFileProviderKitTestCase {
         user: "testUser", id: "testUserId", serverUrl: "https://mock.nc.com", password: "abcd"
     )
 
-    static let dbManager = try! FilesDatabaseManager(
+    static let dbManager = FilesDatabaseManager(
         account: account,
         databaseDirectory: makeDatabaseDirectory(),
         fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
@@ -24,37 +25,42 @@ final class PathBoundaryPrefixTests: NextcloudFileProviderKitTestCase {
 
     override func setUp() {
         super.setUp()
-        try! Self.dbManager.removeAllRowsForTesting()
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
     }
 
     func testChildItemsMatchesDirectChildButNotSiblingWithSharedPrefix() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-A")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-A"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "photos"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "photos")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "child-1")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "child-1"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/photos"
-        childMetadata.fileName = "pic.jpg"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/photos", fileName: "pic.jpg")
 
-        var nestedChild = SendableItemMetadata.rawRow(ocId: "nested-1")
+        let nestedChild = RealmItemMetadata()
+        nestedChild.ocId = "nested-1"
         nestedChild.account = "TestAccount"
-        nestedChild.serverUrl = "https://cloud.example.com/files/photos/vacation"
-        nestedChild.fileName = "beach.jpg"
+        nestedChild.updateLocation(serverUrl: "https://cloud.example.com/files/photos/vacation", fileName: "beach.jpg")
 
-        var siblingMetadata = SendableItemMetadata.rawRow(ocId: "sibling-1")
+        let siblingMetadata = RealmItemMetadata()
+        siblingMetadata.ocId = "sibling-1"
         siblingMetadata.account = "TestAccount"
-        siblingMetadata.serverUrl = "https://cloud.example.com/files/photos-backup"
-        siblingMetadata.fileName = "old.jpg"
+        siblingMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/photos-backup", fileName: "old.jpg")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
-        try Self.dbManager.insertForTesting(nestedChild)
-        try Self.dbManager.insertForTesting(siblingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+            realm.add(nestedChild)
+            realm.add(siblingMetadata)
+        }
 
-        let children = Self.dbManager.childItems(directoryMetadata: directoryMetadata)
+        let children = Self.dbManager.childItems(
+            directoryMetadata: SendableItemMetadata(value: directoryMetadata)
+        )
         let childOcIds = Set(children.map(\.ocId))
         XCTAssertTrue(childOcIds.contains("child-1"), "Direct child should be matched")
         XCTAssertTrue(childOcIds.contains("nested-1"), "Nested descendant should be matched")
@@ -63,50 +69,58 @@ final class PathBoundaryPrefixTests: NextcloudFileProviderKitTestCase {
     }
 
     func testChildItemCountExcludesSiblingWithSharedPrefix() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-B")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-B"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "docs"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "docs")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "child-2")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "child-2"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/docs"
-        childMetadata.fileName = "report.pdf"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/docs", fileName: "report.pdf")
 
-        var siblingMetadata = SendableItemMetadata.rawRow(ocId: "sibling-2")
+        let siblingMetadata = RealmItemMetadata()
+        siblingMetadata.ocId = "sibling-2"
         siblingMetadata.account = "TestAccount"
-        siblingMetadata.serverUrl = "https://cloud.example.com/files/docs-archive"
-        siblingMetadata.fileName = "old-report.pdf"
+        siblingMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/docs-archive", fileName: "old-report.pdf")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
-        try Self.dbManager.insertForTesting(siblingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+            realm.add(siblingMetadata)
+        }
 
-        let count = Self.dbManager.childItemCount(directoryMetadata: directoryMetadata)
+        let count = Self.dbManager.childItemCount(
+            directoryMetadata: SendableItemMetadata(value: directoryMetadata)
+        )
         XCTAssertEqual(count, 1)
     }
 
     func testDeleteDirectoryDoesNotDeleteSiblingWithSharedPrefix() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-C")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-C"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "work"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "work")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "child-3")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "child-3"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/work"
-        childMetadata.fileName = "task.txt"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/work", fileName: "task.txt")
 
-        var siblingMetadata = SendableItemMetadata.rawRow(ocId: "sibling-3")
+        let siblingMetadata = RealmItemMetadata()
+        siblingMetadata.ocId = "sibling-3"
         siblingMetadata.account = "TestAccount"
-        siblingMetadata.serverUrl = "https://cloud.example.com/files/work-old"
-        siblingMetadata.fileName = "task-old.txt"
+        siblingMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/work-old", fileName: "task-old.txt")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
-        try Self.dbManager.insertForTesting(siblingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+            realm.add(siblingMetadata)
+        }
 
         let deleted = Self.dbManager.deleteDirectoryAndSubdirectoriesMetadata(ocId: "dir-C")
         XCTAssertNotNil(deleted)
@@ -118,25 +132,28 @@ final class PathBoundaryPrefixTests: NextcloudFileProviderKitTestCase {
     }
 
     func testRenameDirectoryDoesNotRenameSiblingWithSharedPrefix() throws {
-        var directoryMetadata = SendableItemMetadata.rawRow(ocId: "dir-D")
+        let directoryMetadata = RealmItemMetadata()
+        directoryMetadata.ocId = "dir-D"
         directoryMetadata.account = "TestAccount"
-        directoryMetadata.serverUrl = "https://cloud.example.com/files"
-        directoryMetadata.fileName = "alpha"
+        directoryMetadata.updateLocation(serverUrl: "https://cloud.example.com/files", fileName: "alpha")
         directoryMetadata.directory = true
 
-        var childMetadata = SendableItemMetadata.rawRow(ocId: "child-4")
+        let childMetadata = RealmItemMetadata()
+        childMetadata.ocId = "child-4"
         childMetadata.account = "TestAccount"
-        childMetadata.serverUrl = "https://cloud.example.com/files/alpha"
-        childMetadata.fileName = "file.txt"
+        childMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/alpha", fileName: "file.txt")
 
-        var siblingMetadata = SendableItemMetadata.rawRow(ocId: "sibling-4")
+        let siblingMetadata = RealmItemMetadata()
+        siblingMetadata.ocId = "sibling-4"
         siblingMetadata.account = "TestAccount"
-        siblingMetadata.serverUrl = "https://cloud.example.com/files/alphabet"
-        siblingMetadata.fileName = "a.txt"
+        siblingMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/alphabet", fileName: "a.txt")
 
-        try Self.dbManager.insertForTesting(directoryMetadata)
-        try Self.dbManager.insertForTesting(childMetadata)
-        try Self.dbManager.insertForTesting(siblingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directoryMetadata)
+            realm.add(childMetadata)
+            realm.add(siblingMetadata)
+        }
 
         let updated = Self.dbManager.renameDirectoryAndPropagateToChildren(
             ocId: "dir-D",
@@ -166,24 +183,27 @@ final class PathBoundaryPrefixTests: NextcloudFileProviderKitTestCase {
     }
 
     func testItemMetadatasUnderServerUrlExcludesSiblingPrefix() throws {
-        var directChild = SendableItemMetadata.rawRow(ocId: "under-1")
+        let directChild = RealmItemMetadata()
+        directChild.ocId = "under-1"
         directChild.account = "TestAccount"
-        directChild.serverUrl = "https://cloud.example.com/files/project"
-        directChild.fileName = "readme.md"
+        directChild.updateLocation(serverUrl: "https://cloud.example.com/files/project", fileName: "readme.md")
 
-        var nestedChild = SendableItemMetadata.rawRow(ocId: "under-2")
+        let nestedChild = RealmItemMetadata()
+        nestedChild.ocId = "under-2"
         nestedChild.account = "TestAccount"
-        nestedChild.serverUrl = "https://cloud.example.com/files/project/src"
-        nestedChild.fileName = "main.swift"
+        nestedChild.updateLocation(serverUrl: "https://cloud.example.com/files/project/src", fileName: "main.swift")
 
-        var siblingMetadata = SendableItemMetadata.rawRow(ocId: "under-3")
+        let siblingMetadata = RealmItemMetadata()
+        siblingMetadata.ocId = "under-3"
         siblingMetadata.account = "TestAccount"
-        siblingMetadata.serverUrl = "https://cloud.example.com/files/project-v2"
-        siblingMetadata.fileName = "readme.md"
+        siblingMetadata.updateLocation(serverUrl: "https://cloud.example.com/files/project-v2", fileName: "readme.md")
 
-        try Self.dbManager.insertForTesting(directChild)
-        try Self.dbManager.insertForTesting(nestedChild)
-        try Self.dbManager.insertForTesting(siblingMetadata)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write {
+            realm.add(directChild)
+            realm.add(nestedChild)
+            realm.add(siblingMetadata)
+        }
 
         let results = Self.dbManager.itemMetadatas(
             account: "TestAccount",

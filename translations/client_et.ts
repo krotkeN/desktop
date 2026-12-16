@@ -10,49 +10,49 @@
 <context>
     <name>AccountWizardWindow</name>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="135"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="136"/>
         <source>Secure connection failed</source>
         <translation>Turvalise ühenduse loomine ei õnnestunud</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="138"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="139"/>
         <source>Connect to %1?</source>
         <translation>Kas ühendad serveriga %1?</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="148"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="149"/>
         <source>The secure connection failed. You can retry without encryption, or add a client certificate and try again.</source>
         <translation>Turvalise ühenduse loomine ei õnnestunud. Sa võid ühendada ilma krüptimiseta või lisada kliendisertifikaadi ja siis uuesti proovida.</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="149"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="150"/>
         <source>The secure connection failed. You can add a client certificate and try again.</source>
         <translation>Turvalise ühenduse loomine ei õnnestunud. Sa võid lisada kliendisertifikaadi ja siis uuesti proovida.</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="170"/>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="248"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="171"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="283"/>
         <location filename="../src/gui/wizard/qml/BrowserAuthFooter.qml" line="20"/>
         <source>Cancel</source>
         <translation>Katkesta</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="180"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="181"/>
         <source>Connect without TLS</source>
         <translation>Ühenda ilma TLS-i kasutamata</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="192"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="193"/>
         <source>Use client certificate</source>
         <translation>Kasuta kliendisertifikaati</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="249"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="284"/>
         <source>Back</source>
         <translation>Tagasi</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="262"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="297"/>
         <source>Set up later</source>
         <translation>Seadista hiljem</translation>
     </message>
@@ -62,17 +62,17 @@
         <translation>Täiendavad seadistused</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="285"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="320"/>
         <source>Sign up</source>
         <translation>Liitu teenusega</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="297"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="332"/>
         <source>Self-host</source>
         <translation>Pane oma server püsti</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="312"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="347"/>
         <source>Proxy settings</source>
         <translation>Proksiserveri seadistused</translation>
     </message>
@@ -87,17 +87,17 @@
         <translation>Ava</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="363"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="398"/>
         <source>Connect</source>
         <translation>Ühenda</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="365"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="400"/>
         <source>Done</source>
         <translation>Valmis</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="367"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="402"/>
         <source>Log in</source>
         <translation>Logi sisse</translation>
     </message>
@@ -379,32 +379,32 @@
 <context>
     <name>BasicAuthPage</name>
     <message>
-        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="27"/>
+        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="21"/>
         <source>Connect public share</source>
         <translation>Ühenda avaliku jaosmeediaga</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="27"/>
+        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="21"/>
         <source>Enter credentials</source>
         <translation>Sisesta autentimiseks vajalikud andmed</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="37"/>
+        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="31"/>
         <source>Enter the share password if the link is password protected.</source>
         <translation>Kui jagamine on kaitstud salasõnaga, siis sisesta see.</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="38"/>
+        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="32"/>
         <source>Enter the username and password for this server.</source>
         <translation>Sisesta selle serveri jaoks kasutajanimi ja salasõna.</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="50"/>
+        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="44"/>
         <source>Username</source>
         <translation>Kasutajanimi</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="60"/>
+        <location filename="../src/gui/wizard/qml/BasicAuthPage.qml" line="54"/>
         <source>Password</source>
         <translation>Salasõna</translation>
     </message>
@@ -412,7 +412,7 @@
 <context>
     <name>BrowserAuthPage</name>
     <message>
-        <location filename="../src/gui/wizard/qml/BrowserAuthPage.qml" line="39"/>
+        <location filename="../src/gui/wizard/qml/BrowserAuthPage.qml" line="36"/>
         <source>Switch to your browser</source>
         <translation>Vaata nüüd oma veebibrauserisse</translation>
     </message>
@@ -1873,7 +1873,7 @@ Samuti katkevad kõik hetkel toimivad sünkroonimised.</translation>
         <translation>Loo arhiivifail veaotsingu jaoks</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="274"/>
+        <location filename="../src/gui/wizard/qml/AccountWizardWindow.qml" line="309"/>
         <location filename="../src/gui/advancedsettings.cpp" line="238"/>
         <location filename="../src/gui/settingsdialog.cpp" line="188"/>
         <source>Advanced</source>
@@ -1886,12 +1886,12 @@ Samuti katkevad kõik hetkel toimivad sünkroonimised.</translation>
         <translation>Zip-failid</translation>
     </message>
     <message>
-        <location filename="../src/gui/advancedsettings.cpp" line="398"/>
+        <location filename="../src/gui/advancedsettings.cpp" line="403"/>
         <source>Failed to Access File</source>
         <translation>Ligipääs failile puudub</translation>
     </message>
     <message>
-        <location filename="../src/gui/advancedsettings.cpp" line="399"/>
+        <location filename="../src/gui/advancedsettings.cpp" line="404"/>
         <source>Could not access the selected location. Please try again or choose a different location.</source>
         <translation>Valitud asukohast polnud võimalik sisu laadida. Palun proovi uuesti või vali mõni muu asukoht.</translation>
     </message>
@@ -2880,6 +2880,12 @@ See võib olla seotud kasutatavate OpenSSl-i teekidega.</translation>
 <context>
     <name>OCC::Flow2Auth</name>
     <message>
+        <location filename="../src/gui/creds/flow2auth.cpp" line="216"/>
+        <source>Please sign in as %1 to reconnect this account.</source>
+        <extracomment>%1 is the login name saved for the existing account.</extracomment>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <location filename="../src/gui/creds/flow2auth.cpp" line="251"/>
         <source>The returned server URL does not start with HTTPS despite the login URL started with HTTPS. Login will not be possible because this might be a security issue. Please contact your administrator.</source>
         <translation>Serveri vastuses leiuduva võrguaadressi alguses puudub https-protokoll, aga sisselogimisaadressi puhul oli ta olemas. Kuna tegemist võib olla turvaprobleemiga, siis sisselogimine pole võimalik. Palun võta ühendust oma peakasutajaga.</translation>
@@ -2970,7 +2976,7 @@ See võib olla seotud kasutatavate OpenSSl-i teekidega.</translation>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="538"/>
         <source>%1 has been renamed to %2 and %n other file(s) have been renamed.</source>
-        <translation><numerusform>„%1“ uus nimi on nüüd „%2“ ning lisaks on muutunud veel %n faili nimi.</numerusform><numerusform>„%1“ uus nimi on nüüd „%2“ ning lisaks on muutunud veel %n faili nimi.</numerusform></translation>
+        <translation><numerusform>„%1“ faili uus nimi on nüüd „%2“ ning lisaks on muutunud veel %n faili nimi.</numerusform><numerusform>„%1“ faili uus nimi on nüüd „%2“ ning lisaks on muutunud veel %n faili nimi.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/folder.cpp" line="545"/>
@@ -3169,6 +3175,17 @@ Alternatiivina saad nad taastada serverist uuesti allalaadides.</translation>
         <location filename="../src/gui/folderman.cpp" line="519"/>
         <source>An old sync journal &quot;%1&quot; was found, but could not be removed. Please make sure that no application is currently using it.</source>
         <translation>Tuvastasin vana sünkroniseerimislogi „%1“, kuid selle eemaldamine ei õnnestunud. Palun veendu, et seda ei kasutaks ükski rakendus.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/folderman.cpp" line="1850"/>
+        <source>Are you sure you want to leave the share %1?</source>
+        <extracomment>%1 is the local path of the incoming share.</extracomment>
+        <translation>Kas sa oled kindel, et soovid „%1“ jagamisest lahkuda?</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/folderman.cpp" line="1851"/>
+        <source>Leave share</source>
+        <translation>Lahku jagamisest</translation>
     </message>
     <message>
         <location filename="../src/gui/folderman.cpp" line="1907"/>
@@ -3611,7 +3628,7 @@ Lisateave asjatundjatele: see olukord võib olla ka seotud asjaoluga, et ühes k
     <message>
         <location filename="../src/gui/folderwizard.cpp" line="689"/>
         <source>Virtual files are not supported at the selected location</source>
-        <translation>Virtuaalsed faili pole valitud asukohas toetatud</translation>
+        <translation>Virtuaalsed failid pole valitud asukohas toetatud</translation>
     </message>
 </context>
 <context>
@@ -3973,7 +3990,7 @@ Lisateave asjatundjatele: see olukord võib olla ka seotud asjaoluga, et ühes k
         <location filename="../src/libsync/hydrationjob.cpp" line="63"/>
         <source>Unexpected file size transferred. Expected %1 received %2</source>
         <extracomment>%1: expected file size in bytes, %2: actual file size in bytes</extracomment>
-        <translation>Edastatud failisuurus polnud ootuspärane: eeldatud oli %1, tegelikult sa vastu võetud %2</translation>
+        <translation>Edastatud failisuurus polnud ootuspärane: eeldatud oli %1, tegelikult sai vastuvõetud %2</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4006,11 @@ Lisateave asjatundjatele: see olukord võib olla ka seotud asjaoluga, et ühes k
         <translation>Üldised eiramise seadistused</translation>
     </message>
     <message>
+        <location filename="../src/gui/ignorelisteditor.ui" line="48"/>
+        <source>Global exclusion list for all accounts and synchronized folders</source>
+        <translation>Üldine välistusloend kõikide kasutajakontode ja sünkroonimiskaustade jaoks</translation>
+    </message>
+    <message>
         <location filename="../src/gui/ignorelisteditor.ui" line="64"/>
         <source>Sync hidden files</source>
         <translation>Sünkrooni peidetud failid</translation>
@@ -3997,6 +4019,17 @@ Lisateave asjatundjatele: see olukord võib olla ka seotud asjaoluga, et ühes k
         <location filename="../src/gui/ignorelisteditor.ui" line="112"/>
         <source>Files Ignored by Patterns</source>
         <translation>Mustri poolt eiratavad failid</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/ignorelisteditor.cpp" line="73"/>
+        <source>Folder Ignore Settings</source>
+        <translation>Kaustade eiramise seadistused</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/ignorelisteditor.cpp" line="79"/>
+        <source>These patterns apply to “%1”. &lt;a href=&quot;%2&quot;&gt;Global exclusion settings&lt;/a&gt; also apply.</source>
+        <extracomment>%1 is the local folder name or drive root. %2 is the internal link to the global exclusion settings.</extracomment>
+        <translation>Need mustrid kehtivad „%1“ kausta puhul. Lisaks kehtivad &lt;a href=&quot;%2&quot;&gt;üldised välistusseadistused&lt;/a&gt;.</translation>
     </message>
     <message>
         <location filename="../src/gui/ignorelisteditor.cpp" line="62"/>
@@ -4031,6 +4064,19 @@ Lisateave asjatundjatele: see olukord võib olla ka seotud asjaoluga, et ühes k
         <location filename="../src/gui/ignorelisttablewidget.ui" line="78"/>
         <source>Remove all</source>
         <translation>Eemalda kõik</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/ignorelisttablewidget.cpp" line="34"/>
+        <source>Files or folders matching a pattern will not be synchronized.
+
+End a pattern with / to match folders only. For example, Cache/ ignores every folder named Cache at any depth, including its contents.
+
+Items where deletion is allowed will be deleted if they prevent a directory from being removed. This is useful for meta data.</source>
+        <translation>Mustrile vastavad failid ja kaustad jäävad sünkroonimata.
+
+Kui lisad mustri lõppu kaldkriipsu (/), siis vastet otsitakse vaid kaustade seast. Näiteks „Cache/“ tagaks, et kõik Cache-nimelised kaustad saavad eiratud koos sisalduvate failidega ja seda kõikjal kaustapuu sügavuses.
+
+Kui objekti puhul on kustutamine lubatud, siis nad kustutatakse olukorras, kus nad takistavad kausta kustutamist. Seda saab näiteks kasutada metainfo kustutamisel.</translation>
     </message>
     <message>
         <location filename="../src/gui/ignorelisttablewidget.cpp" line="34"/>
@@ -4841,9 +4887,24 @@ Käsurealt lisatud logifail või -kaust on alati primaarsed nende seadistuste ee
         <translation>Seda failinime ei saa sinu arvuti failisüsteemis kodeerida.</translation>
     </message>
     <message>
-        <location filename="../src/libsync/discovery.cpp" line="493"/>
+        <location filename="../src/libsync/discovery.cpp" line="488"/>
         <source>The filename is blacklisted on the server.</source>
         <translation>See failinimi on serveris keelatud</translation>
+    </message>
+    <message>
+        <location filename="../src/libsync/discovery.cpp" line="493"/>
+        <source>The filename is not allowed on the server.</source>
+        <translation>See failinimi pole serveris lubatud.</translation>
+    </message>
+    <message>
+        <location filename="../src/libsync/discovery.cpp" line="2170"/>
+        <source>Ignored because of the &quot;choose what to sync&quot; blacklist</source>
+        <translation>Vahelejäetud „Vali, mida sünkroonida“ keeluloendi alusel</translation>
+    </message>
+    <message>
+        <location filename="../src/libsync/discovery.cpp" line="2167"/>
+        <source>Ignored because it is excluded in &quot;Choose what to sync&quot;</source>
+        <translation>Eiratud „Vali, mida sünkroonida“ välistusloendi alusel</translation>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="496"/>
@@ -4890,12 +4951,12 @@ Käsurealt lisatud logifail või -kaust on alati primaarsed nende seadistuste ee
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1342"/>
         <source>Upload of %1 exceeds %2 of space left in personal files.</source>
-        <translation>„%1“ faili(de) üleslaaditav maht on suurem, kui isiklike failide „%2“ vaba ruum.</translation>
+        <translation>%1 üleslaaditav maht on suurem, kui isiklike failide jaoks jäänud vaba ruum %2.</translation>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1345"/>
         <source>Upload of %1 exceeds %2 of space left in folder %3.</source>
-        <translation>„%1“ üleslaadimine on suurem, kui „%3“ kausta „%2“ vaba ruum.</translation>
+        <translation>%1 üleslaaditav maht on suurem, kui isiklike failide jaoks „%3“ kaustas jäänud vaba ruum %2.</translation>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="1361"/>
@@ -4922,11 +4983,6 @@ Käsurealt lisatud logifail või -kaust on alati primaarsed nende seadistuste ee
         <location filename="../src/libsync/discovery.cpp" line="2101"/>
         <source>Cannot modify encrypted item because the selected certificate is not valid.</source>
         <translation>Krüptitud objekti ei õnnestu muuta, sest valitud sertifikaat pole kehtiv.</translation>
-    </message>
-    <message>
-        <location filename="../src/libsync/discovery.cpp" line="2167"/>
-        <source>Ignored because of the &quot;choose what to sync&quot; blacklist</source>
-        <translation>„Vali, mida sünkroniseerida“ keelunimekirja tõttu vahele jäetud</translation>
     </message>
     <message>
         <location filename="../src/libsync/discovery.cpp" line="2201"/>
@@ -6085,6 +6141,11 @@ Veateade serveri päringuvastuses: %2</translation>
         <translation>Kohaliku sünkroonimise andmekogu avamine või loomine ei õnnestu. Palun kontrolli, et sinul on sünkroniseeritavas kaustas kirjutusõigus olemas.</translation>
     </message>
     <message>
+        <location filename="../src/libsync/syncengine.cpp" line="622"/>
+        <source>Unable to read the &quot;Choose what to sync&quot; settings from the local database</source>
+        <translation>„Vali, mida sünkroonida“ seadistuste lugemine kohalikust andmebaasist ei õnnestunud</translation>
+    </message>
+    <message>
         <location filename="../src/libsync/syncengine.cpp" line="1493"/>
         <source>Disk space is low: Downloads that would reduce free space below %1 were skipped.</source>
         <translation>Andmekandjal napib ruumi. Allalaadimised, mis oleks andmeruumi vähendanud alla %1, jäid vahele.</translation>
@@ -6143,7 +6204,7 @@ Veateade serveri päringuvastuses: %2</translation>
 <context>
     <name>OCC::SyncJournalDb</name>
     <message>
-        <location filename="../src/common/syncjournaldb.cpp" line="1078"/>
+        <location filename="../src/common/syncjournaldb.cpp" line="1083"/>
         <source>Failed to connect database.</source>
         <translation>Ei õnnestunud luua ühendust andmebaasiga</translation>
     </message>
@@ -6761,7 +6822,7 @@ Veateade serveri päringuvastuses: %2</translation>
     <message>
         <location filename="../src/common/vfs.cpp" line="70"/>
         <source>Please choose a different location. %1 is a drive. It doesn&apos;t support virtual files.</source>
-        <translation>Palun vali muu asukoht. „%1“ on ketas, mis ei toeta virtuaalseid faile.</translation>
+        <translation>Palun vali muu asukoht. „%1“ on andmekandja, mis ei toeta virtuaalseid faile.</translation>
     </message>
     <message>
         <location filename="../src/common/vfs.cpp" line="74"/>
@@ -7093,17 +7154,17 @@ Veateade serveri päringuvastuses: %2</translation>
         <translation>Veaotsingu jaoks mõeldud arhiivifaili loomine valitud asukohta ei õnnestunud!</translation>
     </message>
     <message>
-        <location filename="../src/gui/advancedsettings.cpp" line="192"/>
+        <location filename="../src/gui/advancedsettings.cpp" line="194"/>
         <source>Could not create debug archive in temporary location!</source>
         <translation>Veaotsingu arhiivi polnud võimalik ajutisse asukohta lisada!</translation>
     </message>
     <message>
-        <location filename="../src/gui/advancedsettings.cpp" line="204"/>
+        <location filename="../src/gui/advancedsettings.cpp" line="206"/>
         <source>Could not remove existing file at destination!</source>
         <translation>Olemasolevat faili polnud võimalik sihtkaustast eemaldada!</translation>
     </message>
     <message>
-        <location filename="../src/gui/advancedsettings.cpp" line="216"/>
+        <location filename="../src/gui/advancedsettings.cpp" line="218"/>
         <source>Could not move debug archive to selected location!</source>
         <translation>Veaotsingu arhiivi polnud võimalik valitud asukohta tõsta!</translation>
     </message>
@@ -7261,12 +7322,12 @@ Veateade serveri päringuvastuses: %2</translation>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="544"/>
         <source>The server does not have enough space to complete your request. Please check how much quota your user has by contacting your server administrator.</source>
-        <translation>Serveris pole piisavalt andmeruumi sinu päringule vastamiseks. Oma serveri haldaja käes saad teavet antud kasutaja andmeruumi kvoodi kohta.</translation>
+        <translation>Serveris pole piisavalt andmeruumi sinu päringule vastamiseks. Oma serveri haldajalt saad teavet antud kasutaja andmeruumi kvoodi kohta.</translation>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="547"/>
         <source>Your network needs extra authentication. Please check your connection. Contact your server administrator for help if the issue persists.</source>
-        <translation>Sinu võrk eeldab täiendava autentimise kasutamist. Palun kontrolli om arvuti või nutiseadme võrguühenduse toimimist. Kui probleem kordub, siis võta ühendust oma serveri haldajaga.</translation>
+        <translation>Sinu võrk eeldab täiendava autentimise kasutamist. Palun kontrolli oma arvuti või nutiseadme võrguühenduse toimimist. Kui probleem kordub, siis võta ühendust oma serveri haldajaga.</translation>
     </message>
     <message>
         <location filename="../src/libsync/abstractnetworkjob.cpp" line="550"/>
@@ -7410,22 +7471,22 @@ Veateade serveri päringuvastuses: %2</translation>
 <context>
     <name>ServerPage</name>
     <message>
-        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="29"/>
+        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="23"/>
         <source>Log in to %1</source>
         <translation>Logi sisse teenusesse %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="38"/>
+        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="32"/>
         <source>Enter the link to your %1 web interface from the browser or the link to a folder shared with you.</source>
         <translation>Sisesta oma %1i veebiliidese link brauserist või sinuga jagatud kausta link.</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="181"/>
+        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="175"/>
         <source>Log in</source>
         <translation>Logi sisse</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="196"/>
+        <location filename="../src/gui/wizard/qml/ServerPage.qml" line="190"/>
         <source>Server address</source>
         <translation>Serveri aadress</translation>
     </message>
@@ -7806,47 +7867,47 @@ Veateade serveri päringuvastuses: %2</translation>
 <context>
     <name>SyncOptionsPage</name>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="84"/>
         <source>Virtual files</source>
         <translation>Virtuaalsed failid</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="84"/>
         <source>File Provider</source>
         <translation>Failiteenuse pakkuja</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="90"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="84"/>
         <source>Virtual files (beta)</source>
         <translation>Virtuaalsed failid (beeta)</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="92"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="86"/>
         <source>Download files on-demand. This feature is in an early preview. Recommended only for testing.</source>
         <translation>Failide allalaadimine vastavalt vajadusele. See funktsionaalsus on alles varases arendusjärgus. Mõeldud vaid testimiseks.</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="93"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="87"/>
         <source>Download files on-demand</source>
         <translation>Laadi failid alla vastavalt vajadusele</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="101"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="95"/>
         <source>Synchronize everything</source>
         <translation>Sünkrooni kõik</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="110"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="104"/>
         <source>Choose what to sync</source>
         <translation>Vali, mida sünkroonida</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="124"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="118"/>
         <source>Local sync folder</source>
         <translation>Kohalik sünkroonimiskaust</translation>
     </message>
     <message>
-        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="156"/>
+        <location filename="../src/gui/wizard/qml/SyncOptionsPage.qml" line="150"/>
         <source>Choose</source>
         <translation>Vali</translation>
     </message>

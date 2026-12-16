@@ -20,6 +20,7 @@
 #include "tray/svgimageprovider.h"
 #include "tray/trayimageprovider.h"
 #include "tray/usermodel.h"
+#include "wheelhandler.h"
 
 #ifdef Q_OS_MACOS
 #include "foregroundbackground_interface.h"
@@ -30,9 +31,7 @@
 #include <QGuiApplication>
 #include <QMenu>
 #include <QMouseEvent>
-#include <QNetworkDiskCache>
 #include <QQmlApplicationEngine>
-#include <QQmlComponent>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QVariantMap>
@@ -175,8 +174,6 @@ Systray::Systray()
         this, [this]{ showTrayPopup(WindowPosition::Center); });
 #endif
 }
-
-Systray::~Systray() = default;
 
 void Systray::create()
 {
@@ -769,19 +766,17 @@ void Systray::destroyEncryptionTokenDiscoveryDialog()
 
 bool Systray::raiseDialogs()
 {
-    const auto raisedFileDetailDialogs = raiseFileDetailDialogs(_fileDetailDialogs);
-    const auto raisedUnifiedSharingDialogs = raiseFileDetailDialogs(_unifiedSharingDialogs);
-    return raisedFileDetailDialogs || raisedUnifiedSharingDialogs;
+    return raiseFileDetailDialogs();
 }
 
-bool Systray::raiseFileDetailDialogs(QVector<QQuickWindow *> &dialogs, const QString &localPath)
+bool Systray::raiseFileDetailDialogs(const QString &localPath)
 {
-    if (dialogs.empty()) {
+    if(_fileDetailDialogs.empty()) {
         return false;
     }
 
-    auto it = dialogs.begin();
-    while (it != dialogs.end()) {
+    auto it = _fileDetailDialogs.begin();
+    while (it != _fileDetailDialogs.end()) {
         const auto dialog = *it;
         auto nullDialog = dialog == nullptr;
 
@@ -799,21 +794,23 @@ bool Systray::raiseFileDetailDialogs(QVector<QQuickWindow *> &dialogs, const QSt
             continue;
         }
 
-        it = dialogs.erase(it);
+        it = _fileDetailDialogs.erase(it);
         continue;
     }
 
     // If it is empty then we have raised no dialogs, so return false (and vice-versa)
-    return !dialogs.empty();
+    return !_fileDetailDialogs.empty();
 }
 
-bool Systray::opensUnifiedSharingDialog(const FileDetailsPage page, const bool unifiedSharingAvailable, const QString &fileId)
+void Systray::createFileDetailsDialog(const QString &localPath, const QString &fileId)
 {
-    return page == FileDetailsPage::Sharing && unifiedSharingAvailable && !fileId.isEmpty();
-}
+    if (raiseFileDetailDialogs(localPath)) {
+        qCDebug(lcSystray) << "Reopening an existing file details dialog for " << localPath;
+        return;
+    }
 
-void Systray::createFileDetailsDialog(const QString &localPath, const FileDetailsPage page, const QString &fileId)
-{
+    qCDebug(lcSystray).nospace() << "Opening new file details dialog localPath=" << localPath << " fileId=" << fileId;
+
     if (!_trayEngine) {
         qCWarning(lcSystray) << "Could not open file details dialog for" << localPath << "as no tray engine was available";
         return;
@@ -837,23 +834,12 @@ void Systray::createFileDetailsDialog(const QString &localPath, const FileDetail
     qCDebug(lcSystray).nospace() << "Resolved file details file ID for " << localPath << ": " << resolvedFileId;
 
     const auto unifiedSharingAvailable = folder->accountState()->account()->capabilities().unifiedSharingAvailable();
-    const auto opensUnifiedSharing = opensUnifiedSharingDialog(page, unifiedSharingAvailable, resolvedFileId);
-    if (raiseFileDetailDialogs(opensUnifiedSharing ? _unifiedSharingDialogs : _fileDetailDialogs, localPath)) {
-        qCDebug(lcSystray) << "Reopening an existing file details dialog for " << localPath;
-        if (!opensUnifiedSharing) {
-            Q_EMIT showFileDetailsPage(localPath, page);
-        }
-        return;
-    }
-
-    qCDebug(lcSystray).nospace() << "Opening new file details dialog localPath=" << localPath << " fileId=" << resolvedFileId;
-
-    if (opensUnifiedSharing) {
+    if (unifiedSharingAvailable && !resolvedFileId.isEmpty()) {
         createUnifiedSharingDialog(folder->accountState()->account(), localPath, resolvedFileId, remotePath);
         return;
     }
 
-    if (page == FileDetailsPage::Sharing && unifiedSharingAvailable) {
+    if (!unifiedSharingAvailable) {
         qCWarning(lcSystray) << "Cannot open unified sharing for" << localPath
                              << "because no server file ID was available; falling back to the existing file details view";
     }
@@ -875,12 +861,10 @@ void Systray::createFileDetailsDialog(const QString &localPath, const FileDetail
         }
 
         _fileDetailDialogs.append(dialog);
-        Utility::rememberWindowGeometry(dialog, u"FileDetailsWindow"_s);
 
         dialog->show();
         dialog->raise();
         dialog->requestActivate();
-        Q_EMIT showFileDetailsPage(localPath, page);
 
     } else {
         qCWarning(lcSystray) << fileDetailsDialog.errorString();
@@ -916,13 +900,12 @@ void Systray::createUnifiedSharingDialog(const AccountPtr &account, const QStrin
         return;
     }
 
-    _unifiedSharingDialogs.append(dialog);
+    _fileDetailDialogs.append(dialog);
 
 #if defined(Q_OS_MACOS)
     configureMacOSExpandedQuickWindow(dialog);
 #endif
 
-    Utility::rememberWindowGeometry(dialog, u"ShareDialog"_s);
     dialog->show();
     dialog->raise();
     dialog->requestActivate();
@@ -930,12 +913,14 @@ void Systray::createUnifiedSharingDialog(const AccountPtr &account, const QStrin
 
 void Systray::createShareDialog(const QString &localPath, const QString &fileId)
 {
-    createFileDetailsDialog(localPath, FileDetailsPage::Sharing, fileId);
+    createFileDetailsDialog(localPath, fileId);
+    Q_EMIT showFileDetailsPage(localPath, FileDetailsPage::Sharing);
 }
 
 void Systray::createFileActivityDialog(const QString &localPath)
 {
-    createFileDetailsDialog(localPath, FileDetailsPage::Activity);
+    createFileDetailsDialog(localPath);
+    Q_EMIT showFileDetailsPage(localPath, FileDetailsPage::Activity);
 }
 
 void Systray::showFileActionsDialog(const QString &localPath)
@@ -952,7 +937,7 @@ void Systray::slotShowFileProviderFileActionsDialog(const QString &fileId, const
 
 void Systray::slotShowFileProviderUnifiedSharingDialog(const QString &fileId, const QString &localPath, const QString &remoteItemPath, const QString &fileProviderDomainIdentifier)
 {
-    if (raiseFileDetailDialogs(_unifiedSharingDialogs, localPath)) {
+    if (raiseFileDetailDialogs(localPath)) {
         qCDebug(lcSystray) << "Reopening an existing unified sharing dialog for" << localPath;
         return;
     }
@@ -1060,12 +1045,37 @@ void Systray::presentFileActionsViewInSystray(const QString &localPath)
 
 void Systray::slotUnpauseAllFolders()
 {
-    FolderMan::instance()->setSyncPausedForAllFolders(false);
+    setPauseOnAllFoldersHelper(false);
 }
 
 void Systray::slotPauseAllFolders()
 {
-    FolderMan::instance()->setSyncPausedForAllFolders(true);
+    setPauseOnAllFoldersHelper(true);
+}
+
+void Systray::setPauseOnAllFoldersHelper(bool pause)
+{
+    // For some reason we get the raw pointer from Folder::accountState()
+    // that's why we need a list of raw pointers for the call to contains
+    // later on...
+    const auto accounts = [=] {
+        const auto ptrList = AccountManager::instance()->accounts();
+        auto result = QList<AccountState *>();
+        result.reserve(ptrList.size());
+        std::transform(std::cbegin(ptrList), std::cend(ptrList), std::back_inserter(result), [](const AccountStatePtr &account) {
+            return account.data();
+        });
+        return result;
+    }();
+    const auto folders = FolderMan::instance()->map();
+    for (auto f : folders) {
+        if (accounts.contains(f->accountState())) {
+            f->setSyncPaused(pause);
+            if (pause) {
+                f->slotTerminateSync();
+            }
+        }
+    }
 }
 
 QString Systray::windowTitle() const

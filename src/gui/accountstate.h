@@ -19,7 +19,6 @@
 
 class QSettings;
 class FakeAccountState;
-class TestAccountState;
 
 namespace OCC {
 
@@ -178,8 +177,6 @@ public Q_SLOTS:
 private:
     virtual void setState(State state);
     void fetchNavigationApps();
-    void retryAfterNetworkChange();
-    void checkConnection(bool skipRetryBackoff);
 
     int retryCount() const;
     void increaseRetryCount();
@@ -223,7 +220,6 @@ private:
     bool _waitingForNewCredentials = false;
     QDateTime _timeOfLastETagCheck;
     QPointer<ConnectionValidator> _connectionValidator;
-    bool _networkRetryPending = false;
     TermsOfServiceChecker _termsOfServiceChecker;
     QByteArray _notificationsEtagResponseHeader;
     QByteArray _navigationAppsEtagResponseHeader;
@@ -263,7 +259,6 @@ private:
     explicit AccountState() = default;
 
     friend class ::FakeAccountState;
-    friend class ::TestAccountState;
 };
 
 class AccountApp : public QObject

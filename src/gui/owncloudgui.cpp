@@ -25,6 +25,7 @@
 #include "filedetails/sharemodel.h"
 #include "filedetails/sortedsharemodel.h"
 #include "folderman.h"
+#include "tray/usermodel.h"
 #include "governance/applygovernancelabel.h"
 #include "governance/deletegovernancelabel.h"
 #include "governance/getavailablegovernancelabels.h"
@@ -44,8 +45,7 @@
 #include "theme.h"
 #include "tray/trayaccountappsmodel.h"
 #include "tray/trayactivationpolicy.h"
-#include "tray/usermodel.h"
-#include "windowshortcutfilter.h"
+#include "wheelhandler.h"
 #include "wizard/accountwizardcontroller.h"
 
 #include "filesystem.h"
@@ -120,19 +120,13 @@ ownCloudGui::ownCloudGui(Application *parent)
     connect(_tray.data(), &Systray::openSettings,
         this, &ownCloudGui::slotShowSettings);
 
-    auto *const windowShortcutFilter = new WindowShortcutFilter(this);
-    connect(windowShortcutFilter, &WindowShortcutFilter::settingsRequested, this, &ownCloudGui::slotShowSettings);
-    qApp->installEventFilter(windowShortcutFilter);
-
 #ifdef Q_OS_MACOS
     connect(_tray.data(), &Systray::openSettingsForSandboxReapproval,
         this, &ownCloudGui::slotShowSettingsForSandboxReapproval);
 #endif
 
-    connect(_tray.data(), &Systray::shutdown, this, [] {
-        qCInfo(lcOwnCloudGui) << "Quitting because the user chose to quit from the tray menu";
-        QCoreApplication::quit();
-    });
+    connect(_tray.data(), &Systray::shutdown,
+        this, &QCoreApplication::quit);
 
     ProgressDispatcher *pd = ProgressDispatcher::instance();
     connect(pd, &ProgressDispatcher::progressInfo, this,
@@ -160,6 +154,7 @@ ownCloudGui::ownCloudGui(Application *parent)
     qmlRegisterType<ActivityListModel>("com.nextcloud.desktopclient", 1, 0, "ActivityListModel");
     qmlRegisterType<FileActivityListModel>("com.nextcloud.desktopclient", 1, 0, "FileActivityListModel");
     qmlRegisterType<SortedActivityListModel>("com.nextcloud.desktopclient", 1, 0, "SortedActivityListModel");
+    qmlRegisterType<WheelHandler>("com.nextcloud.desktopclient", 1, 0, "WheelHandler");
     qmlRegisterType<CallStateChecker>("com.nextcloud.desktopclient", 1, 0, "CallStateChecker");
     qmlRegisterType<NotificationSoundPlayer>("com.nextcloud.desktopclient", 1, 0, "NotificationSoundPlayer");
     qmlRegisterType<Quick::DateFieldBackend>("com.nextcloud.desktopclient", 1, 0, "DateFieldBackend");

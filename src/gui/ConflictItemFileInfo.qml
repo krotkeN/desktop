@@ -11,8 +11,6 @@ import Style
 import "./tray"
 
 Item {
-    implicitHeight: Math.max(selectItem.implicitHeight, itemPreview.height, fileInfo.implicitHeight)
-
     property alias itemSelected: selectItem.checked
     property alias itemPreviewUrl: itemPreview.source
     property alias itemVersionLabel: versionLabel.text
@@ -48,8 +46,6 @@ Item {
     }
 
     ColumnLayout {
-        id: fileInfo
-
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: itemPreview.right

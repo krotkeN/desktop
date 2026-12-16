@@ -24,7 +24,7 @@ final class ContainerRetryLoopTests: NextcloudFileProviderKitTestCase {
 
     override func setUp() {
         super.setUp()
-        dbManager = try! FilesDatabaseManager(
+        dbManager = FilesDatabaseManager(
             account: Self.account,
             databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"),
@@ -232,8 +232,8 @@ final class ContainerRetryLoopTests: NextcloudFileProviderKitTestCase {
     /// the same identifier, so another domain confirming that file must not release this domain's
     /// download.
     ///
-    func testConfirmationInAnotherDomainDoesNotReleaseThisDomainsDownload() async throws {
-        let otherDbManager = try FilesDatabaseManager(
+    func testConfirmationInAnotherDomainDoesNotReleaseThisDomainsDownload() async {
+        let otherDbManager = FilesDatabaseManager(
             account: Self.account,
             databaseDirectory: makeDatabaseDirectory(),
             fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("other"),

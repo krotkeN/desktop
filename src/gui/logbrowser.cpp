@@ -107,11 +107,10 @@ LogBrowser::LogBrowser(QWidget *parent)
 
 LogBrowser::~LogBrowser() = default;
 
-void LogBrowser::hideEvent(QHideEvent *event)
+void LogBrowser::closeEvent(QCloseEvent *)
 {
     ConfigFile cfg;
     cfg.saveGeometry(this);
-    QDialog::hideEvent(event);
 }
 
 } // namespace

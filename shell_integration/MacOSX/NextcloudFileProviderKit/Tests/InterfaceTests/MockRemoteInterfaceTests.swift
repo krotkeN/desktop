@@ -230,7 +230,7 @@ final class MockRemoteInterfaceTests: XCTestCase {
 
         let expectedChunkCount = Int(ceil(Double(data.count) / Double(chunkSize)))
 
-        XCTAssertNil(result.failure)
+        XCTAssertEqual(result.nkError, .success)
         XCTAssertNotNil(result.file)
         XCTAssertEqual(result.file?.size, Int64(data.count))
         XCTAssertEqual(result.chunksDirectory, chunkDirectory)
@@ -309,7 +309,7 @@ final class MockRemoteInterfaceTests: XCTestCase {
             chunkUploadCompleteHandler: { uploadedChunks.append($0) }
         )
 
-        XCTAssertNil(result.failure)
+        XCTAssertEqual(result.nkError, .success)
         XCTAssertNotNil(result.file)
         XCTAssertEqual(result.file?.size, Int64(data.count))
         XCTAssertEqual(result.chunksDirectory, chunkDirectory)
@@ -777,7 +777,7 @@ final class MockRemoteInterfaceTests: XCTestCase {
         XCTAssertNil(itemA.trashbinOriginalLocation)
     }
 
-    func testNoDirectMoveFromTrash() async throws {
+    func testNoDirectMoveFromTrash() async {
         let remoteInterface = MockRemoteInterface(account: Self.account, rootItem: rootItem, rootTrashItem: rootTrashItem)
         debugPrint(remoteInterface)
         let folder = MockRemoteItem(
@@ -816,7 +816,7 @@ final class MockRemoteInterfaceTests: XCTestCase {
         XCTAssertNotEqual(directMoveError, .success) // Should fail as we need to restore first
 
         let expectedRestoreRemotePath =
-            try Self.account.davFilesUrl + "/" + XCTUnwrap(itemA.trashbinOriginalLocation)
+            Self.account.davFilesUrl + "/" + itemA.trashbinOriginalLocation!
         let (_, _, restoreError) =
             await remoteInterface.restoreFromTrash(filename: itemA.name, account: Self.account)
         XCTAssertEqual(restoreError, .success)

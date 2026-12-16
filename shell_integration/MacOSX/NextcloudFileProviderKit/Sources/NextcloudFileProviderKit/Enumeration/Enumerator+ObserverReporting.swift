@@ -17,20 +17,11 @@ extension Enumerator {
     /// already-encoded `nextPage` to continue from (`nil` ends the enumeration). Keeping each page under
     /// the framework's per-page limit is the caller's responsibility — see ``effectiveBatchSize(suggested:)``.
     ///
-    /// Right before the observer takes the page, every item of it is marked as reported, including the rows
-    /// the conversion leaves out on purpose, which are never handed over at all. A parent recovered for
-    /// the page is not marked: it is not a child of the enumerated container. When the mark cannot be
-    /// written, the page is not handed over and the enumeration finishes with `cannotSynchronize`. A page for
-    /// an invalidated enumerator may never be ingested, so it is handed over without marking the rows it
-    /// delivers in their stored state, also when the invalidation lands while the marks are written. Rows it
-    /// delivers in another state are still repaired, as the system may take the page all the same.
-    ///
     func completeEnumerationObserver(
         _ observer: NSFileProviderEnumerationObserver,
         nextPage: NSFileProviderPage?,
         itemMetadatas: [SendableItemMetadata],
-        handleInvalidParent: Bool = true,
-        recoveredParentOcId: String? = nil
+        handleInvalidParent: Bool = true
     ) {
         Task {
             let signposter = EnumerationSignposter.signposter
@@ -45,14 +36,7 @@ extension Enumerator {
                 )
                 signposter.endInterval("ToFileProviderItems", toItemsState)
 
-                await MainActor.run {
-                    // Marked on the main actor together with the hand-over, so the marks follow the order in which pages and replies reach the system.
-                    if !dbManager.markReported(itemMetadatas.filter { $0.ocId != recoveredParentOcId }, unless: { invalidation.isSet }) {
-                        logger.error("Not handing over the page because its reported state could not be recorded.", [.item: enumeratedItemIdentifier])
-                        observer.finishEnumeratingWithError(NSFileProviderError(.cannotSynchronize))
-                        return
-                    }
-
+                Task { @MainActor in
                     // Begin/end stay in this MainActor scope; both observer calls are synchronous.
                     let reportState = signposter.beginInterval(
                         "ObserverReport", id: signposter.makeSignpostID(), "items=\(items.count)"
@@ -83,28 +67,12 @@ extension Enumerator {
                         observer,
                         nextPage: nextPage,
                         itemMetadatas: [metadata] + itemMetadatas,
-                        handleInvalidParent: false,
-                        recoveredParentOcId: metadata.ocId
+                        handleInvalidParent: false
                     )
                 } catch {
                     observer.finishEnumeratingWithError(error)
                 }
             }
-        }
-    }
-
-    ///
-    /// Run a lookup of the stored change-delivery state.
-    ///
-    /// When the state cannot be read, the enumeration is finished with `cannotSynchronize` and `nil` is returned. Nothing is reset or acknowledged, so the framework asks again from the same anchor and the stored changes are neither re-derived nor discarded.
-    ///
-    func readDeliveryState<T>(reportingTo observer: NSFileProviderChangeObserver, _ lookup: () throws -> T) -> T? {
-        do {
-            return try lookup()
-        } catch {
-            logger.error("Could not read the stored change delivery session. Finishing the enumeration with an error.", [.item: enumeratedItemIdentifier, .error: error])
-            observer.finishEnumeratingWithError(NSFileProviderError(.cannotSynchronize))
-            return nil
         }
     }
 
@@ -120,13 +88,7 @@ extension Enumerator {
         finalAnchor: NSFileProviderSyncAnchor,
         suggested: Int?
     ) {
-        guard let batch = changeBuffer.prepareChangeDeliveryBatch(maxItems: effectiveBatchSize(suggested: suggested)) else {
-            // The stored changes stay put; the framework asks again later with the same anchor.
-            logger.error("Could not prepare the next change batch. Finishing the enumeration with an error.", [.item: enumeratedItemIdentifier])
-            observer.finishEnumeratingWithError(NSFileProviderError(.cannotSynchronize))
-            return
-        }
-
+        let batch = changeBuffer.prepareChangeDeliveryBatch(maxItems: effectiveBatchSize(suggested: suggested))
         let reportedAnchor = if let continuationAnchorRawValue = batch.continuationAnchorRawValue {
             NSFileProviderSyncAnchor(rawValue: continuationAnchorRawValue)
         } else if let finalAnchorRawValue = batch.finalAnchorRawValue {
@@ -166,6 +128,10 @@ extension Enumerator {
         remoteInterface: RemoteInterface,
         dbManager: FilesDatabaseManager
     ) {
+        let deletedFileProviderItemIdentifiers = deleted.compactMap {
+            $0.ocId.isEmpty ? nil : NSFileProviderItemIdentifier($0.ocId)
+        }
+
         // Per-item trace so a debug archive can reconstruct exactly which items each batch carried.
         for metadata in updated {
             logger.debug("Reporting updated item in change batch.", [.item: metadata.ocId, .name: metadata.fileName])
@@ -175,10 +141,15 @@ extension Enumerator {
             logger.debug("Reporting deleted item in change batch.", [.item: metadata.ocId, .name: metadata.fileName])
         }
 
+        // Report deletions once, here — not inside the update path, so the invalid-parent retry below
+        // does not re-issue them.
+        if deletedFileProviderItemIdentifiers.isEmpty == false {
+            observer.didDeleteItems(withIdentifiers: deletedFileProviderItemIdentifiers)
+        }
+
         reportBatchUpdates(
             observer,
             updated: updated,
-            deleted: deleted,
             anchor: anchor,
             moreComing: moreComing,
             acknowledgement: acknowledgement,
@@ -189,18 +160,12 @@ extension Enumerator {
     }
 
     ///
-    /// Convert updated items, report the deletions and the updates, finish the batch, then acknowledge it.
-    /// If an update has a missing parent, recover the parent and retry once.
-    ///
-    /// A buffered snapshot which differs from the stored state of a row the system holds a state of is left
-    /// out, so newer state is not overwritten, and so is a deletion whose row is live again. Batches are not
-    /// marked as reported: the framework may ask again from the anchor this batch started at, and the
-    /// advancing anchor already keeps delivered rows out of the next derivation.
-    ///
+    /// Convert and report updated items, finish the batch, then acknowledge it.
+    /// If an update has a missing parent, recover the parent and retry once. Deletions are reported
+    /// separately by ``completeChangesBatch``.
     private func reportBatchUpdates(
         _ observer: NSFileProviderChangeObserver,
         updated: [SendableItemMetadata],
-        deleted: [SendableItemMetadata],
         anchor: NSFileProviderSyncAnchor,
         moreComing: Bool,
         acknowledgement: (sessionId: String, endSequence: Int)?,
@@ -209,46 +174,17 @@ extension Enumerator {
         dbManager: FilesDatabaseManager,
         handleInvalidParent: Bool = true
     ) {
-        Task { [updated, deleted] in
+        Task { [updated] in
             do {
-                let convertedItems = try await updated.toFileProviderItems(account: account, remoteInterface: remoteInterface, dbManager: dbManager, log: self.logger.log)
+                let updatedItems = try await updated.toFileProviderItems(account: account, remoteInterface: remoteInterface, dbManager: dbManager, log: self.logger.log)
 
                 Task { @MainActor in
-                    // Checked on the main actor right before the hand-over, so a page marked during the conversion is seen.
-                    let updatedItems = dbManager.notYetReported(convertedItems, metadata: \.metadata)
-                    if updatedItems.count < convertedItems.count {
-                        logger.debug("Leaving buffered updates out of the batch because their rows hold newer state.", [.item: enumeratedItemIdentifier, .name: "\(convertedItems.count - updatedItems.count) item(s)"])
-                    }
-
-                    let storedDeletions = dbManager.itemMetadatas(ocIds: deleted.map(\.ocId))
-                    let deletedIdentifiers = deleted.compactMap { metadata -> NSFileProviderItemIdentifier? in
-                        guard !metadata.ocId.isEmpty else {
-                            return nil
-                        }
-
-                        guard storedDeletions?[metadata.ocId]?.deleted != false else {
-                            logger.debug("Leaving a buffered deletion out of the batch because the item is live again.", [.item: metadata.ocId])
-                            return nil
-                        }
-
-                        return NSFileProviderItemIdentifier(metadata.ocId)
-                    }
-
-                    if !deletedIdentifiers.isEmpty {
-                        observer.didDeleteItems(withIdentifiers: deletedIdentifiers)
-                    }
-
                     if !updatedItems.isEmpty {
                         observer.didUpdate(updatedItems)
                     }
 
                     observer.finishEnumeratingChanges(upTo: anchor, moreComing: moreComing)
                     changeBuffer.acknowledgeBatch(acknowledgement)
-
-                    // The enumeration is no longer outstanding from here on; a pass which stopped early asks for the next one now.
-                    if !moreComing, enumeratedItemIdentifier == .workingSet, dbManager.workingSetResumeRequest.consume() {
-                        resumeAfterDelay()
-                    }
                 }
             } catch let error as NSError { // This error can only mean a missing parent item identifier
                 guard handleInvalidParent else {
@@ -273,7 +209,6 @@ extension Enumerator {
                     reportBatchUpdates(
                         observer,
                         updated: [metadata] + updated,
-                        deleted: deleted,
                         anchor: anchor,
                         moreComing: moreComing,
                         acknowledgement: acknowledgement,

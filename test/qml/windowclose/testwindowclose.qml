@@ -48,15 +48,6 @@ Item {
             tryCompare(windowUnderTest, "visible", false)
         }
 
-        function cancelWindow(component) {
-            windowUnderTest = component.createObject(null, {visible: true})
-            verify(windowUnderTest !== null)
-            windowUnderTest.requestActivate()
-            tryCompare(windowUnderTest, "active", true)
-            verify(windowCloseTestHelper.cancelShortcut(windowUnderTest))
-            tryCompare(windowUnderTest, "visible", false)
-        }
-
         function cleanup() {
             if (windowUnderTest) {
                 windowUnderTest.close()
@@ -77,8 +68,5 @@ Item {
             closeWindow(fileDetailsWindowComponent)
         }
 
-        function test_fileDetailsWindowClosesWithCancelShortcut() {
-            cancelWindow(fileDetailsWindowComponent)
-        }
     }
 }
