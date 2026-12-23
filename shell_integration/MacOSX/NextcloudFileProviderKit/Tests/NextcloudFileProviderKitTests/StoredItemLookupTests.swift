@@ -9,7 +9,7 @@ import NextcloudFileProviderKitMocks
 @testable import NextcloudKit
 import Testing
 
-struct StoredItemLookupTests {
+extension BlockSyncTests {
     enum ChildState: CaseIterable {
         case live, deleted, absent
     }
@@ -22,25 +22,21 @@ struct StoredItemLookupTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let manager = try FilesDatabaseManager(
+        let manager = FilesDatabaseManager(
             account: account,
             databaseDirectory: directory,
             fileProviderDomainIdentifier: domain.identifier,
             log: FileProviderLogMock()
         )
-        let provider = FileProviderExtension(domain: domain)
+        let provider = FileProviderExtension(domain: domain, ncKit: NextcloudKit())
         defer { provider.invalidate() }
         provider.ncAccount = account
         provider.dbManager = manager
 
         let identifier = NSFileProviderItemIdentifier("known-child")
         if state != .absent {
-            var child = DatabaseTestSuites.makeFile(
-                ocId: identifier.rawValue,
-                fileName: "report.pdf",
-                serverUrl: previous.davFilesUrl + "/uncached-parent",
-                account: previous
-            )
+            var child = SendableItemMetadata(ocId: identifier.rawValue, fileName: "report.pdf", account: previous)
+            child.serverUrl = previous.davFilesUrl + "/uncached-parent"
             child.deleted = state == .deleted
             try manager.insertForTesting(child)
             try #require(manager.parentItemIdentifierFromMetadata(child) == nil)
@@ -58,10 +54,7 @@ struct StoredItemLookupTests {
             #expect(manager.itemMetadata(identifier)?.deleted == false)
         }
     }
-}
 
-/// The mutation callbacks read the same process-wide blockSync setting as the tests in this serialized suite.
-extension BlockSyncTests {
     enum StoredItemMutation {
         case modify, delete
     }
@@ -81,7 +74,7 @@ extension BlockSyncTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let manager = try FilesDatabaseManager(
+        let manager = FilesDatabaseManager(
             account: account,
             databaseDirectory: directory,
             fileProviderDomainIdentifier: domain.identifier,
@@ -95,12 +88,8 @@ extension BlockSyncTests {
         provider.ignoredFiles = IgnoredFilesMatcher(ignoreList: [], log: FileProviderLogMock())
 
         let identifier = NSFileProviderItemIdentifier("known-child")
-        let child = DatabaseTestSuites.makeFile(
-            ocId: identifier.rawValue,
-            fileName: "report.pdf",
-            serverUrl: account.davFilesUrl + "/uncached-parent",
-            account: account
-        )
+        var child = SendableItemMetadata(ocId: identifier.rawValue, fileName: "report.pdf", account: account)
+        child.serverUrl = account.davFilesUrl + "/uncached-parent"
         if childExists {
             try manager.insertForTesting(child)
             try #require(manager.parentItemIdentifierFromMetadata(child) == nil)

@@ -27,12 +27,23 @@ ColumnLayout {
     readonly property bool shareIsActive: !!share && share.state === Share.Active
 
     signal commitRequested
-    signal copyRequested(string value)
 
     spacing: Style.standardSpacing
 
+    function copyToClipboard(value: string): void {
+        clipboardHelper.text = value
+        clipboardHelper.selectAll()
+        clipboardHelper.copy()
+        clipboardHelper.clear()
+    }
+
     function commitPendingChanges(): void {
         commitRequested()
+    }
+
+    TextEdit {
+        id: clipboardHelper
+        visible: false
     }
 
     RecipientSearchField {
@@ -149,7 +160,7 @@ ColumnLayout {
                     ToolTip.visible: hovered
                     ToolTip.text: Accessible.name
 
-                    onClicked: root.copyRequested(recipientDelegate.model.secretUrl)
+                    onClicked: root.copyToClipboard(recipientDelegate.model.secretUrl)
                 }
 
                 WizardButton {

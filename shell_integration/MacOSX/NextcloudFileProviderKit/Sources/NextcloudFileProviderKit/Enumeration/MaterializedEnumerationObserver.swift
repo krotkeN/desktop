@@ -3,6 +3,7 @@
 
 import FileProvider
 import Foundation
+import RealmSwift
 
 ///
 /// The custom `NSFileProviderEnumerationObserver` implementation to process materialized items enumerated by the system.
@@ -82,13 +83,7 @@ public class MaterializedEnumerationObserver: NSObject, NSFileProviderEnumeratio
     }
 
     func handleEnumeratedItems(_ identifiers: Set<NSFileProviderItemIdentifier>, account: Account, dbManager: FilesDatabaseManager, completionHandler: @escaping (_ materialized: Set<NSFileProviderItemIdentifier>, _ evicted: Set<NSFileProviderItemIdentifier>) -> Void) {
-        guard let metadataForMaterializedItems = dbManager.materialisedItemMetadatas(account: account.ncKitAccount) else {
-            // Without the stored set nothing can be told apart; evicting on a guess would drop local state.
-            logger.error("Could not read the materialized items; not reconciling this enumeration.", [.account: account.ncKitAccount])
-            completionHandler([], [])
-            return
-        }
-
+        let metadataForMaterializedItems = dbManager.materialisedItemMetadatas(account: account.ncKitAccount)
         var metadataForMaterializedItemsByIdentifier = [NSFileProviderItemIdentifier: SendableItemMetadata]()
         var evictionCandidates = Set<NSFileProviderItemIdentifier>()
         var evictedItems = Set<NSFileProviderItemIdentifier>()
@@ -180,7 +175,7 @@ public class MaterializedEnumerationObserver: NSObject, NSFileProviderEnumeratio
         // thread, writing only the `downloaded` and `visitedDirectory` flags so a row that changed
         // since this pass read it, for example by a download finishing meanwhile, keeps its other
         // columns.
-        dbManager.setMaterializationStates(materializationStates, durability: .relaxed)
+        dbManager.setMaterializationStates(materializationStates)
 
         logger.info("Reconciled materialized set.", [.materializedCount: stillMaterializedItems.count, .evictedCount: evictedItems.count, .deferredCount: unconfirmed.count])
 

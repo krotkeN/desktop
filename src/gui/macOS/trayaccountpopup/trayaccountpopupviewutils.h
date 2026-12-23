@@ -19,9 +19,8 @@ void clearStack(NSStackView *stack);
 // Add a view to the stack, which retains it.
 void addOwnedArrangedSubview(NSStackView *stack, NSView *view);
 
-// Fill layer with the system row highlight colour for the light or dark variant of
-// appearance; increasedContrast selects a stronger colour for "Increase contrast".
-void applyHoverColor(CALayer *layer, NSAppearance *appearance, BOOL increasedContrast);
+// The subtle row highlight colour for the current (light/dark) appearance.
+NSColor *hoverColor();
 
 // Main screen, or the first screen as fallback.
 NSScreen *mainOrFirstScreen();

@@ -25,11 +25,8 @@
 #include "version.h"
 
 #ifndef TOKEN_AUTH_ONLY
-#include <QGuiApplication>
-#include <QHeaderView>
-#include <QScreen>
 #include <QWidget>
-#include <QWindow>
+#include <QHeaderView>
 #endif
 
 #include <QCoreApplication>
@@ -43,8 +40,6 @@
 #include <QOperatingSystemVersion>
 #include <QSettings>
 #include <QStandardPaths>
-
-#include <algorithm>
 
 #define DEFAULT_REMOTE_POLL_INTERVAL 30000
 #define DEFAULT_MAX_LOG_LINES 20000
@@ -327,45 +322,6 @@ void ConfigFile::restoreGeometry(QWidget *w)
     w->restoreGeometry(getValue(geometryC, w->objectName()).toByteArray());
 #else
     Q_UNUSED(w)
-#endif
-}
-
-void ConfigFile::saveGeometry(QWindow *window)
-{
-#ifndef TOKEN_AUTH_ONLY
-    ASSERT(!window->objectName().isEmpty());
-    QSettings settings(configFile(), QSettings::IniFormat);
-    settings.beginGroup(window->objectName());
-    settings.setValue(QLatin1String(geometryC), window->geometry());
-    settings.sync();
-#else
-    Q_UNUSED(window)
-#endif
-}
-
-void ConfigFile::restoreGeometry(QWindow *window)
-{
-#ifndef TOKEN_AUTH_ONLY
-    ASSERT(!window->objectName().isEmpty());
-    QSettings settings(configFile(), QSettings::IniFormat);
-    settings.beginGroup(window->objectName());
-    const auto savedGeometry = settings.value(QLatin1String(geometryC)).toRect();
-    if (!savedGeometry.isValid()) {
-        return;
-    }
-
-    const auto size = savedGeometry.size().expandedTo(window->minimumSize()).boundedTo(window->maximumSize());
-    const auto screens = QGuiApplication::screens();
-    const auto positionIsOnScreen = std::any_of(screens.cbegin(), screens.cend(), [&savedGeometry](const QScreen *screen) {
-        return screen->availableGeometry().contains(savedGeometry.topLeft());
-    });
-    if (positionIsOnScreen) {
-        window->setGeometry(QRect(savedGeometry.topLeft(), size));
-    } else {
-        window->resize(size);
-    }
-#else
-    Q_UNUSED(window)
 #endif
 }
 

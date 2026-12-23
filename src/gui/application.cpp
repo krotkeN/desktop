@@ -18,7 +18,6 @@
 #include "folder.h"
 #include "folderman.h"
 #include "logger.h"
-#include "networkinformation.h"
 #include "pushnotifications.h"
 #include "socketapi/socketapi.h"
 #include "theme.h"
@@ -45,10 +44,9 @@
 #include "macOS/fileprovider.h"
 #include "macOS/fileprovidersettingscontroller.h"
 #include "macOS/findersyncbrokerregistrar.h"
-#include "macOS/findersyncservice.h"
 #include "macOS/findersyncxpc.h"
+#include "macOS/findersyncservice.h"
 #include "macOS/lowpowergpu_mac.h"
-#include "macOS/quitrequest_mac.h"
 #endif
 
 #include <QLocale>
@@ -66,8 +64,6 @@
 
 #include <iostream>
 
-using namespace Qt::StringLiterals;
-
 class QSocket;
 
 namespace OCC {
@@ -81,8 +77,6 @@ static const char optionsC[] =
     "  --help, -h                       Show the available command-line options and exit.\n"
     "  --version, -v                    Show version information and exit.\n"
     "  --quit, -q                       Quit the running desktop client.\n"
-    "  --pause                          Pause synchronization of all folders.\n"
-    "  --resume                         Resume synchronization of all folders.\n"
     "  --confdir <directory>            Use a different configuration directory.\n"
     "  --background                     Start without opening the main dialog.\n"
     "  --set-language <language>        Save the interface language and exit.\n"
@@ -202,7 +196,6 @@ bool Application::configVersionMigration()
 
         box.exec();
         if (box.clickedButton() != continueBtn) {
-            qCInfo(lcApplication) << "Quitting because the user declined to continue with incompatible settings";
             QTimer::singleShot(0, qApp, &QCoreApplication::quit);
             return false;
         }
@@ -442,7 +435,6 @@ Application::Application(int &argc, char **argv)
 
     // create accounts and folders from a legacy desktop client or from the current config file
     setupAccountsAndFolders();
-    applyRequestedSyncPaused();
 
     if (AccountSetupCommandLineManager::instance()->isCommandLineParsed()) {
         if (!AccountSetupCommandLineManager::instance()->setupAccountFromCommandLine()) {
@@ -516,12 +508,8 @@ Application::Application(int &argc, char **argv)
     QTimer::singleShot(0, this, &Application::slotCheckConnection);
 
     // Can't use onlineStateChanged because it is always true on modern systems because of many interfaces
-    const auto networkInformation = NetworkInformation::loadBackend();
-    if (networkInformation && networkInformation->supports(QNetworkInformation::Feature::Reachability)) {
-        connect(networkInformation, &QNetworkInformation::reachabilityChanged, this, &Application::slotSystemOnlineConfigurationChanged);
-    } else {
-        qCInfo(lcApplication) << "Network reachability is not reported, relying on periodic connection checks";
-    }
+    connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged,
+        this, &Application::slotSystemOnlineConfigurationChanged);
 
 #if defined(BUILD_UPDATER)
     // Update checks
@@ -756,15 +744,12 @@ void Application::showMainDialogRemoteCommand()
 void Application::parseOptionsRemoteCommand(const QStringList &options)
 {
     _showLogWindow = false;
-    _requestedSyncPaused.reset();
     parseOptions(options);
     setupLogging();
     if (_showLogWindow) {
         _gui->slotToggleLogBrowser(); // _showLogWindow is set in parseOptions.
     }
-    applyRequestedSyncPaused();
     if (_quitInstance) {
-        qCInfo(lcApplication) << "Quitting because another instance was started with --quit";
         qApp->quit();
     }
 
@@ -909,15 +894,14 @@ void Application::slotCleanup()
 // FIXME: This is not ideal yet since a ConnectionValidator might already be running and is in
 // progress of timing out in some seconds.
 // Maybe we need 2 validators, one triggered by timer, one by network configuration changes?
-void Application::slotSystemOnlineConfigurationChanged(QNetworkInformation::Reachability reachability)
+void Application::slotSystemOnlineConfigurationChanged()
 {
-    if (!NetworkInformation::isReachable(reachability)) {
-        return;
-    }
-
-    const auto list = AccountManager::instance()->accounts();
-    for (const auto &accountState : list) {
-        accountState->systemOnlineConfigurationChanged();
+    if (QNetworkInformation::instance()->reachability() == QNetworkInformation::Reachability::Site ||
+            QNetworkInformation::instance()->reachability() == QNetworkInformation::Reachability::Online) {
+        const auto list = AccountManager::instance()->accounts();
+        for (const auto &accountState : list) {
+            accountState->systemOnlineConfigurationChanged();
+        }
     }
 }
 
@@ -1014,7 +998,7 @@ void Application::setupLogging()
 
 void Application::slotParseMessage(const QByteArray &message)
 {
-    const auto msg = QString::fromLatin1(message);
+    const auto msg = QString::fromUtf8(message);
     if (msg.startsWith(QLatin1String("MSG_PARSEOPTIONS:"))) {
         const int lengthOfMsgPrefix = 17;
         const auto options = msg.mid(lengthOfMsgPrefix).split(QLatin1Char{'|'});
@@ -1056,8 +1040,6 @@ void Application::parseOptions(const QStringList &options)
             break;
         } else if (option == QLatin1String("--quit") || option == QLatin1String("-q")) {
             _quitInstance = true;
-        } else if (const auto requestedSyncPaused = requestedSyncPausedForOption(option); requestedSyncPaused.has_value()) {
-            _requestedSyncPaused = requestedSyncPaused;
         } else if (option == QLatin1String("--logwindow") || option == QLatin1String("-l")) {
             _showLogWindow = true;
         } else if (option == QLatin1String("--logfile")) {
@@ -1166,27 +1148,6 @@ void Application::parseOptions(const QStringList &options)
     }
 }
 
-std::optional<bool> Application::requestedSyncPausedForOption(const QString &option)
-{
-    if (option == "--pause"_L1) {
-        return true;
-    }
-    if (option == "--resume"_L1) {
-        return false;
-    }
-    return {};
-}
-
-void Application::applyRequestedSyncPaused()
-{
-    if (!_requestedSyncPaused.has_value()) {
-        return;
-    }
-
-    qCInfo(lcApplication) << "Setting all sync folders paused from the command line:" << *_requestedSyncPaused;
-    FolderMan::instance()->setSyncPausedForAllFolders(*_requestedSyncPaused);
-}
-
 // Helpers for displaying messages. Note that there is no console on Windows.
 #ifdef Q_OS_WIN
 // Format as <pre> HTML
@@ -1250,7 +1211,7 @@ bool Application::sendMessage(const QString &message)
 
     return true;
 #else
-    return _singleApp.sendMessage(message.toLatin1());
+    return _singleApp.sendMessage(message.toUtf8());
 #endif
 }
 
@@ -1481,12 +1442,6 @@ bool Application::event(QEvent *event)
     } else if (event->type() == QEvent::ApplicationPaletteChange) {
         qCInfo(lcApplication) << "application palette changed";
         Q_EMIT systemPaletteChanged();
-    } else if (event->type() == QEvent::Quit) {
-#ifdef Q_OS_MACOS
-        qCInfo(lcApplication) << "Quit requested:" << Mac::currentQuitRequestDescription();
-#else
-        qCInfo(lcApplication) << "Quit requested";
-#endif
     }
     return QGuiApplication::event(event);
 }

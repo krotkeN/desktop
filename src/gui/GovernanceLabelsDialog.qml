@@ -65,7 +65,7 @@ ApplicationWindow {
     palette.disabled.buttonText: Style.wizardDisabledText
 
     Shortcut {
-        sequences: [StandardKey.Close, StandardKey.Cancel]
+        sequences: [StandardKey.Close]
         onActivated: governanceLabelsDialog.close()
     }
 

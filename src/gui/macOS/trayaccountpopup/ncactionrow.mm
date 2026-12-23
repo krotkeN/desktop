@@ -5,7 +5,6 @@
 
 #import "ncactionrow.h"
 
-#import "nchighlightview.h"
 #import "trayaccountpopupviewutils.h"
 
 static_assert(__has_feature(objc_arc), "ncactionrow requires ARC.");
@@ -160,7 +159,9 @@ using namespace OCC::Mac::TrayPopupViewUtils;
     _actionEnabled = enabled;
     self.layer.backgroundColor = CGColorGetConstantColor(kCGColorClear);
 
-    _hoverView = [[NCHighlightView alloc] init];
+    _hoverView = [[NSView alloc] init];
+    _hoverView.wantsLayer = YES;
+    _hoverView.layer.backgroundColor = hoverColor().CGColor;
     _hoverView.layer.cornerRadius = kHoverRadius;
     _hoverView.hidden = YES;
     [self addSubview:_hoverView];

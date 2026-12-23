@@ -94,22 +94,16 @@ public:
      *
      * The base pin state is used if the root dir's pin state can't be retrieved.
      */
-    explicit ProcessDirectoryJob(DiscoveryPhase *data, PinState basePinState, QObject *parent);
+    explicit ProcessDirectoryJob(DiscoveryPhase *data, PinState basePinState,
+        qint64 lastSyncTimestamp, QObject *parent);
 
     /// For creating subjobs
-    explicit ProcessDirectoryJob(const PathTuple &path,
-                                 const SyncFileItemPtr &dirItem,
-                                 QueryMode queryLocal,
-                                 QueryMode queryServer,
-                                 ProcessDirectoryJob *parent);
+    explicit ProcessDirectoryJob(const PathTuple &path, const SyncFileItemPtr &dirItem,
+        QueryMode queryLocal, QueryMode queryServer, qint64 lastSyncTimestamp,
+        ProcessDirectoryJob *parent);
 
-    explicit ProcessDirectoryJob(DiscoveryPhase *data,
-                                 PinState basePinState,
-                                 const PathTuple &path,
-                                 const SyncFileItemPtr &dirItem,
-                                 const SyncFileItemPtr &parentDirItem,
-                                 QueryMode queryLocal,
-                                 QObject *parent);
+    explicit ProcessDirectoryJob(DiscoveryPhase *data, PinState basePinState, const PathTuple &path, const SyncFileItemPtr &dirItem, const SyncFileItemPtr &parentDirItem,
+                                 QueryMode queryLocal, qint64 lastSyncTimestamp, QObject *parent);
 
     void start();
     /** Start up to nbJobs, return the number of job started; emit finished() when done */
@@ -259,6 +253,8 @@ private:
                                             CSYNC_EXCLUDE_TYPE excludeReason);
 
     [[nodiscard]] bool checkNewDeleteConflict(const SyncFileItemPtr &item) const;
+
+    qint64 _lastSyncTimestamp = 0;
 
     QueryMode _queryServer = QueryMode::NormalQuery;
     QueryMode _queryLocal = QueryMode::NormalQuery;

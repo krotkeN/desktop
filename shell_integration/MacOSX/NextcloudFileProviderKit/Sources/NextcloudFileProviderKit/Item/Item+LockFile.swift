@@ -9,8 +9,20 @@ extension Item {
     ///
     /// Shared capability assertion before dispatching (un)lock requests to the server.
     ///
-    private static func assertRequiredCapabilities(account: Account, remoteInterface: RemoteInterface, logger: FileProviderLogger) async -> Bool {
-        let (_, capabilities, _, capabilitiesError) = await remoteInterface.currentCapabilities(account: account)
+    private static func assertRequiredCapabilities(domain: NSFileProviderDomain?, itemIdentifier: NSFileProviderItemIdentifier, account: Account, remoteInterface: RemoteInterface, logger: FileProviderLogger) async -> Bool {
+        let (_, capabilities, _, capabilitiesError) = await remoteInterface.currentCapabilities(
+            account: account,
+            options: .init(),
+            taskHandler: { task in
+                if let domain {
+                    NSFileProviderManager(for: domain)?.register(
+                        task,
+                        forItemWithIdentifier: itemIdentifier,
+                        completionHandler: { _ in }
+                    )
+                }
+            }
+        )
 
         guard capabilitiesError == .success else {
             logger.error("Request for capability assertion failed!")
@@ -60,7 +72,7 @@ extension Item {
         let logger = FileProviderLogger(category: "Item", log: log)
         progress.totalUnitCount = 1
 
-        guard await assertRequiredCapabilities(account: account, remoteInterface: remoteInterface, logger: logger) else {
+        guard await assertRequiredCapabilities(domain: domain, itemIdentifier: itemTemplate.itemIdentifier, account: account, remoteInterface: remoteInterface, logger: logger) else {
             logger.debug("Excluding lock file from synchronizing due to lack of server-side locking capability.", [.item: itemTemplate.itemIdentifier, .name: itemTemplate.filename])
             return (nil, NSFileProviderError(.excludedFromSync))
         }
@@ -122,7 +134,28 @@ extension Item {
             if let lock {
                 logger.info("Locked file and received lock, will update target item.", [.name: targetFileName, .lock: lock])
 
-                if try dbManager.applyLock(lock, rawServerUrl: parentItemRemotePath, rawFileName: targetFileName) {
+                if let targetMetadata = dbManager.itemMetadatas.where({ $0.fileName.equals(targetFileName) }).where({ $0.serverUrl.equals(parentItemRemotePath) }).first {
+                    try dbManager.ncDatabase().write {
+                        targetMetadata.lock = true
+                        targetMetadata.lockOwner = lock.owner
+                        targetMetadata.lockOwnerDisplayName = lock.ownerDisplayName
+                        targetMetadata.lockOwnerEditor = lock.ownerEditor
+                        targetMetadata.lockOwnerType = lock.ownerType.rawValue
+                        targetMetadata.lockTime = lock.time
+                        targetMetadata.lockTimeOut = lock.timeOut
+                        if let etag = lock.etag {
+                            // LOCK changes server metadata, not file bytes. Keep the content version
+                            // File Provider already knows while adopting the lock response's etag.
+                            if targetMetadata.fileProviderContentVersion == nil {
+                                targetMetadata.fileProviderContentVersion = targetMetadata.etag
+                            }
+                            targetMetadata.etag = etag
+                        }
+                        targetMetadata.lockToken = lock.token
+                        // Ensure token-dependent capabilities are published even if the etag is unchanged.
+                        targetMetadata.syncTime = Date()
+                    }
+
                     if let domain {
                         FileProviderChangeNotificationInterface(domain: domain, log: log).notifyChange()
                     }
@@ -223,7 +256,7 @@ extension Item {
         // server lacks the locking capability or the guarded document cannot be determined.
         dbManager.deleteItemMetadata(ocId: metadata.ocId)
 
-        guard await Self.assertRequiredCapabilities(account: account, remoteInterface: remoteInterface, logger: logger) else {
+        guard await Self.assertRequiredCapabilities(domain: domain, itemIdentifier: itemIdentifier, account: account, remoteInterface: remoteInterface, logger: logger) else {
             logger.info("Server does not support locking; removed local lock metadata without contacting the server.", [.name: metadata.fileName])
             return nil
         }
@@ -282,12 +315,23 @@ extension Item {
 
         logger.info("Removing lock from locally stored target item.", [.name: originalFileName])
 
-        do {
-            if try dbManager.clearLock(rawServerUrl: metadata.serverUrl, rawFileName: originalFileName) == false {
-                logger.error("Failed to find target item for released lock.", [.name: originalFileName])
+        if let targetMetadata = dbManager.itemMetadatas.where({ $0.fileName.equals(originalFileName) }).where({ $0.serverUrl.equals(metadata.serverUrl) }).first {
+            do {
+                try dbManager.ncDatabase().write {
+                    targetMetadata.lock = false
+                    targetMetadata.lockOwner = nil
+                    targetMetadata.lockOwnerDisplayName = nil
+                    targetMetadata.lockOwnerEditor = nil
+                    targetMetadata.lockOwnerType = nil
+                    targetMetadata.lockTime = nil
+                    targetMetadata.lockTimeOut = nil
+                    targetMetadata.lockToken = nil
+                }
+            } catch {
+                logger.error("Could not remove lock from locally stored target item.", [.name: originalFileName, .error: error])
             }
-        } catch {
-            logger.error("Could not remove lock from locally stored target item.", [.name: originalFileName, .error: error])
+        } else {
+            logger.error("Failed to find target item for released lock.", [.name: originalFileName])
         }
 
         return nil

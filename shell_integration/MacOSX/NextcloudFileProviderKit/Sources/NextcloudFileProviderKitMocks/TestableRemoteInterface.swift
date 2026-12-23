@@ -57,8 +57,6 @@ public struct TestableRemoteInterface: RemoteInterface, @unchecked Sendable {
         remainingChunks _: [RemoteFileChunk],
         creationDate _: Date?,
         modificationDate _: Date?,
-        overwrite _: Bool,
-        destinationEtag _: String?,
         account _: Account,
         options _: NKRequestOptions,
         currentNumChunksUpdateHandler _: @escaping (Int) -> Void,
@@ -68,15 +66,14 @@ public struct TestableRemoteInterface: RemoteInterface, @unchecked Sendable {
         requestHandler _: @escaping (UploadRequest) -> Void,
         taskHandler _: @Sendable @escaping (URLSessionTask) -> Void,
         progressHandler _: @escaping (Progress) -> Void,
-        assemblyChecksum _: @escaping () throws -> String?,
         chunkUploadCompleteHandler _: @escaping (RemoteFileChunk) -> Void
     ) async -> (
         account: String,
         file: NKFile?,
         chunksDirectory: URL?,
-        failure: UploadFailure?
+        nkError: NKError
     ) {
-        ("", nil, nil, .other(.invalidResponseError))
+        ("", nil, nil, .invalidResponseError)
     }
 
     public func removeLocalChunks(remoteChunkStoreFolderName _: String) throws {}
@@ -193,9 +190,25 @@ public struct TestableRemoteInterface: RemoteInterface, @unchecked Sendable {
         options: NKRequestOptions = .init(),
         taskHandler: @Sendable @escaping (_ task: URLSessionTask) -> Void = { _ in }
     ) async -> FetchResult {
-        guard let handler = fetchCapabilitiesHandler else {
-            return (account.ncKitAccount, nil, nil, .invalidResponseError)
+        let ncKitAccount = account.ncKitAccount
+        await RetrievedCapabilitiesActor.shared.setOngoingFetch(
+            forAccount: ncKitAccount, ongoing: true
+        )
+        var response: FetchResult
+        if let handler = fetchCapabilitiesHandler {
+            response = await handler(account, options, taskHandler)
+            if let caps = response.capabilities {
+                await RetrievedCapabilitiesActor.shared.setCapabilities(
+                    forAccount: ncKitAccount, capabilities: caps, retrievedAt: Date()
+                )
+            }
+        } else {
+            print("Error: fetchCapabilitiesHandler not set in TestableRemoteInterface")
+            response = (account.ncKitAccount, nil, nil, .invalidResponseError)
         }
-        return await handler(account, options, taskHandler)
+        await RetrievedCapabilitiesActor.shared.setOngoingFetch(
+            forAccount: account.ncKitAccount, ongoing: false
+        )
+        return response
     }
 }

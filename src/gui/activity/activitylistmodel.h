@@ -74,8 +74,7 @@ public:
         TalkNotificationUserAvatarRole,
         ActivityIndexRole,
         ActivityRole,
-        ActivityIntegrationRole,
-        PreviewTimestampRole,
+        ActivityIntegrationRole
     };
     Q_ENUM(DataRole)
 
@@ -218,12 +217,7 @@ private:
     void displaySingleConflictDialog(const Activity &activity);
     void setHasSyncConflicts(bool conflictsFound);
     [[nodiscard]] QVariantList buildRecentActivityPreviewData(int limit) const;
-    [[nodiscard]] QList<int> recentActivityPreviewCandidateRows(qsizetype firstRow = 0) const;
-    [[nodiscard]] QList<int> selectRecentActivityPreviewRows(QList<int> candidateRows, int limit) const;
-    [[nodiscard]] QVariantList recentActivityPreviewDataForRows(const QList<int> &rows) const;
     [[nodiscard]] QVariantList buildNotificationPreviewData() const;
-    void setRecentActivityPreviewRows(const QList<int> &rows);
-    void refreshNotificationPreviewData();
     void refreshPreviewData();
 
     Activity _notificationIgnoredFiles;
@@ -234,8 +228,6 @@ private:
     ActivityList _conflictsList;
     ActivityList _finalList;
     QVariantList _recentActivityPreviewData;
-    // Rows of _finalList shown in _recentActivityPreviewData, newest first
-    QList<int> _recentActivityPreviewRows;
     QVariantList _notificationPreviewData;
 
     QSet<qint64> _presentedActivities;

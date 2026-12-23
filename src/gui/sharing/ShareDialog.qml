@@ -98,17 +98,10 @@ WizardStyledWindow {
     }
 
     function copyToClipboard(value: string): void {
-        if (value.length === 0) {
-            return
-        }
-
         clipboardHelper.text = value
         clipboardHelper.selectAll()
         clipboardHelper.copy()
         clipboardHelper.clear()
-
-        linkCopiedToolTip.open()
-        linkCopiedToolTip.contentItem.Accessible.announce(linkCopiedToolTip.text, Accessible.Polite)
     }
 
     onSelectedShareChanged: {
@@ -131,18 +124,6 @@ WizardStyledWindow {
     TextEdit {
         id: clipboardHelper
         visible: false
-    }
-
-    ToolTip {
-        id: linkCopiedToolTip
-        objectName: "linkCopiedToolTip"
-
-        parent: dialog.contentItem
-        x: (parent.width - width) / 2
-        y: parent.height - height - Style.sharingDialogWindowMargin
-        timeout: Style.veryLongAnimationDuration
-        //: Short confirmation shown at the bottom of the share dialog after a link was copied.
-        text: qsTr("Link copied to clipboard")
     }
 
     Shortcut {
@@ -297,8 +278,6 @@ WizardStyledWindow {
             ShareDetailsFrame {
                 id: shareDetailsFrame
                 objectName: "shareDetailsFrame"
-
-                onCopyRequested: value => dialog.copyToClipboard(value)
 
                 account: dialog.account
                 sharingController: controllerObject

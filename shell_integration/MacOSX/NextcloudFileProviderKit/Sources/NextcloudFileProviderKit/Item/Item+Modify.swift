@@ -5,6 +5,7 @@
 import Foundation
 import NextcloudFileProviderXPC
 import NextcloudKit
+import os
 
 public extension Item {
     private enum RemoteDeletionResult {
@@ -96,28 +97,23 @@ public extension Item {
                 "Checking the move after the server reported a precondition failure.",
                 [.item: itemIdentifier, .url: newRemotePath, .error: moveError]
             )
-            let recovery = await NetworkOperationCancellation(log: logger.log).run(progress: progress) { cancellation -> Result<SendableItemMetadata, Error> in
-                do {
-                    return try await .success(self.recoverMove(
+            do {
+                newMetadata = try await withTaskCancellationHandler {
+                    try await recoverMove(
                         from: oldRemotePath,
                         to: newRemotePath,
                         newFileName: newFileName,
                         newParentItemRemotePath: newParentItemRemotePath,
                         registerTask: registerTask,
-                        cancellation: cancellation,
+                        progress: progress,
                         dbManager: dbManager
-                    ))
-                } catch {
-                    return .failure(error)
+                    )
+                } onCancel: {
+                    progress.cancel()
                 }
-            }
-
-            switch recovery {
-                case let .success(recoveredMetadata):
-                    logger.info("Reconciled the completed move.", [.item: itemIdentifier, .url: newRemotePath])
-                    newMetadata = recoveredMetadata
-                case let .failure(error):
-                    return (nil, error)
+                logger.info("Reconciled the completed move.", [.item: itemIdentifier, .url: newRemotePath])
+            } catch {
+                return (nil, error)
             }
         } else {
             guard moveError == .success else {
@@ -178,11 +174,20 @@ public extension Item {
         newFileName: String,
         newParentItemRemotePath: String,
         registerTask: @Sendable @escaping (URLSessionTask) -> Void,
-        cancellation: NetworkOperationCancellation,
+        progress: Progress,
         dbManager: FilesDatabaseManager
     ) async throws -> SendableItemMetadata {
+        func checkCancellation() throws {
+            if progress.isCancelled || Task.isCancelled {
+                throw CocoaError(.userCancelled)
+            }
+        }
+
         func identifier(at remotePath: String) async throws -> String? {
-            try cancellation.checkCancellation()
+            try checkCancellation()
+            let activeTask = OSAllocatedUnfairLock<URLSessionTask?>(initialState: nil)
+            progress.cancellationHandler = { activeTask.withLock { $0 }?.cancel() }
+            defer { progress.cancellationHandler = nil }
             let (_, files, _, error) = await remoteInterface.enumerate(
                 remotePath: remotePath,
                 depth: .target,
@@ -192,12 +197,15 @@ public extension Item {
                 account: account,
                 options: .init(),
                 taskHandler: { task in
-                    cancellation.register(task: task)
+                    activeTask.withLock { $0 = task }
+                    if progress.isCancelled {
+                        task.cancel()
+                    }
                     registerTask(task)
                 }
             )
-            try cancellation.checkCancellation()
-            if error.isCancelledError {
+            try checkCancellation()
+            if error.errorCode == NSURLErrorCancelled {
                 throw CocoaError(.userCancelled)
             }
             if error.isNotFoundError {
@@ -245,26 +253,18 @@ public extension Item {
         }
 
         do {
-            return try await dbManager.reconcileCompletedMove(
+            return try dbManager.reconcileCompletedMove(
                 ocId: ocId,
                 sourcePath: sourcePath,
                 newServerUrl: newParentItemRemotePath,
                 newFileName: newFileName,
-                isCancelled: { cancellation.isCancelled }
+                isCancelled: { progress.isCancelled || Task.isCancelled }
             )
         } catch is CancellationError {
             throw CocoaError(.userCancelled)
         } catch {
             logger.error("Could not reconcile the completed move.", [.item: itemIdentifier, .url: destinationPath, .error: error])
             throw NSFileProviderError(.cannotSynchronize)
-        }
-    }
-
-    private func signalUploadReconciliation(for domain: NSFileProviderDomain?) {
-        if let domain, let manager = NSFileProviderManager(for: domain) {
-            Task {
-                try? await manager.signalEnumerator(for: .workingSet)
-            }
         }
     }
 
@@ -352,7 +352,7 @@ public extension Item {
 
         let uploadOptions = NKRequestOptions(customHeader: headers, queue: .global(qos: .utility))
 
-        let (uploadedOcId, etag, date, size, failure, _) = await upload(
+        let (_, etag, date, size, error) = await upload(
             fileLocatedAt: newContents.path,
             toRemotePath: remotePath,
             usingRemoteInterface: remoteInterface,
@@ -360,11 +360,11 @@ public extension Item {
             inChunksSized: forcedChunkSize,
             forItemWithIdentifier: ocId,
             dbManager: dbManager,
-            progress: progress,
             creationDate: newCreationDate,
             modificationDate: newContentModificationDate,
             options: uploadOptions,
             log: logger.log,
+            requestHandler: { progress.setHandlersFromAfRequest($0) },
             taskHandler: { task in
                 if let domain {
                     NSFileProviderManager(for: domain)?.register(
@@ -377,7 +377,13 @@ public extension Item {
             progressHandler: { $0.copyCurrentStateToProgress(progress) }
         )
 
-        if let error = failure?.underlyingError {
+        // `metadata` is a value snapshot captured before `upload()`. A partial chunked-upload
+        // failure leaves the current resumable upload identifier in Realm, but the error paths
+        // below write this snapshot back. Refresh the identifier so that write does not replace the
+        // current identifier with its pre-upload value. Successful and non-resumable uploads clear it.
+        metadata.chunkUploadId = dbManager.itemMetadata(ocId: ocId)?.chunkUploadId
+
+        guard error == .success else {
             logger.error(
                 """
                 Could not upload item \(ocId)
@@ -387,23 +393,22 @@ public extension Item {
                 """
             )
 
-            let shouldClearLockToken = error.isPreconditionFailedError || error.isLockedError || error.isNotFoundError
-            let serverVersionConflict = sentIfMatch && error.isPreconditionFailedError
-            dbManager.recordUploadFailure(
-                metadata,
-                errorDescription: error.errorDescription,
-                staleLockToken: shouldClearLockToken ? metadata.lockToken : nil,
-                serverVersionConflict: serverVersionConflict
-            )
-
             // We sent `If-Match`, so a 412 here means the server copy diverged
             // from the version this edit was based on — a genuine content conflict,
             // not merely a stale lock. Do NOT commit the rejected upload. Clear any
             // lock token, drop the row into an error state, and re-enumerate so the
             // server's newer version is fetched.
-            if serverVersionConflict {
+            if sentIfMatch, error.isPreconditionFailedError {
                 logger.error("Upload rejected: server version changed since last sync (If-Match precondition failed).", [.item: itemIdentifier, .name: filename])
-                signalUploadReconciliation(for: domain)
+                metadata.lockToken = nil
+                metadata.status = Status.uploadError.rawValue
+                metadata.sessionError = error.errorDescription
+                dbManager.addItemMetadata(metadata)
+                if let domain, let manager = NSFileProviderManager(for: domain) {
+                    Task {
+                        try? await manager.signalEnumerator(for: .workingSet)
+                    }
+                }
 
                 // macOS 26+: hand the system the dedicated conflict error so it
                 // creates a conflict copy and both versions survive.
@@ -422,11 +427,16 @@ public extension Item {
             }
 
             if error.isPreconditionFailedError || error.isLockedError {
-                logger.info("Upload failed with a lock or precondition error.", [.item: itemIdentifier])
+                logger.info("Clearing stale lock token after lock/precondition error.", [.item: itemIdentifier])
+                metadata.lockToken = nil
                 // Signal re-enumeration: if the parent was also renamed (causing the
                 // precondition failure), the working set check will update the path
                 // before the system retries.
-                signalUploadReconciliation(for: domain)
+                if let domain, let manager = NSFileProviderManager(for: domain) {
+                    Task {
+                        try? await manager.signalEnumerator(for: .workingSet)
+                    }
+                }
             }
 
             // Remote path gone — parent renamed on another client while the file was
@@ -435,9 +445,21 @@ public extension Item {
             // cannotSynchronize rather than noSuchItem: the file still exists on the
             // server at a different location.
             if error.isNotFoundError {
-                signalUploadReconciliation(for: domain)
+                metadata.lockToken = nil
+                metadata.status = Status.uploadError.rawValue
+                metadata.sessionError = error.errorDescription
+                dbManager.addItemMetadata(metadata)
+                if let domain, let manager = NSFileProviderManager(for: domain) {
+                    Task {
+                        try? await manager.signalEnumerator(for: .workingSet)
+                    }
+                }
                 return (nil, NSFileProviderError(.cannotSynchronize))
             }
+
+            metadata.status = Status.uploadError.rawValue
+            metadata.sessionError = error.errorDescription
+            dbManager.addItemMetadata(metadata)
 
             // Surface the quota refusal in the main app's activity view (per-item entry +
             // per-folder summary with a "Retry all uploads" button), matching the parity
@@ -455,19 +477,6 @@ public extension Item {
             return await (nil, error.fileProviderError(handlingCollisionAgainstItemInRemotePath: remotePath, dbManager: dbManager, remoteInterface: remoteInterface, log: logger.log))
         }
 
-        if let uploadedOcId, !uploadedOcId.isEmpty, uploadedOcId != ocId {
-            let mismatchError = NSFileProviderError(.cannotSynchronize)
-            logger.error("Completed upload response referred to a different file.", [.item: ocId])
-            dbManager.recordUploadFailure(
-                metadata,
-                errorDescription: mismatchError.localizedDescription,
-                staleLockToken: metadata.lockToken,
-                serverVersionConflict: false
-            )
-            signalUploadReconciliation(for: domain)
-            return (nil, mismatchError)
-        }
-
         // Re-arm the per-domain dedup so a future quota event can surface a fresh summary.
         await InsufficientQuotaReporter.clearSummaryDedup(domainIdentifier: domain?.identifier)
 
@@ -478,46 +487,33 @@ public extension Item {
             """
         )
 
-        let confirmedETag = etag.flatMap { etag in
-            etag.isEmpty || etag.hasPrefix("W/") ? nil : etag
-        }
-        let completedSize = size
-            ?? (try? newContents.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
-            ?? metadata.size
+        var newMetadata =
+            dbManager.setStatusForItemMetadata(updatedMetadata, status: .normal) ?? SendableItemMetadata(value: updatedMetadata)
 
-        // Preserve the mtime File Provider supplied at local precision.
-        let newMetadata: SendableItemMetadata
-        let needsMetadataRefresh: Bool
-        do {
-            newMetadata = try dbManager.recordSuccessfulUpload(
-                metadata,
-                remotePath: remotePath,
-                uploadedOcId: uploadedOcId,
-                etag: confirmedETag,
-                modificationDate: newContentModificationDate ?? date ?? metadata.date,
-                size: completedSize
-            )
-            needsMetadataRefresh = confirmedETag == nil
-        } catch FilesDatabaseManager.UploadCompletionError.metadataNotStored(let accepted) {
-            newMetadata = accepted
-            needsMetadataRefresh = true
-        } catch {
-            logger.error("Could not record the completed upload.", [.item: ocId, .error: error])
-            return (nil, NSFileProviderError(.cannotSynchronize))
-        }
+        // Prefer the mtime we just handed to the server (and which is on disk)
+        // over the truncated, second-precision value the PUT response carries
+        // in `Last-Modified`. Aligning `metadata.date` with what's on disk keeps
+        // NSDocument-style editors (Xcode, TextEdit, …) from seeing the file as
+        // "changed by another application" right after they save it.
+        newMetadata.date = newContentModificationDate ?? date ?? metadata.date
+        newMetadata.etag = etag ?? metadata.etag
+        newMetadata.fileProviderContentVersion = newMetadata.etag
+        newMetadata.ocId = ocId
+        newMetadata.size = size ?? 0
+        newMetadata.session = ""
+        newMetadata.sessionError = ""
+        newMetadata.sessionTaskIdentifier = 0
+        newMetadata.downloaded = true
+        newMetadata.uploaded = true
+        newMetadata.chunkUploadId = metadata.chunkUploadId
+
+        dbManager.addItemMetadata(newMetadata)
 
         let displayFileActions = await Item.typeHasApplicableContextMenuItems(account: account, remoteInterface: remoteInterface, candidate: newMetadata.contentType)
 
-        if needsMetadataRefresh {
-            signalUploadReconciliation(for: domain)
-        }
-
-        let currentParentItemIdentifier = newMetadata.serverUrl == metadata.serverUrl
-            ? parentItemIdentifier
-            : dbManager.parentItemIdentifierFromMetadata(newMetadata) ?? parentItemIdentifier
         let modifiedItem = await Item(
             metadata: newMetadata,
-            parentItemIdentifier: currentParentItemIdentifier,
+            parentItemIdentifier: parentItemIdentifier,
             account: account,
             remoteInterface: remoteInterface,
             dbManager: dbManager,
@@ -544,18 +540,6 @@ public extension Item {
         appProxy: (any AppProtocol)? = nil,
         exclusionMarkerWriter: (@Sendable (String) -> Bool)? = nil
     ) async -> (Item?, Error?) {
-        let changesRemoteItem = !changedFields.isDisjoint(with: [.contents, .filename, .parentItemIdentifier])
-        if changesRemoteItem, !dbManager.beginItemModification(ocId: itemIdentifier.rawValue) {
-            // File Provider retries this error without waiting for a domain signal.
-            let cancelled = progress.isCancelled || Task.isCancelled
-            return (nil, CocoaError(cancelled ? .userCancelled : .fileWriteUnknown))
-        }
-        defer {
-            if changesRemoteItem {
-                dbManager.endItemModification(ocId: itemIdentifier.rawValue)
-            }
-        }
-
         // For your own good: don't use "self" below here, it'll save you pain debugging when you do
         // refactors later on. Just use modifiedItem
         var modifiedItem = self
@@ -633,24 +617,13 @@ public extension Item {
             return (modifiedIgnored, NSFileProviderError(.excludedFromSync))
         }
 
-        guard !metadata.isAtHoldingPath || changedFields.isDisjoint(with: [.contents, .filename, .parentItemIdentifier]) else {
-            logger.info("Not modifying an item whose folder waits to be placed again by a listing.", [.item: itemIdentifier, .name: filename])
-            return (nil, NSFileProviderError(.cannotSynchronize))
-        }
-
         guard itemTarget.itemIdentifier == modifiedItem.itemIdentifier else {
             logger.error("Could not modify item, different identifier to the item the modification was targeting (\(itemTarget.itemIdentifier.rawValue)).", [.item: modifiedItem])
 
             return (nil, NSError.fileProviderErrorForNonExistentItem(withIdentifier: itemIdentifier))
         }
 
-        // A retry may still carry the item snapshot from before a server-side rename.
-        let retryingFailedUpload = modifiedItem.metadata.hasPendingUpload
-            && modifiedItem.metadata.status == Status.uploadError.rawValue
-        let newParentItemIdentifier = retryingFailedUpload && !changedFields.contains(.parentItemIdentifier)
-            ? modifiedItem.parentItemIdentifier : itemTarget.parentItemIdentifier
-        let destinationFilename = retryingFailedUpload && !changedFields.contains(.filename)
-            ? modifiedItem.filename : itemTarget.filename
+        let newParentItemIdentifier = itemTarget.parentItemIdentifier
         let isFolder = modifiedItem.contentType.conforms(to: .directory)
         // Bundles/packages were short-circuited at the top of this function, so anything that
         // makes it this far as a folder is a regular directory.
@@ -678,15 +651,10 @@ public extension Item {
                 )
             }
 
-            guard !parentItemMetadata.isAtHoldingPath || !changedFields.contains(.parentItemIdentifier) else {
-                logger.info("Not modifying an item whose target folder waits to be placed again by a listing.", [.item: modifiedItem.itemIdentifier, .name: itemTarget.filename])
-                return (nil, NSFileProviderError(.cannotSynchronize))
-            }
-
             newParentItemRemoteUrl = parentItemMetadata.serverUrl + "/" + parentItemMetadata.fileName
         }
 
-        let newServerUrlFileName = newParentItemRemoteUrl + "/" + destinationFilename
+        let newServerUrlFileName = newParentItemRemoteUrl + "/" + itemTarget.filename
         let destinationRelativePath = account.filesRootRelativePath(for: newServerUrlFileName)
         let destinationIsExcluded = destinationRelativePath.map { ignoredFiles?.isExcluded($0) ?? false } ?? false
 
@@ -796,9 +764,9 @@ public extension Item {
             )
         }
 
-        if changedFields.contains(.parentItemIdentifier),
-           newParentItemIdentifier == .trashContainer,
-           modifiedItem.metadata.isTrashed
+        if changedFields.contains(.parentItemIdentifier)
+            && newParentItemIdentifier == .trashContainer
+            && modifiedItem.metadata.isTrashed
         {
             if changedFields.contains(.filename) {
                 logger.error("Tried to modify filename of already trashed item. This is not supported.", [.item: modifiedItem])
@@ -807,8 +775,8 @@ public extension Item {
             logger.info("Tried to trash item that is in fact already trashed.", [.item: modifiedItem])
 
             return (modifiedItem, nil)
-        } else if changedFields.contains(.parentItemIdentifier), newParentItemIdentifier == .trashContainer {
-            let (_, capabilities, _, error) = await remoteInterface.currentCapabilities(account: account)
+        } else if changedFields.contains(.parentItemIdentifier) && newParentItemIdentifier == .trashContainer {
+            let (_, capabilities, _, error) = await remoteInterface.currentCapabilities(account: account, options: .init(), taskHandler: { _ in })
 
             guard let capabilities, error == .success else {
                 logger.error("Could not acquire capabilities during item move to trash, won't proceed.", [.item: modifiedItem, .error: error])
@@ -850,9 +818,9 @@ public extension Item {
             modifiedItem = trashedItem
         } else if changedFields.contains(.filename) || changedFields.contains(.parentItemIdentifier) {
             // Recover the item first
-            if modifiedItem.parentItemIdentifier != newParentItemIdentifier,
-               modifiedItem.parentItemIdentifier == .trashContainer,
-               modifiedItem.metadata.isTrashed
+            if modifiedItem.parentItemIdentifier != itemTarget.parentItemIdentifier &&
+                modifiedItem.parentItemIdentifier == .trashContainer &&
+                modifiedItem.metadata.isTrashed
             {
                 let (restoredItem, restoreError) = await Self.restoreFromTrash(
                     modifiedItem,
@@ -870,12 +838,12 @@ public extension Item {
 
             // Maybe during the untrashing the item's intended modifications were complete.
             // If not the case, or the item modification does not involve untrashing, move/rename.
-            let renamesItem = changedFields.contains(.filename) && modifiedItem.filename != destinationFilename
-            let movesItem = changedFields.contains(.parentItemIdentifier)
-                && modifiedItem.parentItemIdentifier != newParentItemIdentifier
-            if renamesItem || movesItem {
+            if (changedFields.contains(.filename) && modifiedItem.filename != itemTarget.filename) ||
+                (changedFields.contains(.parentItemIdentifier) &&
+                    modifiedItem.parentItemIdentifier != itemTarget.parentItemIdentifier)
+            {
                 let (renameModifiedItem, renameError) = await modifiedItem.move(
-                    newFileName: destinationFilename,
+                    newFileName: itemTarget.filename,
                     newParentItemIdentifier: newParentItemIdentifier,
                     newParentItemRemotePath: newParentItemRemoteUrl,
                     domain: domain,

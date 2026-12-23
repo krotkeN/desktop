@@ -5,6 +5,7 @@
 @testable import NextcloudFileProviderKit
 import NextcloudFileProviderKitMocks
 import NextcloudKit
+import RealmSwift
 import TestInterface
 import UniformTypeIdentifiers
 import XCTest
@@ -13,11 +14,11 @@ final class ItemPropertyTests: NextcloudFileProviderKitTestCase {
     static let account = Account(
         user: "testUser", id: "testUserId", serverUrl: "https://mock.nc.com", password: "abcd"
     )
-    static let dbManager = try! FilesDatabaseManager(account: account, databaseDirectory: makeDatabaseDirectory(), fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"), log: FileProviderLogMock())
+    static let dbManager = FilesDatabaseManager(account: account, databaseDirectory: makeDatabaseDirectory(), fileProviderDomainIdentifier: NSFileProviderDomainIdentifier("test"), log: FileProviderLogMock())
 
     override func setUp() {
         super.setUp()
-        try! Self.dbManager.removeAllRowsForTesting()
+        Realm.Configuration.defaultConfiguration.inMemoryIdentifier = name
     }
 
     func testMetadataContentType() {
@@ -346,14 +347,14 @@ final class ItemPropertyTests: NextcloudFileProviderKitTestCase {
 
     // Unlike the file cases above (which read `displayEvict` straight off the
     // metadata), directory eviction visibility depends on descendant *file* rows
-    // in the database, so these tests seed the per-test database first.
+    // in the database, so these tests seed the per-test Realm first.
 
     /// Full server path of the folder produced by `makeFolderItem()`.
     private var folderServerPath: String {
         Self.account.davFilesUrl + "/folder"
     }
 
-    /// Seed one metadata row into the per-test database.
+    /// Seed one metadata row into the per-test Realm.
     private func seedMetadataRow(
         ocId: String,
         fileName: String,
@@ -364,17 +365,18 @@ final class ItemPropertyTests: NextcloudFileProviderKitTestCase {
         deleted: Bool = false,
         keepDownloaded: Bool = false
     ) throws {
-        var row = SendableItemMetadata.rawRow(ocId: ocId)
+        let row = RealmItemMetadata()
+        row.ocId = ocId
         row.account = Self.account.ncKitAccount
-        row.serverUrl = serverUrl
-        row.fileName = fileName
+        row.updateLocation(serverUrl: serverUrl, fileName: fileName)
         row.directory = directory
         row.downloaded = downloaded
         row.visitedDirectory = visitedDirectory
         row.deleted = deleted
         row.keepDownloaded = keepDownloaded
 
-        try Self.dbManager.insertForTesting(row)
+        let realm = Self.dbManager.ncDatabase()
+        try realm.write { realm.add(row) }
     }
 
     /// A directory `Item` at `folderServerPath`; its descendants are whatever
@@ -832,6 +834,9 @@ final class ItemPropertyTests: NextcloudFileProviderKitTestCase {
     }
 
     func testStoredItemTrashabilityFalseAffectedByCapabilities() async {
+        let db = Self.dbManager.ncDatabase()
+        debugPrint(db)
+
         let remoteInterface = MockRemoteInterface(account: Self.account)
         XCTAssert(remoteInterface.capabilities.contains(##""undelete": true,"##))
         remoteInterface.capabilities =
@@ -850,6 +855,9 @@ final class ItemPropertyTests: NextcloudFileProviderKitTestCase {
     }
 
     func testStoredItemTrashabilityTrueAffectedByCapabilities() async {
+        let db = Self.dbManager.ncDatabase()
+        debugPrint(db)
+
         let remoteInterface = MockRemoteInterface(account: Self.account)
         XCTAssert(remoteInterface.capabilities.contains(##""undelete": true,"##))
         let metadata =
