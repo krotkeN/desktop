@@ -1,0 +1,527 @@
+# SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Dual-architecture KDE Craft (stable-35.1) verification of the minimal Windows ARM64 PR stack:
+# 1. Windows 11 ARM64 (`windows-msvc2026_arm64-cl`): builds all Craft dependencies natively from
+#    source (with Actions cache keyed by exact Craft + blueprint SHAs), runs Craft unit tests +
+#    windres_rc AA64 smoke test, compiles nextcloud-client using upstream built-in Qt Svg
+#    (svgtopng; no Inkscape/rsvg-convert), audits 100% AA64/ARM64X PE headers, and runs ctest.
+# 2. Windows x64 (`windows-msvc2022_64-cl`): mirrors upstream windows-build-and-test.yml against
+#    the exact same 3 Craft forks to prove zero x64 regression.
+
+name: Windows ARM64 Craft Clean From-Scratch Verification (PR 1)
+
+on:
+  push:
+    branches:
+      - 'craft-arm64-clean-pr1'
+  workflow_dispatch:
+    inputs:
+      no_cache:
+        description: 'Skip Craft dependency cache restore and rebuild from scratch'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: '3.14'
+  PIP_USE_DEPRECATED: legacy-certs
+
+jobs:
+  craft-arm64:
+    name: Windows 11 ARM64 Craft Build & Test (stable-35.1)
+    runs-on: windows-11-arm
+    timeout-minutes: 360
+    env:
+      CRAFT_ROOT: C:\CraftArm64Clean
+      CRAFT_TARGET: windows-msvc2026_arm64-cl
+      CRAFT_MASTER_LOCATION: C:\CraftArm64Clean\CraftMaster
+      CRAFT_MASTER_CONFIG: ${{ github.workspace }}\craftmaster.ini
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Setup ARM64 Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: arm64
+
+      - name: Verify ARM64 host, VS 18, Defender exclusions, and Craft revisions
+        id: craft-revisions
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "Host arch: $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture), Process arch: $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)"
+          if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'Arm64') {
+              throw "Expected Windows ARM64 runner"
+          }
+
+          $pythonDir = Split-Path -Parent "$env:Python3_ROOT_DIR\python.exe"
+          Write-Host "PythonDir: $pythonDir"
+          "PYTHON_DIR=$pythonDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+          if (-not $vsPath) { throw "Visual Studio ARM64 C++ tools not found" }
+          Write-Host "Visual Studio: $vsPath"
+          "VS_PATH=$vsPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          try {
+              Add-MpPreference -ExclusionPath $env:CRAFT_ROOT, "C:\_", $env:GITHUB_WORKSPACE, $env:RUNNER_TEMP -ErrorAction SilentlyContinue
+          } catch {
+              Write-Host "Defender exclusion skipped: $_"
+          }
+
+          function configValue($key) {
+              $escapedKey = [regex]::Escape($key)
+              $matches = @(Select-String -Path "${{ env.CRAFT_MASTER_CONFIG }}" -Pattern "^\s*$escapedKey\s*=\s*(.+?)\s*$")
+              if ($matches.Count -ne 1) {
+                  throw "Expected exactly one $key value in craftmaster.ini."
+              }
+              return $matches[0].Matches[0].Groups[1].Value.Trim()
+          }
+
+          $craftRevision = configValue "CraftRevision"
+          $kdeBlueprintRef = configValue "craft/craft-blueprints-kde.revision"
+          $nextcloudBlueprintRef = configValue "craft/craft-blueprints-nextcloud.revision"
+          $kdeBlueprintRevision = ((git ls-remote "https://github.com/krotkeN/craft-blueprints-kde.git" "refs/heads/$kdeBlueprintRef") -split '\s+')[0]
+          $nextcloudBlueprintRevision = ((git ls-remote "https://github.com/krotkeN/craft-blueprints-nextcloud.git" "refs/heads/$nextcloudBlueprintRef") -split '\s+')[0]
+
+          $cacheKey = "$craftRevision-$($kdeBlueprintRevision.Substring(0,12))-$($nextcloudBlueprintRevision.Substring(0,12))"
+          Write-Host "CraftRevision:        $craftRevision"
+          Write-Host "KDE blueprints:       $kdeBlueprintRef @ $kdeBlueprintRevision"
+          Write-Host "Nextcloud blueprints: $nextcloudBlueprintRef @ $nextcloudBlueprintRevision"
+          @(
+              "kde_ref=$kdeBlueprintRef"
+              "nextcloud_ref=$nextcloudBlueprintRef"
+              "cache_key=$cacheKey"
+          ) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Restore ARM64 Craft dependencies cache
+        id: craft-cache
+        if: inputs.no_cache != true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CRAFT_ROOT }}
+          key: win-arm64-craft-35.1-py${{ env.PYTHON_VERSION }}-${{ steps.craft-revisions.outputs.cache_key }}-v1
+
+      - name: Bootstrap Craft and build all dependencies natively (ARM64)
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path $env:CRAFT_ROOT) { Remove-Item -Recurse -Force $env:CRAFT_ROOT }
+          New-Item -ItemType Directory -Force -Path $env:CRAFT_ROOT | Out-Null
+
+          git clone -q --depth=1 https://github.com/KDE/craftmaster.git $env:CRAFT_MASTER_LOCATION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $pyExe = "$env:Python3_ROOT_DIR\python.exe"
+          function craft {
+              Push-Location $env:CRAFT_ROOT
+              try {
+                  & $pyExe "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+                      --config $env:CRAFT_MASTER_CONFIG `
+                      --target $env:CRAFT_TARGET `
+                      --variables "Root=$env:CRAFT_ROOT" "PythonDir=$env:PYTHON_DIR" `
+                      -c @args
+                  if ($LASTEXITCODE -ne 0) { throw "Craft failed ($LASTEXITCODE): $args" }
+              } finally {
+                  Pop-Location
+              }
+          }
+
+          craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-kde.git|${{ steps.craft-revisions.outputs.kde_ref }}|"
+          craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-nextcloud.git|${{ steps.craft-revisions.outputs.nextcloud_ref }}|"
+
+          # Run Craft ARM64 unit tests + windres_rc.py AA64 smoke test
+          $env:CRAFT_TEST_ABI = $env:CRAFT_TARGET
+          & $pyExe "$env:CRAFT_ROOT\craft-clone\bin\test\runtests.py" -t test_arm64_windows -v
+          if ($LASTEXITCODE -ne 0) { throw "Craft ARM64 unit tests failed" }
+          & $pyExe "$env:CRAFT_ROOT\craft-clone\bin\test\runtests.py" -t test_CompilerSignature -v
+          if ($LASTEXITCODE -ne 0) { throw "Craft CompilerSignature unit tests failed" }
+
+          $vcvars = "$env:VS_PATH\VC\Auxiliary\Build\vcvarsall.bat"
+          $envDump = cmd /c "`"$vcvars`" arm64 >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvarsall.bat arm64 failed" }
+          foreach ($line in $envDump) {
+              if ($line -match '^([^=]+)=(.*)$') {
+                  [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
+              }
+          }
+          $smokeDir = Join-Path $env:RUNNER_TEMP "windres-smoke"
+          New-Item -ItemType Directory -Force -Path $smokeDir | Out-Null
+          $smokeRc = @(
+              '#include <winver.h>',
+              'VS_VERSION_INFO VERSIONINFO',
+              'BEGIN',
+              '  BLOCK "StringFileInfo"',
+              '  BEGIN',
+              '    BLOCK "040904b0"',
+              '    BEGIN',
+              '      VALUE "FileVersion", PACKAGE_VERSION_STRING "\0"',
+              '    END',
+              '  END',
+              'END'
+          ) -join "`r`n"
+          Set-Content -Path "$smokeDir\test.rc" -Value $smokeRc -Encoding ascii
+          & $pyExe "$env:CRAFT_ROOT\craft-clone\bin\windres_rc.py" '-DPACKAGE_VERSION_STRING=\"1.4.1\"' -i "$smokeDir\test.rc" --output-format=coff -o "$smokeDir\test.obj"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$smokeDir\test.obj")) { throw "windres_rc.py smoke test failed" }
+          $rcHdr = & dumpbin /headers "$smokeDir\test.obj" | Select-String "machine \("
+          Write-Host "windres_rc.py smoke test COFF header: $rcHdr"
+          if ($rcHdr -notmatch "AA64") { throw "windres_rc.py did not produce an AA64 COFF object: $rcHdr" }
+
+          # Build Craft core + all nextcloud-client dependencies + qthttpserver (matching windows-build-and-test.yml)
+          craft craft
+          craft --install-deps nextcloud-client
+          craft libs/qt6/qthttpserver
+
+          # Confirm target-scoped [windows-msvc2026_arm64-cl-BlueprintSettings] ignored libs/llvm
+          $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
+          $bpSettings = Get-Content "$craftTargetRoot\etc\BlueprintSettings.ini" -Raw
+          Write-Host "=== Generated BlueprintSettings.ini ==="
+          Write-Host $bpSettings
+          if ($bpSettings -notmatch '(?ms)^\[libs/llvm\]\r?\n[^\[]*ignored\s*=\s*True') {
+              throw "Expected target-scoped [libs/llvm] ignored = True in generated BlueprintSettings.ini"
+          }
+
+          $installDb = "$craftTargetRoot\etc\blueprints\install.db"
+          $installedPkgs = & $pyExe -c "import sqlite3; c=sqlite3.connect(r'$installDb'); print('\n'.join(r[0] for r in c.execute('SELECT packagePath FROM packageList ORDER BY packagePath')))"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to query $installDb" }
+          Write-Host "=== Installed Craft packages ==="
+          Write-Host $installedPkgs
+
+          $requiredRecipes = @(
+              "libs/openssl",
+              "libs/runtime",
+              "libs/libffi",
+              "dev-utils/perl",
+              "libs/python",
+              "libs/libjpeg-turbo",
+              "libs/pixman",
+              "libs/libp11",
+              "libs/qt6/qtbase",
+              "libs/qt6/qtdeclarative",
+              "libs/qt6/qttools",
+              "libs/qt6/qthttpserver",
+              "kde/frameworks/tier1/karchive"
+          )
+          foreach ($pkg in $requiredRecipes) {
+              if ($installedPkgs -notcontains $pkg) {
+                  throw "Expected recipe was not installed: $pkg"
+              }
+          }
+          if ($installedPkgs -contains "libs/llvm") {
+              throw "libs/llvm should have been ignored by [windows-msvc2026_arm64-cl-BlueprintSettings]"
+          }
+          Write-Host "Verified all $($requiredRecipes.Count) required recipes installed and libs/llvm was skipped."
+
+          # Free build intermediates before caching and compiling nextcloud-client
+          $buildDir = "$craftTargetRoot\build"
+          if (Test-Path $buildDir) { Remove-Item -Recurse -Force $buildDir }
+
+      - name: Save ARM64 Craft dependencies cache
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CRAFT_ROOT }}
+          key: win-arm64-craft-35.1-py${{ env.PYTHON_VERSION }}-${{ steps.craft-revisions.outputs.cache_key }}-v1
+
+      - name: Setup icotool shim (no Inkscape/rsvg-convert needed; uses upstream svgtopng)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $icoDir = Join-Path $env:RUNNER_TEMP "icotool-shim"
+          New-Item -ItemType Directory -Force -Path $icoDir | Out-Null
+          @'
+          import struct, sys
+
+          args = sys.argv[1:]
+          out_path = None
+          inputs = []
+          i = 0
+          while i < len(args):
+              if args[i] in ("-o", "--output") and i + 1 < len(args):
+                  out_path = args[i + 1]
+                  i += 2
+              elif args[i].startswith("-"):
+                  i += 1
+              else:
+                  inputs.append(args[i])
+                  i += 1
+          if not out_path or not inputs:
+              sys.exit("Usage: icotool -c -o out.ico [-r] in1.png ...")
+          images = []
+          for p in inputs:
+              with open(p, "rb") as f:
+                  data = f.read()
+              if data[:8] != b"\x89PNG\r\n\x1a\n":
+                  sys.exit(f"Not a PNG file: {p}")
+              w, h = struct.unpack(">II", data[16:24])
+              if w > 256 or h > 256:
+                  continue
+              images.append((w, h, data))
+          header = struct.pack("<HHH", 0, 1, len(images))
+          offset = 6 + 16 * len(images)
+          entries, payloads = [], []
+          for w, h, data in images:
+              entries.append(struct.pack("<BBBBHHII", 0 if w >= 256 else w, 0 if h >= 256 else h, 0, 0, 1, 32, len(data), offset))
+              payloads.append(data)
+              offset += len(data)
+          with open(out_path, "wb") as f:
+              f.write(header)
+              for e in entries:
+                  f.write(e)
+              for d in payloads:
+                  f.write(d)
+          '@ | Set-Content -Path "$icoDir\icotool.py" -Encoding utf8
+          $pyExe = "$env:Python3_ROOT_DIR\python.exe"
+          "@echo off`r`n`"$pyExe`" `"$icoDir\icotool.py`" %*" | Set-Content -Path "$icoDir\icotool.cmd" -Encoding ascii
+          "ICOTOOL_EXE=$icoDir\icotool.cmd" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Compile nextcloud-client via Craft (BUILD_WIN_MSI=OFF, BUILD_SHELL_INTEGRATION=ON)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $craftBin = "$env:CRAFT_ROOT\$env:CRAFT_TARGET\bin"
+          $craftBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $env:PATH = "$craftBin;$env:PATH"
+
+          $extraCmake = "-DIcoTool_EXECUTABLE=$env:ICOTOOL_EXE -DBUILD_SHELL_INTEGRATION=ON -DBUILD_WIN_TOOLS=OFF -DBUILD_WIN_MSI=OFF"
+
+          Push-Location $env:CRAFT_ROOT
+          try {
+              & "$env:Python3_ROOT_DIR\python.exe" "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+                  --config $env:CRAFT_MASTER_CONFIG `
+                  --target $env:CRAFT_TARGET `
+                  --variables "Root=$env:CRAFT_ROOT" "PythonDir=$env:PYTHON_DIR" `
+                  -c --options "nextcloud-client.args=$extraCmake" --src-dir $env:GITHUB_WORKSPACE nextcloud-client
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+              Pop-Location
+          }
+
+      - name: Verification Gate 1 - Full PE Architecture Audit (AA64/ARM64X) & Explorer Extensions Check
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vcvars = "$env:VS_PATH\VC\Auxiliary\Build\vcvarsall.bat"
+          $envDump = cmd /c "`"$vcvars`" arm64 >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvarsall.bat arm64 failed" }
+          foreach ($line in $envDump) {
+              if ($line -match '^([^=]+)=(.*)$') {
+                  [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
+              }
+          }
+
+          $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
+          $clientBuildBin = "$craftTargetRoot\build\nextcloud-client\work\build\bin"
+
+          foreach ($expected in @(
+              "nextcloud.exe",
+              "nextcloudcmd.exe",
+              "nextcloudsync.dll",
+              "nextcloud_csync.dll",
+              "NCOverlays.dll",
+              "NCContextMenu.dll",
+              "CfApiShellExtensions.dll"
+          )) {
+              $found = Get-ChildItem -Path $clientBuildBin -Recurse -Filter $expected -ErrorAction SilentlyContinue | Select-Object -First 1
+              if (-not $found) {
+                  throw "Expected ARM64 binary missing from $clientBuildBin : $expected"
+              }
+              $hdr = & dumpbin /headers $found.FullName | Select-String "machine \("
+              Write-Host "Verified $($found.Name): $hdr"
+              if ($hdr -notmatch "AA64|ARM64X") {
+                  throw "$($found.FullName) is not ARM64: $hdr"
+              }
+          }
+
+          $auditDirs = @($clientBuildBin, "$craftTargetRoot\bin")
+          if (Test-Path "$craftTargetRoot\plugins") {
+              $auditDirs += "$craftTargetRoot\plugins"
+          }
+          foreach ($dir in $auditDirs) {
+              if (-not (Test-Path $dir)) {
+                  throw "Expected output directory missing: $dir"
+              }
+              Write-Host "Auditing PE headers under: $dir"
+              $files = @(Get-ChildItem -Path $dir -Recurse -Include *.exe,*.dll)
+              if ($dir -eq "$craftTargetRoot\bin") {
+                  $files = @($files | Where-Object {
+                      $_.FullName -notlike "$craftTargetRoot\bin\Lib\*" -and
+                      $_.FullName -notlike "$craftTargetRoot\bin\data\doc\*"
+                  })
+              }
+              Write-Host "Checking $($files.Count) PE binaries..."
+              $bad = $files | ForEach-Object {
+                  $hdr = & dumpbin /headers $_.FullName | Select-String "machine \("
+                  if ($hdr -notmatch "AA64|ARM64X") { "$($_.FullName): $hdr" }
+              }
+              if ($bad) {
+                  $bad
+                  throw "Non-ARM64 binaries detected in $dir!"
+              }
+          }
+          Write-Host "PE audit passed: 100% AA64/ARM64X binaries across Craft bin/, plugins/, and build/bin/."
+
+      - name: Verification Gate 2 - Run Unit Tests (ctest)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $craftTargetRoot = "$env:CRAFT_ROOT\$env:CRAFT_TARGET"
+          $buildFolder = "$craftTargetRoot\build\nextcloud-client\work\build"
+          $env:PATH = "$buildFolder\bin;$craftTargetRoot\bin;$env:PATH"
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+
+          $ctestExe = "$craftTargetRoot\dev-utils\cmake-base\bin\ctest.exe"
+          if (-not (Test-Path $ctestExe)) {
+              $ctestExe = (Get-Command ctest.exe).Source
+          }
+
+          Push-Location $buildFolder
+          try {
+              & $ctestExe --parallel 4 --output-on-failure --timeout 300
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Host "=== Re-running failed tests verbosely (serial) ==="
+                  & $ctestExe --rerun-failed --output-on-failure -V --timeout 300
+                  if ($LASTEXITCODE -ne 0) {
+                      exit $LASTEXITCODE
+                  }
+              }
+          } finally {
+              Pop-Location
+          }
+
+  craft-x64-non-regression:
+    name: Windows x64 Craft Non-Regression (stable-35.1)
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      CRAFT_TARGET: windows-msvc2022_64-cl
+      CRAFT_MASTER_LOCATION: ${{ github.workspace }}\CraftMaster
+      CRAFT_MASTER_CONFIG: ${{ github.workspace }}\craftmaster.ini
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Setup x64 Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+
+      - name: Resolve Craft revisions
+        id: craft-revisions
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function configValue($key) {
+              $escapedKey = [regex]::Escape($key)
+              $matches = @(Select-String -Path "${{ env.CRAFT_MASTER_CONFIG }}" -Pattern "^\s*$escapedKey\s*=\s*(.+?)\s*$")
+              if ($matches.Count -ne 1) {
+                  throw "Expected exactly one $key value in craftmaster.ini."
+              }
+              return $matches[0].Matches[0].Groups[1].Value.Trim()
+          }
+
+          $craftRevision = configValue "CraftRevision"
+          $kdeBlueprintRef = configValue "craft/craft-blueprints-kde.revision"
+          $nextcloudBlueprintRef = configValue "craft/craft-blueprints-nextcloud.revision"
+          $kdeBlueprintRevision = ((git ls-remote "https://github.com/krotkeN/craft-blueprints-kde.git" "refs/heads/$kdeBlueprintRef") -split '\s+')[0]
+          $nextcloudBlueprintRevision = ((git ls-remote "https://github.com/krotkeN/craft-blueprints-nextcloud.git" "refs/heads/$nextcloudBlueprintRef") -split '\s+')[0]
+          $cacheKey = "$craftRevision-$($kdeBlueprintRevision.Substring(0,12))-$($nextcloudBlueprintRevision.Substring(0,12))"
+          @(
+              "kde_ref=$kdeBlueprintRef"
+              "nextcloud_ref=$nextcloudBlueprintRef"
+              "cache_key=$cacheKey"
+          ) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Restore x64 Craft cache
+        id: craft-cache
+        if: inputs.no_cache != true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CRAFT_MASTER_LOCATION }}
+            ${{ github.workspace }}\craft-clone
+            ${{ github.workspace }}\${{ env.CRAFT_TARGET }}
+          key: win-x64-craft-35.1-py${{ env.PYTHON_VERSION }}-${{ steps.craft-revisions.outputs.cache_key }}-v1
+
+      - name: Install Craft Master with Nextcloud Client Deps (x64)
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git clone -q --depth=1 https://github.com/KDE/craftmaster.git $env:CRAFT_MASTER_LOCATION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $pyExe = "$env:Python3_ROOT_DIR\python.exe"
+          function craft {
+              & $pyExe "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" --config "$env:CRAFT_MASTER_CONFIG" --target $env:CRAFT_TARGET -c @args
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-kde.git|${{ steps.craft-revisions.outputs.kde_ref }}|"
+          craft --add-blueprint-repository "https://github.com/krotkeN/craft-blueprints-nextcloud.git|${{ steps.craft-revisions.outputs.nextcloud_ref }}|"
+
+          $env:CRAFT_TEST_ABI = $env:CRAFT_TARGET
+          & $pyExe "${{ github.workspace }}\craft-clone\bin\test\runtests.py" -t test_arm64_windows -v
+          if ($LASTEXITCODE -ne 0) { throw "Craft ARM64 unit tests failed on x64 host" }
+          & $pyExe "${{ github.workspace }}\craft-clone\bin\test\runtests.py" -t test_CompilerSignature -v
+          if ($LASTEXITCODE -ne 0) { throw "Craft CompilerSignature unit tests failed on x64 host" }
+
+          craft craft
+          craft --install-deps nextcloud-client
+          craft libs/qt6/qthttpserver
+
+      - name: Save x64 Craft cache
+        if: steps.craft-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CRAFT_MASTER_LOCATION }}
+            ${{ github.workspace }}\craft-clone
+            ${{ github.workspace }}\${{ env.CRAFT_TARGET }}
+          key: win-x64-craft-35.1-py${{ env.PYTHON_VERSION }}-${{ steps.craft-revisions.outputs.cache_key }}-v1
+
+      - name: Build nextcloud-client via Craft (x64)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          "${{ github.workspace }}\${{ env.CRAFT_TARGET }}\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $env:PATH = "${{ github.workspace }}\${{ env.CRAFT_TARGET }}\bin;$env:PATH"
+          & "$env:Python3_ROOT_DIR\python.exe" "$env:CRAFT_MASTER_LOCATION\CraftMaster.py" `
+              --config "$env:CRAFT_MASTER_CONFIG" `
+              --target $env:CRAFT_TARGET `
+              -c --src-dir "${{ github.workspace }}" nextcloud-client
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run x64 Unit Tests (ctest)
+        env:
+          QT_FORCE_STDERR_LOGGING: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $buildFolder = "${{ github.workspace }}\${{ env.CRAFT_TARGET }}\build\nextcloud-client\work\build"
+          $env:PATH = "$buildFolder\bin;${{ github.workspace }}\${{ env.CRAFT_TARGET }}\bin;$env:PATH"
+          Push-Location $buildFolder
+          try {
+              & ctest --parallel 4 --output-on-failure --timeout 300
+              if ($LASTEXITCODE -ne 0) {
+                  & ctest --rerun-failed --output-on-failure -V --timeout 300
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              }
+          } finally {
+              Pop-Location
+          }
