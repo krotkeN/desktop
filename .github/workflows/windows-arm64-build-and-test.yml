@@ -51,6 +51,11 @@ on:
         required: false
         type: string
         default: ''
+      artifact_name_suffix:
+        description: 'Optional suffix appended to the uploaded MSI artifact name (e.g. -rc-v35.1.0-rc3)'
+        required: false
+        type: string
+        default: ''
     secrets:
       SIGNING_CERT_B64:
         required: false
@@ -85,7 +90,7 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.release_tag || github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.release_tag || inputs.upstream_tag || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -140,11 +145,25 @@ jobs:
           Write-Host "Preparing clean upstream release tag $env:UPSTREAM_TAG with ARM64 patches..."
 
           $patchDir = Join-Path $env:RUNNER_TEMP "arm64-release-patches"
-          New-Item -ItemType Directory -Force -Path $patchDir | Out-Null
+          $standaloneBackupDir = Join-Path $patchDir "standalone"
+          New-Item -ItemType Directory -Force -Path $standaloneBackupDir | Out-Null
 
-          # Preserve our standalone MSI/updater scripts
-          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" "$patchDir\" -Force
-          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\msi\generate-update-xml.ps1" "$patchDir\" -Force
+          $manifestPath = Join-Path $env:GITHUB_WORKSPACE ".github\arm64-patch-manifest.json"
+          if (-not (Test-Path $manifestPath)) {
+              throw "ARM64 patch manifest not found at $manifestPath"
+          }
+          $manifest = Get-Content -Path $manifestPath -Raw | ConvertFrom-Json
+
+          # Preserve standalone ARM64 scripts/files declared in the manifest
+          foreach ($rel in $manifest.standalone_files) {
+              $src = Join-Path $env:GITHUB_WORKSPACE ($rel -replace '/', '\')
+              if (-not (Test-Path $src)) {
+                  throw "Declared standalone file not found: $rel"
+              }
+              $dst = Join-Path $standaloneBackupDir ($rel -replace '/', '\')
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+              Copy-Item $src $dst -Force
+          }
 
           # Fetch upstream master (for merge-base) and the requested release tag, deepening until merge-base resolves
           git remote add nc-upstream https://github.com/nextcloud/desktop.git
@@ -169,51 +188,27 @@ jobs:
           if (-not $baseSha) { throw "Could not determine merge-base with upstream/master" }
           Write-Host "Fork merge-base with upstream/master: $baseSha"
 
-          $requiredPatchFiles = @(
-              "CMakeLists.txt",
-              "src/libsync/vfs/cfapi/shellext/CMakeLists.txt",
-              "admin/win/CMakeLists.txt",
-              "admin/win/msi/CMakeLists.txt",
-              "admin/win/msi/Platform.wxi",
-              "admin/win/msi/collect-transform.xsl.in",
-              "admin/win/tools/NCMsiHelper/CMakeLists.txt",
-              "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs",
-              "src/gui/filedetails/datefieldbackend.cpp",
-              "src/gui/updater/ocupdater.h",
-              "src/gui/updater/ocupdater.cpp"
-          )
-          $optionalPatchFiles = @(
-              "admin/win/scripts/defaults.inc.bat",
-              "test/testdatefieldbackend.cpp",
-              "test/testupdater.cpp",
-              "test/testsystraysynccontrolqt.cpp"
-          )
-
           $savedPatches = @()
 
           # Upstream master commits already merged into our merge-base that older stable
           # release tags may still lack (skipped cleanly via reverse-apply check once backported).
-          $upstreamCompatCommits = @(
-              @{ Sha = "0af1e17b08dbf9daa818fd96a7c971b74cfc9228"; File = "test/testupdater.cpp"; Optional = $true },
-              @{ Sha = "8b14b463a3b35ee8cd6a1b86f6db4371dc14af1c"; File = "admin/win/msi/CMakeLists.txt"; Optional = $false }
-          )
-          foreach ($compat in $upstreamCompatCommits) {
-              & git cat-file -e "$($compat.Sha)~1^{commit}" 2>$null
+          foreach ($compat in $manifest.upstream_compat_commits) {
+              & git cat-file -e "$($compat.sha)~1^{commit}" 2>$null
               if ($LASTEXITCODE -ne 0) {
-                  git fetch nc-upstream $compat.Sha --depth=2
-                  if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream compatibility commit $($compat.Sha)" }
+                  git fetch nc-upstream $compat.sha --depth=2
+                  if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream compatibility commit $($compat.sha)" }
               }
-              $pFile = Join-Path $patchDir ("compat_" + $compat.Sha.Substring(0, 10) + "_" + ($compat.File -replace '[/\\]', '_') + ".patch")
-              git diff --output="$pFile" "$($compat.Sha)^..$($compat.Sha)" -- $compat.File
-              if ($LASTEXITCODE -ne 0) { throw "Failed to generate compatibility patch for $($compat.Sha)" }
+              $pFile = Join-Path $patchDir ("compat_" + $compat.sha.Substring(0, 10) + "_" + ($compat.file -replace '[/\\]', '_') + ".patch")
+              git diff --output="$pFile" "$($compat.sha)^..$($compat.sha)" -- $compat.file
+              if ($LASTEXITCODE -ne 0) { throw "Failed to generate compatibility patch for $($compat.sha)" }
               if ((Test-Path $pFile) -and (Get-Item $pFile).Length -gt 0) {
-                  $savedPatches += [pscustomobject]@{ File = $compat.File; Patch = $pFile; Optional = $compat.Optional }
+                  $savedPatches += [pscustomobject]@{ File = $compat.file; Patch = $pFile; Optional = [bool]$compat.optional }
               }
           }
 
           foreach ($entry in @(
-              ($requiredPatchFiles | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $false } }),
-              ($optionalPatchFiles | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $true } })
+              ($manifest.required_patch_files | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $false } }),
+              ($manifest.optional_patch_files | ForEach-Object { [pscustomobject]@{ File = $_; Optional = $true } })
           )) {
               foreach ($item in $entry) {
                   $pFile = Join-Path $patchDir (($item.File -replace '[/\\]', '_') + ".patch")
@@ -251,19 +246,18 @@ jobs:
               Write-Host "Applied ARM64 patch: $($item.File)"
           }
 
-          # Capture exact patched source diff + helper scripts so publish-release can commit & tag the exact tree
+          # Capture exact patched source diff + standalone helper scripts so publish-release can commit & tag the exact tree
           if ($env:PUBLISH_RELEASE -eq 'true') {
               $srcOverlayDir = Join-Path $env:MSI_OUT_DIR "release-source"
-              New-Item -ItemType Directory -Force -Path $srcOverlayDir | Out-Null
+              $srcStandaloneDir = Join-Path $srcOverlayDir "standalone"
+              New-Item -ItemType Directory -Force -Path $srcStandaloneDir | Out-Null
               $combinedPatch = Join-Path $srcOverlayDir "arm64-release.patch"
               git diff "--output=$combinedPatch" HEAD
               if ($LASTEXITCODE -ne 0) { throw "Failed to export combined release source patch" }
-              Copy-Item "$patchDir\make-arm64-msi.ps1" "$srcOverlayDir\" -Force
-              Copy-Item "$patchDir\generate-update-xml.ps1" "$srcOverlayDir\" -Force
+              Copy-Item "$standaloneBackupDir\*" "$srcStandaloneDir\" -Recurse -Force
           }
 
-          Copy-Item "$patchDir\make-arm64-msi.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
-          Copy-Item "$patchDir\generate-update-xml.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
+          Copy-Item "$standaloneBackupDir\*" "$env:GITHUB_WORKSPACE\" -Recurse -Force
           git status -sb
 
       - name: Detect icon rendering pipeline (svgtopng vs legacy SVG_CONVERTER)
@@ -1015,6 +1009,7 @@ jobs:
 
           $isRelease = ($env:PUBLISH_RELEASE -eq 'true')
           $certFile = ""
+          $expectedCert = $null
           $signerSubject = ""
           try {
               if ($isRelease) {
@@ -1023,6 +1018,25 @@ jobs:
                   }
                   $certFile = Join-Path $env:RUNNER_TEMP "codesign.pfx"
                   [IO.File]::WriteAllBytes($certFile, [Convert]::FromBase64String($env:SIGNING_CERT_B64))
+
+                  $expectedCert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($certFile, $env:SIGNING_CERT_PASSWORD)
+                  $nowUtc = (Get-Date).ToUniversalTime()
+                  $notBeforeUtc = $expectedCert.NotBefore.ToUniversalTime()
+                  $notAfterUtc = $expectedCert.NotAfter.ToUniversalTime()
+                  if ($nowUtc -lt $notBeforeUtc) {
+                      throw "Release signing certificate is not valid until $($notBeforeUtc.ToString('yyyy-MM-dd HH:mm:ss')) UTC."
+                  }
+                  if ($nowUtc -ge $notAfterUtc) {
+                      throw "Release signing certificate expired on $($notAfterUtc.ToString('yyyy-MM-dd HH:mm:ss')) UTC; rotate SIGNING_CERT_B64."
+                  }
+                  $daysRemaining = [math]::Floor(($notAfterUtc - $nowUtc).TotalDays)
+                  Write-Host "Release signing certificate valid until $($notAfterUtc.ToString('yyyy-MM-dd')) UTC ($daysRemaining days remaining): $($expectedCert.Subject)"
+                  if ($daysRemaining -lt 30) {
+                      Write-Host "::warning::Release signing certificate expires in $daysRemaining day(s) on $($notAfterUtc.ToString('yyyy-MM-dd')) UTC. Rotate SIGNING_CERT_B64 before expiry."
+                      if ($env:GITHUB_STEP_SUMMARY) {
+                          "> [!WARNING]`n> Release signing certificate expires in **$daysRemaining day(s)** on **$($notAfterUtc.ToString('yyyy-MM-dd')) UTC**. Rotate \`SIGNING_CERT_B64\` before expiry." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+                      }
+                  }
               }
 
               $params = @{
@@ -1038,7 +1052,6 @@ jobs:
               & "$env:GITHUB_WORKSPACE\admin\win\msi\make-arm64-msi.ps1" @params
 
               if ($isRelease) {
-                  $expectedCert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($certFile, $env:SIGNING_CERT_PASSWORD)
                   $sig = Get-AuthenticodeSignature -FilePath $outputMsi
                   if (-not $sig.SignerCertificate) {
                       throw "Final MSI has no Authenticode signature: $outputMsi"
@@ -1051,9 +1064,11 @@ jobs:
                   }
                   $signerSubject = $sig.SignerCertificate.Subject
                   Write-Host "Verified release MSI signature: Subject='$signerSubject', Thumbprint=$($sig.SignerCertificate.Thumbprint), Timestamper='$($sig.TimeStamperCertificate.Subject)'"
-                  $expectedCert.Dispose()
               }
           } finally {
+              if ($expectedCert) {
+                  $expectedCert.Dispose()
+              }
               if ($certFile -and (Test-Path $certFile)) {
                   Remove-Item $certFile -Force
               }
@@ -1092,13 +1107,13 @@ jobs:
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nextcloud-desktop-windows-arm64-msi
+          name: nextcloud-desktop-windows-arm64-msi${{ inputs.artifact_name_suffix }}
           path: |
             ${{ env.MSI_OUT_DIR }}\*.msi
             ${{ env.MSI_OUT_DIR }}\updateinfo.xml
             ${{ env.MSI_OUT_DIR }}\SHA256SUMS.txt
             ${{ env.MSI_OUT_DIR }}\release-source\**
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload staged ARM64 binaries
         if: success()
@@ -1125,7 +1140,7 @@ jobs:
       - name: Download built release artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: nextcloud-desktop-windows-arm64-msi
+          name: nextcloud-desktop-windows-arm64-msi${{ inputs.artifact_name_suffix }}
           path: ${{ runner.temp }}/release-artifacts
 
       - name: Verify checksums, commit & tag exact patched release tree, and publish release
@@ -1162,8 +1177,9 @@ jobs:
           if [ -s "$ARTIFACTS_DIR/release-source/arm64-release.patch" ]; then
             git apply --3way --ignore-whitespace --whitespace=nowarn "$ARTIFACTS_DIR/release-source/arm64-release.patch"
           fi
-          cp "$ARTIFACTS_DIR/release-source/make-arm64-msi.ps1" admin/win/msi/
-          cp "$ARTIFACTS_DIR/release-source/generate-update-xml.ps1" admin/win/msi/
+          if [ -d "$ARTIFACTS_DIR/release-source/standalone" ]; then
+            cp -a "$ARTIFACTS_DIR/release-source/standalone/." .
+          fi
 
           rm -rf .github/workflows
           git checkout "$BASE_HEAD" -- .github/workflows

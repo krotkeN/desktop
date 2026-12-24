@@ -1,0 +1,39 @@
+{
+  "standalone_files": [
+    "admin/win/msi/make-arm64-msi.ps1",
+    "admin/win/msi/generate-update-xml.ps1"
+  ],
+  "required_patch_files": [
+    "CMakeLists.txt",
+    "src/libsync/vfs/cfapi/shellext/CMakeLists.txt",
+    "admin/win/CMakeLists.txt",
+    "admin/win/msi/CMakeLists.txt",
+    "admin/win/msi/Platform.wxi",
+    "admin/win/msi/collect-transform.xsl.in",
+    "admin/win/tools/NCMsiHelper/CMakeLists.txt",
+    "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs",
+    "src/gui/filedetails/datefieldbackend.cpp",
+    "src/gui/updater/ocupdater.h",
+    "src/gui/updater/ocupdater.cpp"
+  ],
+  "optional_patch_files": [
+    "admin/win/scripts/defaults.inc.bat",
+    "test/testdatefieldbackend.cpp",
+    "test/testupdater.cpp",
+    "test/testsystraysynccontrolqt.cpp"
+  ],
+  "upstream_compat_commits": [
+    {
+      "sha": "0af1e17b08dbf9daa818fd96a7c971b74cfc9228",
+      "file": "test/testupdater.cpp",
+      "optional": true,
+      "description": "PR #11494: normalize path separators in UpdaterTest download redirect check"
+    },
+    {
+      "sha": "8b14b463a3b35ee8cd6a1b86f6db4371dc14af1c",
+      "file": "admin/win/msi/CMakeLists.txt",
+      "optional": false,
+      "description": "PR #11493: avoid double dash when MIRALL_VERSION_SUFFIX is empty"
+    }
+  ]
+}

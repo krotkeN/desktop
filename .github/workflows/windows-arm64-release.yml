@@ -2,10 +2,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Daily (or on manual dispatch):
-# 1. Syncs fork `master` and `arm64-windows` with `nextcloud/desktop` (`upstream/master`)
-#    and runs pre-flight compatibility/drift checks against upcoming upstream tags.
-# 2. Checks upstream `nextcloud/desktop` for new stable releases and builds + publishes a
-#    native Windows 11 ARM64 MSI release with `updateinfo.xml` and `SHA256SUMS.txt`.
+# 1. Syncs fork `master` and `arm64-windows` with `nextcloud/desktop` (`upstream/master`),
+#    verifies every fork diff is tracked in `.github/arm64-patch-manifest.json`, and checks
+#    Qt parity + patch applicability on latest stable and upcoming pre-release tags.
+# 2. Checks upstream `nextcloud/desktop` for new stable releases (after a configurable soak
+#    window on scheduled runs) and builds + publishes a signed Windows 11 ARM64 MSI release.
+# 3. When no stable release is being published, proactively runs a non-publishing ARM64
+#    compile + ctest + MSI verification on any new upstream RC pre-release (once per RC tag)
+#    or weekly on Sundays against freshly synced `arm64-windows` (`upstream/master`).
 
 name: Windows ARM64 Upstream Release Sync
 
@@ -34,10 +38,19 @@ on:
         required: false
         type: boolean
         default: true
+      verify_rc:
+        description: 'Run non-publishing ARM64 compile/test/MSI check against latest upstream RC pre-release if no release builds'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.upstream_tag || 'latest' }}
   cancel-in-progress: false
+
+env:
+  # Minimum age (hours) before scheduled cron auto-publishes a new upstream release (reduces risk of mirroring a recalled release).
+  MIN_RELEASE_AGE_HOURS: '6'
 
 permissions:
   contents: read
@@ -153,7 +166,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Pre-flight upstream compatibility & drift checks
+      - name: Pre-flight manifest audit & upstream compatibility checks
         id: drift
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,10 +174,49 @@ jobs:
         run: |
           set -euo pipefail
 
+          MANIFEST=".github/arm64-patch-manifest.json"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "::error::Missing $MANIFEST"
+            echo "drift_detected=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           DRIFT="false"
           NOTES=()
 
-          # 1. Check Qt version parity between upstream craftmaster.ini and ARM64 workflow
+          BASE_SHA=$(git merge-base HEAD nc-upstream/master)
+
+          # 1. Manifest completeness audit: ensure every non-workflow fork change is listed in arm64-patch-manifest.json
+          mapfile -t DECLARED_FILES < <(
+            jq -r '(.standalone_files + .required_patch_files + .optional_patch_files)[]' "$MANIFEST" | sort -u
+          )
+          mapfile -t CHANGED_FILES < <(git diff --name-only "${BASE_SHA}..HEAD" | sort -u)
+          UNLISTED=()
+          for f in "${CHANGED_FILES[@]}"; do
+            case "$f" in
+              .github/workflows/*|.github/arm64-patch-manifest.json|.github/arm64-patch-manifest.json.license)
+                continue
+                ;;
+            esac
+            FOUND="false"
+            for d in "${DECLARED_FILES[@]}"; do
+              if [ "$f" = "$d" ]; then
+                FOUND="true"
+                break
+              fi
+            done
+            if [ "$FOUND" != "true" ]; then
+              UNLISTED+=("$f")
+            fi
+          done
+          if [ "${#UNLISTED[@]}" -gt 0 ]; then
+            DRIFT="true"
+            MSG="Fork changes missing from ${MANIFEST} (would be dropped on releases): ${UNLISTED[*]}"
+            echo "::error::${MSG}"
+            NOTES+=("$MSG")
+          fi
+
+          # 2. Check Qt version parity between upstream craftmaster.ini and ARM64 workflow
           CRAFT_QT=$(sed -nE 's/^[[:space:]]*libs\/qt6\.version[[:space:]]*=[[:space:]]*([^[:space:]#]+).*/\1/p' craftmaster.ini | head -n1 || true)
           ARM64_QT=$(sed -nE "s/^[[:space:]]*QT_VERSION:[[:space:]]*'?([^'[:space:]#]+)'?.*/\1/p" .github/workflows/windows-arm64-build-and-test.yml | head -n1 || true)
           if [ -n "$CRAFT_QT" ] && [ -n "$ARM64_QT" ] && [ "$CRAFT_QT" != "$ARM64_QT" ]; then
@@ -174,7 +226,7 @@ jobs:
             NOTES+=("$MSG")
           fi
 
-          # 2. Check qt.conf presence on synced arm64-windows
+          # 3. Check qt.conf presence on synced arm64-windows
           if [ ! -f admin/win/msi/qt.conf ] && [ ! -f admin/win/nsi/qt.conf ]; then
             DRIFT="true"
             MSG="qt.conf missing from both admin/win/msi/ and admin/win/nsi/ on arm64-windows"
@@ -182,7 +234,7 @@ jobs:
             NOTES+=("$MSG")
           fi
 
-          # 3. Dry-run ARM64 patch stack against latest stable release and latest pre-release (e.g. next RC)
+          # 4. Dry-run ARM64 patch stack from manifest against latest stable release and latest pre-release RC
           LATEST_STABLE="${INPUT_TAG}"
           if [ -z "$LATEST_STABLE" ]; then
             LATEST_STABLE=$(gh api repos/nextcloud/desktop/releases/latest --jq '.tag_name' 2>/dev/null || true)
@@ -195,7 +247,6 @@ jobs:
             TARGET_TAGS+=("$LATEST_PRERELEASE")
           fi
 
-          BASE_SHA=$(git merge-base HEAD nc-upstream/master)
           PATCH_DIR=$(mktemp -d)
           WORKTREE_DIR=""
           cleanup() {
@@ -206,27 +257,11 @@ jobs:
           }
           trap cleanup EXIT
 
-          REQUIRED_FILES=(
-            "CMakeLists.txt"
-            "src/libsync/vfs/cfapi/shellext/CMakeLists.txt"
-            "admin/win/CMakeLists.txt"
-            "admin/win/msi/CMakeLists.txt"
-            "admin/win/msi/Platform.wxi"
-            "admin/win/msi/collect-transform.xsl.in"
-            "admin/win/tools/NCMsiHelper/CMakeLists.txt"
-            "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs"
-            "src/gui/filedetails/datefieldbackend.cpp"
-            "src/gui/updater/ocupdater.h"
-            "src/gui/updater/ocupdater.cpp"
-          )
-          COMPAT_SPECS=(
-            "0af1e17b08dbf9daa818fd96a7c971b74cfc9228|test/testupdater.cpp|optional"
-            "8b14b463a3b35ee8cd6a1b86f6db4371dc14af1c|admin/win/msi/CMakeLists.txt|required"
-          )
-
           PATCH_LIST=()
-          for spec in "${COMPAT_SPECS[@]}"; do
-            IFS='|' read -r sha file mode <<< "$spec"
+          while IFS='|' read -r sha file opt; do
+            [ -z "$sha" ] && continue
+            mode="required"
+            [ "$opt" = "true" ] && mode="optional"
             pfile="${PATCH_DIR}/compat_${sha:0:10}_${file//\//_}.patch"
             if git cat-file -e "${sha}~1^{commit}" 2>/dev/null; then
               git diff --output="$pfile" "${sha}^..${sha}" -- "$file"
@@ -234,14 +269,25 @@ jobs:
                 PATCH_LIST+=("${file}|${pfile}|${mode}")
               fi
             fi
-          done
-          for file in "${REQUIRED_FILES[@]}"; do
+          done < <(jq -r '.upstream_compat_commits[] | "\(.sha)|\(.file)|\(.optional)"' "$MANIFEST")
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
             pfile="${PATCH_DIR}/${file//\//_}.patch"
             git diff --output="$pfile" "${BASE_SHA}..HEAD" -- "$file"
             if [ -s "$pfile" ]; then
               PATCH_LIST+=("${file}|${pfile}|required")
             fi
-          done
+          done < <(jq -r '.required_patch_files[]' "$MANIFEST")
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            pfile="${PATCH_DIR}/${file//\//_}.patch"
+            git diff --output="$pfile" "${BASE_SHA}..HEAD" -- "$file"
+            if [ -s "$pfile" ]; then
+              PATCH_LIST+=("${file}|${pfile}|optional")
+            fi
+          done < <(jq -r '.optional_patch_files[]' "$MANIFEST")
 
           TAG_ROWS=()
           for tag in "${TARGET_TAGS[@]}"; do
@@ -289,6 +335,7 @@ jobs:
           {
             echo ""
             echo "### Pre-flight Compatibility Checks"
+            echo "- **Patch manifest audit:** $([ "${#UNLISTED[@]}" -eq 0 ] && echo "pass (all fork diffs declared)" || echo "FAILED (${#UNLISTED[@]} unlisted file(s))")"
             echo "- **Qt version:** upstream \`craftmaster.ini\` = \`${CRAFT_QT:-unknown}\`, ARM64 workflow = \`${ARM64_QT:-unknown}\`"
             if [ "${#TAG_ROWS[@]}" -gt 0 ]; then
               echo ""
@@ -308,27 +355,39 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   check-upstream:
-    name: Check upstream nextcloud/desktop latest release
+    name: Check upstream releases & verification triggers
     needs: sync-upstream
     runs-on: ubuntu-latest
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
       upstream_tag: ${{ steps.check.outputs.upstream_tag }}
       release_tag: ${{ steps.check.outputs.release_tag }}
+      should_verify_rc: ${{ steps.check.outputs.should_verify_rc }}
+      rc_tag: ${{ steps.check.outputs.rc_tag }}
+      should_verify_master: ${{ steps.check.outputs.should_verify_master }}
     steps:
-      - name: Resolve latest upstream release and check if ARM64 release exists
+      - name: Resolve latest upstream release, soak window, and RC/weekly verification triggers
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_TAG: ${{ inputs.upstream_tag }}
           FORCE_REBUILD: ${{ inputs.force_rebuild }}
+          VERIFY_RC_INPUT: ${{ inputs.verify_rc }}
+          EVENT_NAME: ${{ github.event_name }}
+          MIN_AGE_HOURS: ${{ env.MIN_RELEASE_AGE_HOURS }}
         run: |
           set -euo pipefail
 
+          STABLE_PUBLISHED_EPOCH=0
           if [ -n "$INPUT_TAG" ]; then
             UPSTREAM_TAG="$INPUT_TAG"
           else
-            UPSTREAM_TAG=$(gh api repos/nextcloud/desktop/releases/latest --jq '.tag_name')
+            LATEST_JSON=$(gh api repos/nextcloud/desktop/releases/latest)
+            UPSTREAM_TAG=$(echo "$LATEST_JSON" | jq -r '.tag_name // ""')
+            STABLE_PUBLISHED_AT=$(echo "$LATEST_JSON" | jq -r '.published_at // ""')
+            if [ -n "$STABLE_PUBLISHED_AT" ] && [ "$STABLE_PUBLISHED_AT" != "null" ]; then
+              STABLE_PUBLISHED_EPOCH=$(date -u -d "$STABLE_PUBLISHED_AT" +%s)
+            fi
           fi
 
           if [ -z "$UPSTREAM_TAG" ] || [ "$UPSTREAM_TAG" = "null" ]; then
@@ -339,9 +398,13 @@ jobs:
           RELEASE_TAG="${UPSTREAM_TAG}-arm64"
           echo "Upstream tag: $UPSTREAM_TAG -> Fork release tag: $RELEASE_TAG"
 
+          SHOULD_BUILD="false"
           if [ "$FORCE_REBUILD" = "true" ]; then
             SHOULD_BUILD="true"
             echo "Force rebuild requested."
+          elif echo "$UPSTREAM_TAG" | grep -qi "DO_NOT_USE"; then
+            SHOULD_BUILD="false"
+            echo "Skipping upstream release marked DO_NOT_USE: $UPSTREAM_TAG"
           elif ASSETS_JSON=$(gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" --json assets 2>/dev/null); then
             HAS_MSI=$(echo "$ASSETS_JSON" | jq '[.assets[].name | endswith(".msi")] | any')
             HAS_XML=$(echo "$ASSETS_JSON" | jq '[.assets[].name == "updateinfo.xml"] | any')
@@ -354,14 +417,70 @@ jobs:
               echo "Release $RELEASE_TAG exists but is missing required assets (msi=$HAS_MSI xml=$HAS_XML sum=$HAS_SUM); rebuilding to repair."
             fi
           else
-            SHOULD_BUILD="true"
-            echo "New upstream release detected: $UPSTREAM_TAG"
+            if [ "$EVENT_NAME" = "schedule" ] && [ "$STABLE_PUBLISHED_EPOCH" -gt 0 ] && [ "${MIN_AGE_HOURS:-0}" -gt 0 ]; then
+              NOW_EPOCH=$(date -u +%s)
+              AGE_SECONDS=$((NOW_EPOCH - STABLE_PUBLISHED_EPOCH))
+              MIN_AGE_SECONDS=$((MIN_AGE_HOURS * 3600))
+              if [ "$AGE_SECONDS" -lt "$MIN_AGE_SECONDS" ]; then
+                SHOULD_BUILD="false"
+                echo "New upstream release $UPSTREAM_TAG is $((AGE_SECONDS / 60))m old (< ${MIN_AGE_HOURS}h soak window); waiting for next scheduled run."
+              else
+                SHOULD_BUILD="true"
+                echo "New upstream release detected (age $((AGE_SECONDS / 3600))h >= ${MIN_AGE_HOURS}h soak): $UPSTREAM_TAG"
+              fi
+            else
+              SHOULD_BUILD="true"
+              echo "New upstream release detected: $UPSTREAM_TAG"
+            fi
+          fi
+
+          # Proactive non-publishing compile/test/MSI verification for upcoming RC tags and weekly master
+          SHOULD_VERIFY_RC="false"
+          RC_TAG=""
+          SHOULD_VERIFY_MASTER="false"
+
+          if [ "$SHOULD_BUILD" != "true" ]; then
+            RC_JSON=$(gh api repos/nextcloud/desktop/releases --jq '[.[] | select(.prerelease == true and (.tag_name | test("DO_NOT_USE"; "i") | not))][0] // empty' 2>/dev/null || true)
+            if [ -n "$RC_JSON" ]; then
+              CANDIDATE_RC=$(echo "$RC_JSON" | jq -r '.tag_name // ""')
+              RC_PUBLISHED_AT=$(echo "$RC_JSON" | jq -r '.published_at // ""')
+              RC_PUBLISHED_EPOCH=0
+              if [ -n "$RC_PUBLISHED_AT" ] && [ "$RC_PUBLISHED_AT" != "null" ]; then
+                RC_PUBLISHED_EPOCH=$(date -u -d "$RC_PUBLISHED_AT" +%s)
+              fi
+
+              if [ -n "$CANDIDATE_RC" ]; then
+                if [ "$VERIFY_RC_INPUT" = "true" ]; then
+                  SHOULD_VERIFY_RC="true"
+                  RC_TAG="$CANDIDATE_RC"
+                  echo "Manual RC verification requested for $RC_TAG."
+                elif [ "$EVENT_NAME" = "schedule" ] && [ "$RC_PUBLISHED_EPOCH" -gt "$STABLE_PUBLISHED_EPOCH" ]; then
+                  ARTIFACT_NAME="nextcloud-desktop-windows-arm64-msi-rc-${CANDIDATE_RC}"
+                  VERIFIED_COUNT=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=${ARTIFACT_NAME}" --jq '[.artifacts[] | select(.expired == false)] | length' 2>/dev/null || echo "0")
+                  if [ "$VERIFIED_COUNT" -eq 0 ]; then
+                    SHOULD_VERIFY_RC="true"
+                    RC_TAG="$CANDIDATE_RC"
+                    echo "Untested upcoming RC detected: $RC_TAG (will run non-publishing ARM64 build + ctest + MSI verification)."
+                  else
+                    echo "Upcoming RC $CANDIDATE_RC already verified on ARM64 (artifact $ARTIFACT_NAME present)."
+                  fi
+                fi
+              fi
+            fi
+
+            if [ "$SHOULD_VERIFY_RC" != "true" ] && [ "$EVENT_NAME" = "schedule" ] && [ "$(date -u +%u)" -eq 7 ]; then
+              SHOULD_VERIFY_MASTER="true"
+              echo "Weekly Sunday ARM64 verification against synced arm64-windows (upstream/master)."
+            fi
           fi
 
           {
             echo "should_build=$SHOULD_BUILD"
             echo "upstream_tag=$UPSTREAM_TAG"
             echo "release_tag=$RELEASE_TAG"
+            echo "should_verify_rc=$SHOULD_VERIFY_RC"
+            echo "rc_tag=$RC_TAG"
+            echo "should_verify_master=$SHOULD_VERIFY_MASTER"
           } >> "$GITHUB_OUTPUT"
 
   build-and-publish:
@@ -380,29 +499,61 @@ jobs:
       publish_release: true
     secrets: inherit
 
+  verify-upcoming-rc:
+    name: Verify Upcoming RC on Windows ARM64 (No Publish)
+    needs: [sync-upstream, check-upstream]
+    if: needs.check-upstream.outputs.should_verify_rc == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows-arm64-build-and-test.yml
+    with:
+      upstream_tag: ${{ needs.check-upstream.outputs.rc_tag }}
+      source_ref: ${{ needs.sync-upstream.outputs.synced_sha }}
+      artifact_name_suffix: -rc-${{ needs.check-upstream.outputs.rc_tag }}
+      run_tests: true
+      publish_release: false
+
+  verify-weekly-master:
+    name: Weekly Windows ARM64 Master Build & Test (No Publish)
+    needs: [sync-upstream, check-upstream]
+    if: needs.check-upstream.outputs.should_verify_master == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows-arm64-build-and-test.yml
+    with:
+      source_ref: ${{ needs.sync-upstream.outputs.synced_sha }}
+      run_tests: true
+      publish_release: false
+
   verify-sync-health:
     name: Verify upstream sync & compatibility health
-    needs: [sync-upstream, build-and-publish]
+    needs: [sync-upstream, build-and-publish, verify-upcoming-rc, verify-weekly-master]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Fail if upstream sync conflicted or drift was detected
+      - name: Fail if upstream sync conflicted, drift was detected, or any build failed
         env:
           SYNC_STATUS: ${{ needs.sync-upstream.outputs.sync_status }}
           DRIFT_DETECTED: ${{ needs.sync-upstream.outputs.drift_detected }}
           SYNC_RESULT: ${{ needs.sync-upstream.result }}
           BUILD_RESULT: ${{ needs.build-and-publish.result }}
+          RC_RESULT: ${{ needs.verify-upcoming-rc.result }}
+          WEEKLY_RESULT: ${{ needs.verify-weekly-master.result }}
         run: |
           set -euo pipefail
-          echo "sync_result=${SYNC_RESULT} sync_status=${SYNC_STATUS} drift_detected=${DRIFT_DETECTED} build_result=${BUILD_RESULT}"
+          echo "sync_result=${SYNC_RESULT} sync_status=${SYNC_STATUS} drift_detected=${DRIFT_DETECTED} build_result=${BUILD_RESULT} rc_result=${RC_RESULT} weekly_result=${WEEKLY_RESULT}"
           if [ "$SYNC_RESULT" != "success" ]; then
             echo "::error::sync-upstream job failed (${SYNC_RESULT})."
             exit 1
           fi
-          if [ "$BUILD_RESULT" != "success" ] && [ "$BUILD_RESULT" != "skipped" ]; then
-            echo "::error::build-and-publish job failed (${BUILD_RESULT})."
-            exit 1
-          fi
+          for pair in "build-and-publish:${BUILD_RESULT}" "verify-upcoming-rc:${RC_RESULT}" "verify-weekly-master:${WEEKLY_RESULT}"; do
+            job_name="${pair%%:*}"
+            job_res="${pair#*:}"
+            if [ "$job_res" != "success" ] && [ "$job_res" != "skipped" ]; then
+              echo "::error::${job_name} job failed (${job_res})."
+              exit 1
+            fi
+          done
           if [ "$SYNC_STATUS" = "conflict" ]; then
             echo "::error::arm64-windows could not be merged cleanly with upstream/master. Resolve the conflict listed in the job summary."
             exit 1
