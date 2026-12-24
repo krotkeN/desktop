@@ -525,19 +525,21 @@ if(NOT DEFINED APPLICATION_FOLDER_ICON_INDEX)
     set(APPLICATION_FOLDER_ICON_INDEX 0)
 endif()
 
+add_subdirectory("${CMAKE_SOURCE_DIR}/cmake/svgtopng" svgtopng)
+ecm_mark_nongui_executable(svgtopng)
+
 set(STATE_ICONS_COLORS colored black white)
+set(STATE_ICONS_NAMES state-error state-ok state-pause state-sync state-offline state-warning)
+set(STATE_ICONS_PNG)
 
+# The build renders the state icons into the build directory and embeds them under the names the client looks up.
 foreach(state_icons_color ${STATE_ICONS_COLORS})
-    set(STATE_ICONS_PATH "${theme_dir}/${state_icons_color}/")
-
-    message("Generating state icons from SVG in path: ${STATE_ICONS_PATH}")
-
-    file(GLOB_RECURSE STATE_ICONS_SVG "${STATE_ICONS_PATH}/state-*.svg")
-
-    foreach(state_icon_svg ${STATE_ICONS_SVG})
-        get_filename_component(status_icon_name_wle ${state_icon_svg} NAME_WLE)
+    foreach(state_icon_name ${STATE_ICONS_NAMES})
         foreach(size IN ITEMS 16;32;64;128;256)
-            generate_sized_png_from_svg(${state_icon_svg} ${size} OUTPUT_ICON_FULL_NAME_WLE "${status_icon_name_wle}-${size}")
+            set(state_icon_png "${state_icons_color}/${state_icon_name}-${size}.png")
+            add_png_from_svg("${theme_dir}/${state_icons_color}/${STATE_SUBDIR}${state_icon_name}.svg" ${size} "${CMAKE_CURRENT_BINARY_DIR}/theme/${state_icon_png}")
+            set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/theme/${state_icon_png}" PROPERTIES QT_RESOURCE_ALIAS "theme/${state_icon_png}")
+            list(APPEND STATE_ICONS_PNG "${CMAKE_CURRENT_BINARY_DIR}/theme/${state_icon_png}")
         endforeach()
     endforeach()
 endforeach()
@@ -550,10 +552,16 @@ if ((APPLICATION_ICON_SET MATCHES "PNG")
   file(TOUCH "${theme_dir}/colored/${APPLICATION_ICON_NAME}-icon.svg")
 endif()
 
+set(APP_ICONS_DIR "${CMAKE_CURRENT_BINARY_DIR}/theme/colored")
+
 if(WIN32)
   set(STARTMENU_ICON_SVG "${theme_dir}/colored/${APPLICATION_ICON_NAME}-w10startmenu.svg")
-  generate_sized_png_from_svg(${STARTMENU_ICON_SVG} 70)
-  generate_sized_png_from_svg(${STARTMENU_ICON_SVG} 150)
+  set(STARTMENU_ICONS)
+  foreach(size IN ITEMS 70;150)
+    add_png_from_svg("${STARTMENU_ICON_SVG}" ${size} "${APP_ICONS_DIR}/${size}-${APPLICATION_ICON_NAME}-w10startmenu.png")
+    list(APPEND STARTMENU_ICONS "${APP_ICONS_DIR}/${size}-${APPLICATION_ICON_NAME}-w10startmenu.png")
+  endforeach()
+  add_custom_target(startmenu_icons ALL DEPENDS ${STARTMENU_ICONS})
 endif()
 
 set(APP_ICON_SVG "${theme_dir}/colored/${APPLICATION_ICON_NAME}-icon.svg")
@@ -562,42 +570,46 @@ set(APP_ICON_SVG "${theme_dir}/colored/${APPLICATION_ICON_NAME}-icon.svg")
 set(APP_SECONDARY_ICONS "${theme_dir}/colored/icons")
 set(APP_ICON_WIN_FOLDER_SVG "${APP_SECONDARY_ICONS}/${APPLICATION_ICON_NAME}-icon-win-folder.svg")
 
-# generate primary icon from SVG (due to Win .ico vs .rc dependency issues, primary icon must always be generated last)--------------------------------------
-if(WIN32)
-    foreach(size IN ITEMS 16;20;24;32;40;48;64;128;256;512;1024)
-        generate_sized_png_from_svg(${APP_ICON_SVG} ${size})
-    endforeach()
-else()
-    foreach(size IN ITEMS 16;24;32;48;64;128;256;512;1024)
-        generate_sized_png_from_svg(${APP_ICON_SVG} ${size})
-    endforeach()
-endif()
+# generate primary icon from SVG --------------------------------------
+set(APP_ICON_SIZES 16;24;32;48;64;128;256;512;1024)
 
-file(GLOB OWNCLOUD_ICONS "${theme_dir}/colored/*-${APPLICATION_ICON_NAME}-icon*")
+set(OWNCLOUD_ICONS)
+
+foreach(size IN LISTS APP_ICON_SIZES)
+    set(app_icon_png "${APP_ICONS_DIR}/${size}-${APPLICATION_ICON_NAME}-icon.png")
+    add_png_from_svg("${APP_ICON_SVG}" ${size} "${app_icon_png}")
+    set_source_files_properties("${app_icon_png}" PROPERTIES QT_RESOURCE_ALIAS "theme/colored/${APPLICATION_ICON_NAME}-icon-${size}.png")
+    list(APPEND OWNCLOUD_ICONS "${app_icon_png}")
+endforeach()
 
 if(APPLE AND MACOS_USE_ICON_COMPOSER)
     include(CompileAppleIconComposer)
     compile_apple_icon_composer(
         "${CMAKE_SOURCE_DIR}/theme/colored/AppIcon.icon"
         "${CMAKE_CURRENT_BINARY_DIR}/AppIconCompiled"
-        APP_ICON)
+        APP_ICON
+        # Adds the file provider extension's logo symbol for MACOSX_BUNDLE_SYMBOL_NAME.
+        "${CMAKE_SOURCE_DIR}/shell_integration/MacOSX/NextcloudIntegration/FileProviderExt/Assets.xcassets")
 else()
     ecm_add_app_icon(APP_ICON ICONS "${OWNCLOUD_ICONS}" OUTFILE_BASENAME "${APPLICATION_ICON_NAME}")
 endif()
 
 if(WIN32 AND EXISTS ${APP_ICON_WIN_FOLDER_SVG})
     get_filename_component(output_icon_name_win ${APP_ICON_WIN_FOLDER_SVG} NAME_WLE)
+    set(OWNCLOUD_ICONS_WIN_FOLDER)
+
     # Product icon (for smallest size)
     foreach(size IN ITEMS 16;20)
-        generate_sized_png_from_svg(${APP_ICON_SVG} ${size} OUTPUT_ICON_NAME ${output_icon_name_win} OUTPUT_ICON_PATH "${APP_SECONDARY_ICONS}/")
+        add_png_from_svg("${APP_ICON_SVG}" ${size} "${APP_ICONS_DIR}/icons/${size}-${output_icon_name_win}.png" "${APP_SECONDARY_ICONS}")
+        list(APPEND OWNCLOUD_ICONS_WIN_FOLDER "${APP_ICONS_DIR}/icons/${size}-${output_icon_name_win}.png")
     endforeach()
 
     # Product icon with Windows folder (for sizes larger than 20)
     foreach(size IN ITEMS 24;32;40;48;64;128;256;512;1024)
-        generate_sized_png_from_svg(${APP_ICON_WIN_FOLDER_SVG} ${size} OUTPUT_ICON_NAME ${output_icon_name_win} OUTPUT_ICON_PATH "${APP_SECONDARY_ICONS}/")
+        add_png_from_svg("${APP_ICON_WIN_FOLDER_SVG}" ${size} "${APP_ICONS_DIR}/icons/${size}-${output_icon_name_win}.png")
+        list(APPEND OWNCLOUD_ICONS_WIN_FOLDER "${APP_ICONS_DIR}/icons/${size}-${output_icon_name_win}.png")
     endforeach()
 
-    file(GLOB OWNCLOUD_ICONS_WIN_FOLDER "${APP_SECONDARY_ICONS}/*-${APPLICATION_ICON_NAME}-icon*")
     set(APP_ICON_WIN_FOLDER_ICO_NAME "${APPLICATION_ICON_NAME}-win-folder")
     ecm_add_app_icon(APP_ICON ICONS ${OWNCLOUD_ICONS_WIN_FOLDER} OUTFILE_BASENAME "${APP_ICON_WIN_FOLDER_ICO_NAME}")
 
@@ -623,6 +635,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
 endif()
 
 add_library(nextcloudCore STATIC ${final_src})
+qt_add_resources(nextcloudCore "generatedicons" PREFIX "/client" FILES ${STATE_ICONS_PNG} ${OWNCLOUD_ICONS})
 add_qml_window_close_shortcut_check("${CMAKE_CURRENT_SOURCE_DIR}" nextcloudCore)
 
 target_link_libraries(nextcloudCore
@@ -679,16 +692,22 @@ target_include_directories(nextcloudCore
 
 if(NOT BUILD_OWNCLOUD_OSX_BUNDLE)
     if(NOT WIN32)
-        file(GLOB _icons "${theme_dir}/colored/*-${APPLICATION_ICON_NAME}-icon.png")
-        foreach(_file ${_icons})
-            string(REPLACE "${theme_dir}/colored/" "" _res ${_file})
-            string(REPLACE "-${APPLICATION_ICON_NAME}-icon.png" "" _res ${_res})
-            install(FILES ${_file} RENAME ${APPLICATION_ICON_NAME}.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${_res}x${_res}/apps)
+        foreach(size IN LISTS APP_ICON_SIZES)
+            install(FILES "${APP_ICONS_DIR}/${size}-${APPLICATION_ICON_NAME}-icon.png" RENAME ${APPLICATION_ICON_NAME}.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
+        endforeach()
+
+        # A brand may provide further sizes, such as 22 pixels.
+        file(GLOB provided_app_icons "${theme_dir}/colored/*-${APPLICATION_ICON_NAME}-icon.png")
+        foreach(provided_app_icon ${provided_app_icons})
+            get_filename_component(provided_app_icon_name "${provided_app_icon}" NAME)
+            string(REPLACE "-${APPLICATION_ICON_NAME}-icon.png" "" size "${provided_app_icon_name}")
+            if(NOT size IN_LIST APP_ICON_SIZES)
+                install(FILES "${provided_app_icon}" RENAME ${APPLICATION_ICON_NAME}.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
+            endif()
         endforeach()
         install(FILES ${client_I18N} DESTINATION ${CMAKE_INSTALL_DATADIR}/${APPLICATION_EXECUTABLE}/i18n)
     else()
-        file(GLOB_RECURSE VISUAL_ELEMENTS "${theme_dir}/colored/*-${APPLICATION_ICON_NAME}-w10startmenu*")
-        install(FILES ${VISUAL_ELEMENTS} DESTINATION bin/visualelements)
+        install(FILES ${STARTMENU_ICONS} DESTINATION bin/visualelements)
         install(FILES "${theme_dir}/${APPLICATION_EXECUTABLE}.VisualElementsManifest.xml" DESTINATION bin)
         install(FILES ${client_I18N} DESTINATION i18n)
     endif()
@@ -705,9 +724,14 @@ else()
         # Modern Icon Composer path also publishes CFBundleIconName so Finder
         # finds the asset in the bundle's Assets.car.
         set(MACOSX_BUNDLE_ICON_NAME_BLOCK "<key>CFBundleIconName</key>\n    <string>AppIcon</string>")
+        # Finder shows this symbol instead of the app icon for classic sync folders in its
+        # sidebar, because the FinderSync extension is part of this app.
+        set(MACOSX_BUNDLE_SYMBOL_NAME "FileProviderDomainSymbol")
     else()
         set(MACOSX_BUNDLE_ICON_FILE "${APPLICATION_ICON_NAME}.icns")
         set(MACOSX_BUNDLE_ICON_NAME_BLOCK "")
+        # Without an asset catalog, only system symbols are available.
+        set(MACOSX_BUNDLE_SYMBOL_NAME "cloud")
     endif()
 
     # Only Sparkle reads these keys.
@@ -855,18 +879,12 @@ if (WIN32)
     install(FILES $<TARGET_PDB_FILE:nextcloud> DESTINATION bin OPTIONAL)
 endif()
 
-# FIXME: The following lines are dup in src/gui and src/cmd because it needs to be done after both are installed
-#FIXME: find a nice solution to make the second if(BUILD_OWNCLOUD_OSX_BUNDLE) unnecessary
-# currently it needs to be done because the code right above needs to be executed no matter
-# if building a bundle or not and the install_qt4_executable needs to be called afterwards
-#
-# OSX: Run macdeployqt for src/gui and for src/cmd using the -executable option
 if(BUILD_OWNCLOUD_OSX_BUNDLE AND NOT BUILD_LIBRARIES_ONLY)
-    # macdeployqt (POST_BUILD) replaces the build-tree RPATH with @loader_path/../Frameworks.
-    # Setting BUILD_WITH_INSTALL_RPATH prevents CMake from separately tracking the build-tree
-    # RPATH and then trying to delete it at cmake --install time (which would fail because
-    # macdeployqt has already removed it).
+    # macdeployqt resolves @rpath dependencies through the executable's run paths,
+    # even when -libpath points at the sync libraries. It replaces this path with
+    # the bundle's Frameworks directory, so CMake must leave it alone at install time.
     set_target_properties(nextcloud PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE)
+    set_property(TARGET nextcloud APPEND PROPERTY INSTALL_RPATH "$<TARGET_FILE_DIR:nextcloudsync>")
 
     get_target_property (QT_QMAKE_EXECUTABLE Qt::qmake IMPORTED_LOCATION)
     get_filename_component(QT_BIN_DIR "${QT_QMAKE_EXECUTABLE}" DIRECTORY)
@@ -879,8 +897,6 @@ if(BUILD_OWNCLOUD_OSX_BUNDLE AND NOT BUILD_LIBRARIES_ONLY)
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
 
-    set(cmd_NAME ${APPLICATION_EXECUTABLE}cmd)
-
     if(CMAKE_BUILD_TYPE MATCHES Debug)
         set(NO_STRIP "-no-strip")
     else()
@@ -888,11 +904,23 @@ if(BUILD_OWNCLOUD_OSX_BUNDLE AND NOT BUILD_LIBRARIES_ONLY)
     endif()
 
     if(BUILD_COMMAND_LINE_CLIENT)
-        set(DEPLOY_CMD_EXECUTABLE "-executable=$<TARGET_FILE_DIR:nextcloud>/${cmd_NAME}")
+        # macdeployqt rewrites the CLI in place. Keep the link dependency on
+        # the original so only a rebuilt CLI triggers another deployment.
+        set_property(TARGET nextcloud APPEND PROPERTY LINK_DEPENDS "$<TARGET_FILE:nextcloudcmd>")
+        add_custom_command(TARGET nextcloud POST_BUILD
+            COMMAND
+                "${CMAKE_COMMAND}"
+                -E
+                copy
+                "$<TARGET_FILE:nextcloudcmd>"
+                "$<TARGET_FILE_DIR:nextcloud>"
+            VERBATIM
+        )
+        set(DEPLOY_CMD_EXECUTABLE "-executable=$<TARGET_FILE_DIR:nextcloud>/$<TARGET_FILE_NAME:nextcloudcmd>")
     else()
         set(DEPLOY_CMD_EXECUTABLE "")
         # The bundle of an incremental build may still contain it from an earlier configuration.
-        file(REMOVE "${BIN_OUTPUT_DIRECTORY}/${OWNCLOUD_OSX_BUNDLE}/Contents/MacOS/${cmd_NAME}")
+        file(REMOVE "${BIN_OUTPUT_DIRECTORY}/${OWNCLOUD_OSX_BUNDLE}/Contents/MacOS/${APPLICATION_EXECUTABLE}cmd")
     endif()
 
     add_custom_command(TARGET nextcloud POST_BUILD
@@ -909,6 +937,17 @@ if(BUILD_OWNCLOUD_OSX_BUNDLE AND NOT BUILD_LIBRARIES_ONLY)
         COMMENT "Running macdeployqt..."
         VERBATIM
     )
+
+    # macdeployqt can report unresolved libraries and still exit successfully.
+    install(CODE [[
+        get_filename_component(bundle "$<TARGET_BUNDLE_DIR:nextcloud>" NAME)
+        set(frameworks "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/${bundle}/Contents/Frameworks")
+        foreach(library IN ITEMS "$<TARGET_SONAME_FILE_NAME:nextcloudsync>" "$<TARGET_SONAME_FILE_NAME:nextcloud_csync>")
+            if(NOT EXISTS "${frameworks}/${library}")
+                message(FATAL_ERROR "Missing sync library in the installed bundle: ${frameworks}/${library}")
+            endif()
+        endforeach()
+    ]])
 endif()
 
 if(NOT BUILD_OWNCLOUD_OSX_BUNDLE AND NOT WIN32)
