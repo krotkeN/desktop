@@ -168,29 +168,95 @@ $ncContent = $ncContent -replace 'Wix4UtilCA_X64', 'Wix4UtilCA_A64'
 $ncContent = $ncContent -replace 'WixCA', 'Wix4UtilCA_A64'
 Set-Content -Path $nextcloudWxs -Value $ncContent -Encoding utf8
 
-# 3. Generate WiX v5 `collect.wxs` using built-in <Files> harvesting
+# 3. Generate WiX v5 `collect.wxs` with fresh per-build component GUIDs (matching upstream
+#    `heat.exe -gg` in commit 4ce5dd8e2f so upgrades over a legacy product never share component GUIDs).
+$oemWxiPath = Join-Path $ownedWorkDir "OEM.wxi"
+$oemWxiContent = Get-Content $oemWxiPath -Raw
+$appExeMatch = [regex]::Match($oemWxiContent, '<\?define\s+AppExe\s*=\s*"([^"]+)"\s*\?>')
+if (-not $appExeMatch.Success) {
+    throw "Could not determine AppExe from $oemWxiPath"
+}
+$appExeName = $appExeMatch.Groups[1].Value
+$mainExePath = Join-Path $HarvestAppDir $appExeName
+if (-not (Test-Path $mainExePath)) {
+    throw "Expected main executable not found in harvest directory: $mainExePath"
+}
+
+$excludedTopLevel = @($appExeName, "NCContextMenu.dll", "NCOverlays.dll")
+$excludedAnyDepth = @("vc_redist.x86.exe", "vc_redist.x64.exe", "vc_redist.arm64.exe")
+
+$harvestPrefix = $HarvestAppDir.TrimEnd('\', '/') + '\'
+$harvestedFiles = @(
+    Get-ChildItem -Path $HarvestAppDir -Recurse -File |
+        Sort-Object FullName |
+        Where-Object {
+            $rel = $_.FullName.Substring($harvestPrefix.Length)
+            if ($excludedAnyDepth -contains $_.Name) { return $false }
+            if ($rel -notmatch '[\\/]' -and ($excludedTopLevel -contains $_.Name)) { return $false }
+            return $true
+        }
+)
+if ($harvestedFiles.Count -eq 0) {
+    throw "No files found to harvest under $HarvestAppDir"
+}
+
 $collectWxs = Join-Path $ownedWorkDir "collect.wxs"
-@'
-<?xml version="1.0" encoding="utf-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <?include OEM.wxi?>
-  <Fragment>
-    <ComponentGroup Id="ClientFiles" Directory="INSTALLDIR">
-      <Component Id="MainExecutableComponent" Guid="*" Bitness="always64">
-        <File Id="MainExecutable" Source="$(var.HarvestAppDir)\$(var.AppExe)" KeyPath="yes" />
-      </Component>
-      <Files Include="$(var.HarvestAppDir)\**">
-        <Exclude Files="$(var.HarvestAppDir)\$(var.AppExe)" />
-        <Exclude Files="$(var.HarvestAppDir)\NCContextMenu.dll" />
-        <Exclude Files="$(var.HarvestAppDir)\NCOverlays.dll" />
-        <Exclude Files="$(var.HarvestAppDir)\vc_redist.x86.exe" />
-        <Exclude Files="$(var.HarvestAppDir)\vc_redist.x64.exe" />
-        <Exclude Files="$(var.HarvestAppDir)\vc_redist.arm64.exe" />
-      </Files>
-    </ComponentGroup>
-  </Fragment>
-</Wix>
-'@ | Set-Content -Path $collectWxs -Encoding utf8
+$xmlSettings = New-Object System.Xml.XmlWriterSettings
+$xmlSettings.Indent = $true
+$xmlSettings.Encoding = New-Object System.Text.UTF8Encoding($false)
+
+$writer = [System.Xml.XmlWriter]::Create($collectWxs, $xmlSettings)
+try {
+    $wixNs = "http://wixtoolset.org/schemas/v4/wxs"
+    $writer.WriteStartDocument()
+    $writer.WriteStartElement("Wix", $wixNs)
+    $writer.WriteProcessingInstruction("include", "OEM.wxi")
+    $writer.WriteStartElement("Fragment", $wixNs)
+    $writer.WriteStartElement("ComponentGroup", $wixNs)
+    $writer.WriteAttributeString("Id", "ClientFiles")
+    $writer.WriteAttributeString("Directory", "INSTALLDIR")
+
+    # Main executable component with fixed File Id referenced by WixShellExecTarget
+    $writer.WriteStartElement("Component", $wixNs)
+    $writer.WriteAttributeString("Id", "MainExecutableComponent")
+    $writer.WriteAttributeString("Guid", ("{" + [Guid]::NewGuid().ToString().ToUpperInvariant() + "}"))
+    $writer.WriteAttributeString("Bitness", "always64")
+    $writer.WriteStartElement("File", $wixNs)
+    $writer.WriteAttributeString("Id", "MainExecutable")
+    $writer.WriteAttributeString("Source", $mainExePath)
+    $writer.WriteAttributeString("KeyPath", "yes")
+    $writer.WriteEndElement() # File
+    $writer.WriteEndElement() # Component
+
+    $fileIdx = 0
+    foreach ($file in $harvestedFiles) {
+        $fileIdx++
+        $rel = $file.FullName.Substring($harvestPrefix.Length)
+        $relDir = Split-Path -Parent $rel
+
+        $writer.WriteStartElement("Component", $wixNs)
+        $writer.WriteAttributeString("Id", "ClientFileComponent_$fileIdx")
+        $writer.WriteAttributeString("Guid", ("{" + [Guid]::NewGuid().ToString().ToUpperInvariant() + "}"))
+        $writer.WriteAttributeString("Bitness", "always64")
+        if (-not [string]::IsNullOrEmpty($relDir)) {
+            $writer.WriteAttributeString("Subdirectory", $relDir)
+        }
+        $writer.WriteStartElement("File", $wixNs)
+        $writer.WriteAttributeString("Id", "ClientFile_$fileIdx")
+        $writer.WriteAttributeString("Source", $file.FullName)
+        $writer.WriteAttributeString("KeyPath", "yes")
+        $writer.WriteEndElement() # File
+        $writer.WriteEndElement() # Component
+    }
+
+    $writer.WriteEndElement() # ComponentGroup
+    $writer.WriteEndElement() # Fragment
+    $writer.WriteEndElement() # Wix
+    $writer.WriteEndDocument()
+} finally {
+    $writer.Dispose()
+}
+Write-Host "Generated collect.wxs with $($harvestedFiles.Count + 1) unique-GUID components."
 
 # 4. Build native ARM64 MSI with WiX v5
 $productCode = "{" + ([Guid]::NewGuid().ToString().ToUpperInvariant()) + "}"

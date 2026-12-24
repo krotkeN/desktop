@@ -46,6 +46,11 @@ on:
         required: false
         type: string
         default: ''
+      source_ref:
+        description: 'Optional git ref/SHA to checkout from this fork (defaults to triggering ref)'
+        required: false
+        type: string
+        default: ''
     secrets:
       SIGNING_CERT_B64:
         required: false
@@ -121,6 +126,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.source_ref || '' }}
           fetch-depth: 1
 
       - name: Apply ARM64 patch stack onto upstream release tag
@@ -145,15 +151,16 @@ jobs:
           git fetch nc-upstream "refs/tags/${env:UPSTREAM_TAG}:refs/tags/${env:UPSTREAM_TAG}" --depth=1
           if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream tag $env:UPSTREAM_TAG" }
 
+          $headSha = (git rev-parse HEAD).Trim()
           $baseSha = ""
           foreach ($depth in @(200, 600, 2000, 0)) {
               if ($depth -gt 0) {
-                  git fetch --depth=$depth origin HEAD
+                  git fetch --depth=$depth origin $headSha
                   if ($LASTEXITCODE -ne 0) { throw "Failed to deepen fork checkout (depth=$depth)" }
                   git fetch nc-upstream master --depth=$depth
                   if ($LASTEXITCODE -ne 0) { throw "Failed to fetch upstream master (depth=$depth)" }
               } else {
-                  git fetch --unshallow origin HEAD 2>$null
+                  git fetch --unshallow origin $headSha 2>$null
                   git fetch nc-upstream master --unshallow 2>$null
               }
               $baseSha = (git merge-base HEAD nc-upstream/master 2>$null)
@@ -187,7 +194,8 @@ jobs:
           # Upstream master commits already merged into our merge-base that older stable
           # release tags may still lack (skipped cleanly via reverse-apply check once backported).
           $upstreamCompatCommits = @(
-              @{ Sha = "0af1e17b08dbf9daa818fd96a7c971b74cfc9228"; File = "test/testupdater.cpp"; Optional = $true }
+              @{ Sha = "0af1e17b08dbf9daa818fd96a7c971b74cfc9228"; File = "test/testupdater.cpp"; Optional = $true },
+              @{ Sha = "8b14b463a3b35ee8cd6a1b86f6db4371dc14af1c"; File = "admin/win/msi/CMakeLists.txt"; Optional = $false }
           )
           foreach ($compat in $upstreamCompatCommits) {
               & git cat-file -e "$($compat.Sha)~1^{commit}" 2>$null
@@ -257,6 +265,13 @@ jobs:
           Copy-Item "$patchDir\make-arm64-msi.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
           Copy-Item "$patchDir\generate-update-xml.ps1" "$env:GITHUB_WORKSPACE\admin\win\msi\" -Force
           git status -sb
+
+      - name: Detect icon rendering pipeline (svgtopng vs legacy SVG_CONVERTER)
+        id: icon_pipeline
+        run: |
+          $useSvgToPng = Test-Path "$env:GITHUB_WORKSPACE\cmake\svgtopng\CMakeLists.txt"
+          Write-Host "Using upstream built-in Qt Svg icon renderer (svgtopng): $useSvgToPng"
+          "use_svgtopng=$($useSvgToPng.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - name: Verify native ARM64 runner, MSVC ARM64 toolchain, and Defender exclusions
         run: |
@@ -550,6 +565,7 @@ jobs:
           key: win-arm64-wix-sdk-${{ env.WIX_VERSION }}-v1
 
       - name: Install lightweight SVG converter (rsvg-convert)
+        if: steps.icon_pipeline.outputs.use_svgtopng != 'true'
         run: |
           $ErrorActionPreference = 'Stop'
           $svgTool = Get-Command rsvg-convert.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
@@ -568,13 +584,14 @@ jobs:
 
       - name: Restore generated theme PNG icons cache
         id: cache-icons
+        if: steps.icon_pipeline.outputs.use_svgtopng != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.DEPS_ROOT }}\generated-icons
           key: win-arm64-generated-icons-${{ hashFiles('theme/**/*.svg') }}-v1
 
       - name: Restore cached PNG icons into theme tree
-        if: steps.cache-icons.outputs.cache-hit == 'true'
+        if: steps.icon_pipeline.outputs.use_svgtopng != 'true' && steps.cache-icons.outputs.cache-hit == 'true'
         run: |
           $iconsCache = "$env:DEPS_ROOT\generated-icons"
           if (Test-Path "$iconsCache\theme") {
@@ -677,6 +694,7 @@ jobs:
           UPDATE_URL: ${{ inputs.update_url }}
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+          USE_SVGTOPNG: ${{ steps.icon_pipeline.outputs.use_svgtopng }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -744,7 +762,6 @@ jobs:
               "-DCMAKE_INSTALL_PREFIX=$env:STAGE_DIR",
               "-DCMAKE_PREFIX_PATH=$qtDir;$prefixDir;$vcpkgDir",
               "-DPKG_CONFIG_EXECUTABLE=$pkgconf",
-              "-DSVG_CONVERTER=$env:SVG_CONVERTER_EXE",
               "-DIcoTool_EXECUTABLE=$env:ICOTOOL_EXE",
               "-DWIX_SDK_PATH=$env:WIX_SDK_PATH",
               "-DBUILD_TESTING=$buildTesting",
@@ -752,6 +769,10 @@ jobs:
               "-DBUILD_WIN_TOOLS=ON",
               "-DBUILD_WIN_MSI=ON"
           )
+
+          if ($env:USE_SVGTOPNG -ne 'true' -and -not [string]::IsNullOrWhiteSpace($env:SVG_CONVERTER_EXE)) {
+              $cmakeArgs += "-DSVG_CONVERTER=$env:SVG_CONVERTER_EXE"
+          }
 
           if (-not [string]::IsNullOrWhiteSpace($env:UPDATE_URL)) {
               $cmakeArgs += "-DAPPLICATION_UPDATE_URL=$env:UPDATE_URL"
@@ -768,17 +789,19 @@ jobs:
           $t1 = Get-Date
           Write-Host "Timing: configure = $([int]($t1 - $t0).TotalSeconds)s"
 
-          # Capture newly generated PNGs under theme/ for caching (include gitignored generated icons)
-          $iconsCache = "$env:DEPS_ROOT\generated-icons"
-          if (-not (Test-Path "$iconsCache\theme")) {
-              $generatedPngs = @(git -C $env:GITHUB_WORKSPACE ls-files --others -- theme/ | Where-Object { $_ -like '*.png' })
-              foreach ($rel in $generatedPngs) {
-                  $src = Join-Path $env:GITHUB_WORKSPACE $rel
-                  $dst = Join-Path $iconsCache $rel
-                  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
-                  Copy-Item $src $dst -Force
+          # Capture newly generated PNGs under theme/ for caching on legacy SVG_CONVERTER trees
+          if ($env:USE_SVGTOPNG -ne 'true') {
+              $iconsCache = "$env:DEPS_ROOT\generated-icons"
+              if (-not (Test-Path "$iconsCache\theme")) {
+                  $generatedPngs = @(git -C $env:GITHUB_WORKSPACE ls-files --others -- theme/ | Where-Object { $_ -like '*.png' })
+                  foreach ($rel in $generatedPngs) {
+                      $src = Join-Path $env:GITHUB_WORKSPACE $rel
+                      $dst = Join-Path $iconsCache $rel
+                      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+                      Copy-Item $src $dst -Force
+                  }
+                  Write-Host "Captured $($generatedPngs.Count) generated PNG icons for caching."
               }
-              Write-Host "Captured $($generatedPngs.Count) generated PNG icons for caching."
           }
 
           & cmake --build "$env:GITHUB_WORKSPACE\build" --parallel
@@ -808,7 +831,14 @@ jobs:
           if ($excludeList) {
               Copy-Item $excludeList "$env:COLLECT_DIR\sync-exclude.lst" -Force
           }
-          Copy-Item "$env:GITHUB_WORKSPACE\admin\win\nsi\qt.conf" "$env:COLLECT_DIR\qt.conf" -Force
+          $qtConfSrc = @(
+              "$env:GITHUB_WORKSPACE\admin\win\msi\qt.conf",
+              "$env:GITHUB_WORKSPACE\admin\win\nsi\qt.conf"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $qtConfSrc) {
+              throw "qt.conf not found under admin/win/msi/ or admin/win/nsi/"
+          }
+          Copy-Item $qtConfSrc "$env:COLLECT_DIR\qt.conf" -Force
 
           # HiDPI Nextcloud.ico generated during build (avoid falling back to low-res installer.ico)
           $hiDpiIco = "$env:GITHUB_WORKSPACE\build\src\gui\Nextcloud.ico"
@@ -868,7 +898,7 @@ jobs:
           Get-ChildItem -Path $env:COLLECT_DIR -Filter "vc*redist*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
       - name: Save generated theme PNG icons cache
-        if: always() && steps.cache-icons.outputs.cache-hit != 'true'
+        if: always() && steps.icon_pipeline.outputs.use_svgtopng != 'true' && steps.cache-icons.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -1089,6 +1119,7 @@ jobs:
       - name: Checkout repository (full history for non-shallow tag push)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.source_ref || '' }}
           fetch-depth: 0
 
       - name: Download built release artifacts

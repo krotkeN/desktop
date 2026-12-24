@@ -1,8 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Checks upstream nextcloud/desktop for new stable release tags daily (or on manual dispatch)
-# and builds + publishes a native Windows 11 ARM64 MSI release with updateinfo.xml.
+# Daily (or on manual dispatch):
+# 1. Syncs fork `master` and `arm64-windows` with `nextcloud/desktop` (`upstream/master`)
+#    and runs pre-flight compatibility/drift checks against upcoming upstream tags.
+# 2. Checks upstream `nextcloud/desktop` for new stable releases and builds + publishes a
+#    native Windows 11 ARM64 MSI release with `updateinfo.xml` and `SHA256SUMS.txt`.
 
 name: Windows ARM64 Upstream Release Sync
 
@@ -12,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       upstream_tag:
-        description: 'Specific upstream tag to build (e.g. v35.0.5); leave empty to auto-detect latest release'
+        description: 'Specific upstream tag to build (e.g. v35.0.7); leave empty to auto-detect latest release'
         required: false
         type: string
         default: ''
@@ -26,14 +29,287 @@ on:
         required: false
         type: boolean
         default: true
+      sync_branches:
+        description: 'Sync fork master and arm64-windows with upstream/master before checking/building release'
+        required: false
+        type: boolean
+        default: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.upstream_tag || 'latest' }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
+  sync-upstream:
+    name: Sync fork branches with upstream/master & check drift
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      synced_sha: ${{ steps.sync.outputs.synced_sha }}
+      sync_status: ${{ steps.sync.outputs.sync_status }}
+      drift_detected: ${{ steps.drift.outputs.drift_detected }}
+    steps:
+      - name: Checkout arm64-windows (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: arm64-windows
+          fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+
+      - name: Sync master and arm64-windows with upstream/master
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+          HAS_SYNC_PAT: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
+          DO_SYNC: ${{ github.event_name == 'schedule' || inputs.sync_branches == true || inputs.sync_branches == 'true' }}
+        run: |
+          set -euo pipefail
+
+          git remote add nc-upstream https://github.com/nextcloud/desktop.git
+          git fetch nc-upstream master --tags
+
+          MASTER_STATUS="skipped"
+          ARM64_STATUS="skipped"
+          WORKFLOW_NOTE=""
+
+          if [ "$DO_SYNC" = "true" ]; then
+            echo "=== Syncing fork master branch with upstream/master ==="
+            if MASTER_RESP=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/merge-upstream" -f branch=master 2>&1); then
+              MASTER_STATUS=$(echo "$MASTER_RESP" | jq -r '.merge_type // .message // "synced"' 2>/dev/null || echo "synced")
+              echo "master sync result: $MASTER_STATUS"
+            else
+              echo "::warning::Could not sync fork master via merge-upstream API: $MASTER_RESP"
+              MASTER_STATUS="warning (see log)"
+            fi
+
+            echo "=== Syncing arm64-windows branch with upstream/master ==="
+            BEHIND=$(git rev-list --count HEAD..nc-upstream/master)
+            UPSTREAM_SHORT=$(git rev-parse --short nc-upstream/master)
+            echo "arm64-windows is $BEHIND commits behind upstream/master ($UPSTREAM_SHORT)."
+
+            if [ "$BEHIND" -eq 0 ]; then
+              ARM64_STATUS="up_to_date"
+            else
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+              if git merge --no-commit --no-ff nc-upstream/master; then
+                WF_CHANGED=$(
+                  {
+                    git diff --cached --name-only HEAD -- .github/workflows || true
+                    git ls-files --others --exclude-standard -- .github/workflows || true
+                  } | sort -u
+                )
+
+                if [ -n "$WF_CHANGED" ] && [ "$HAS_SYNC_PAT" != "true" ]; then
+                  echo "Upstream modified .github/workflows/* and UPSTREAM_SYNC_TOKEN is not set; preserving fork .github/workflows to allow GITHUB_TOKEN push."
+                  rm -rf .github/workflows
+                  git checkout HEAD -- .github/workflows
+                  git add -A .github/workflows
+                  WORKFLOW_NOTE="Upstream workflow updates were skipped because \`GITHUB_TOKEN\` lacks \`workflows\` scope (configure optional \`UPSTREAM_SYNC_TOKEN\` PAT to sync them too)."
+                fi
+
+                git commit -m "chore(arm64): sync upstream/master (${UPSTREAM_SHORT}) [skip ci]"
+                git push origin HEAD:refs/heads/arm64-windows
+                ARM64_STATUS="synced"
+                echo "Merged $BEHIND commits from upstream/master ($UPSTREAM_SHORT) into arm64-windows."
+              else
+                CONFLICTS=$(git diff --name-only --diff-filter=U || true)
+                git merge --abort || true
+                ARM64_STATUS="conflict"
+                echo "::error::Merge conflict while syncing upstream/master ($UPSTREAM_SHORT) into arm64-windows: ${CONFLICTS}"
+                {
+                  echo "### Upstream Merge Conflict"
+                  echo "Merging \`nextcloud/desktop@master\` (\`${UPSTREAM_SHORT}\`, ${BEHIND} commits ahead) into \`arm64-windows\` conflicted in:"
+                  echo '```'
+                  echo "$CONFLICTS"
+                  echo '```'
+                } >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
+          fi
+
+          SYNCED_SHA=$(git rev-parse HEAD)
+          {
+            echo "synced_sha=$SYNCED_SHA"
+            echo "sync_status=$ARM64_STATUS"
+            echo "master_status=$MASTER_STATUS"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Upstream Sync Summary"
+            echo "| Branch | Status |"
+            echo "| --- | --- |"
+            echo "| \`master\` | \`${MASTER_STATUS}\` |"
+            echo "| \`arm64-windows\` | \`${ARM64_STATUS}\` (\`${SYNCED_SHA:0:10}\`) |"
+            if [ -n "$WORKFLOW_NOTE" ]; then
+              echo ""
+              echo "> [!NOTE]"
+              echo "> ${WORKFLOW_NOTE}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pre-flight upstream compatibility & drift checks
+        id: drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.upstream_tag }}
+        run: |
+          set -euo pipefail
+
+          DRIFT="false"
+          NOTES=()
+
+          # 1. Check Qt version parity between upstream craftmaster.ini and ARM64 workflow
+          CRAFT_QT=$(sed -nE 's/^[[:space:]]*libs\/qt6\.version[[:space:]]*=[[:space:]]*([^[:space:]#]+).*/\1/p' craftmaster.ini | head -n1 || true)
+          ARM64_QT=$(sed -nE "s/^[[:space:]]*QT_VERSION:[[:space:]]*'?([^'[:space:]#]+)'?.*/\1/p" .github/workflows/windows-arm64-build-and-test.yml | head -n1 || true)
+          if [ -n "$CRAFT_QT" ] && [ -n "$ARM64_QT" ] && [ "$CRAFT_QT" != "$ARM64_QT" ]; then
+            DRIFT="true"
+            MSG="Qt version drift: upstream craftmaster.ini uses ${CRAFT_QT}, ARM64 workflow pins ${ARM64_QT}"
+            echo "::error::${MSG}"
+            NOTES+=("$MSG")
+          fi
+
+          # 2. Check qt.conf presence on synced arm64-windows
+          if [ ! -f admin/win/msi/qt.conf ] && [ ! -f admin/win/nsi/qt.conf ]; then
+            DRIFT="true"
+            MSG="qt.conf missing from both admin/win/msi/ and admin/win/nsi/ on arm64-windows"
+            echo "::error::${MSG}"
+            NOTES+=("$MSG")
+          fi
+
+          # 3. Dry-run ARM64 patch stack against latest stable release and latest pre-release (e.g. next RC)
+          LATEST_STABLE="${INPUT_TAG}"
+          if [ -z "$LATEST_STABLE" ]; then
+            LATEST_STABLE=$(gh api repos/nextcloud/desktop/releases/latest --jq '.tag_name' 2>/dev/null || true)
+          fi
+          LATEST_PRERELEASE=$(gh api repos/nextcloud/desktop/releases --jq '[.[] | select(.prerelease == true)][0].tag_name // ""' 2>/dev/null || true)
+
+          TARGET_TAGS=()
+          [ -n "$LATEST_STABLE" ] && [ "$LATEST_STABLE" != "null" ] && TARGET_TAGS+=("$LATEST_STABLE")
+          if [ -n "$LATEST_PRERELEASE" ] && [ "$LATEST_PRERELEASE" != "null" ] && [ "$LATEST_PRERELEASE" != "$LATEST_STABLE" ]; then
+            TARGET_TAGS+=("$LATEST_PRERELEASE")
+          fi
+
+          BASE_SHA=$(git merge-base HEAD nc-upstream/master)
+          PATCH_DIR=$(mktemp -d)
+          WORKTREE_DIR=""
+          cleanup() {
+            if [ -n "$WORKTREE_DIR" ] && [ -d "$WORKTREE_DIR" ]; then
+              git worktree remove --force "$WORKTREE_DIR" >/dev/null 2>&1 || true
+            fi
+            rm -rf "$PATCH_DIR"
+          }
+          trap cleanup EXIT
+
+          REQUIRED_FILES=(
+            "CMakeLists.txt"
+            "src/libsync/vfs/cfapi/shellext/CMakeLists.txt"
+            "admin/win/CMakeLists.txt"
+            "admin/win/msi/CMakeLists.txt"
+            "admin/win/msi/Platform.wxi"
+            "admin/win/msi/collect-transform.xsl.in"
+            "admin/win/tools/NCMsiHelper/CMakeLists.txt"
+            "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs"
+            "src/gui/filedetails/datefieldbackend.cpp"
+            "src/gui/updater/ocupdater.h"
+            "src/gui/updater/ocupdater.cpp"
+          )
+          COMPAT_SPECS=(
+            "0af1e17b08dbf9daa818fd96a7c971b74cfc9228|test/testupdater.cpp|optional"
+            "8b14b463a3b35ee8cd6a1b86f6db4371dc14af1c|admin/win/msi/CMakeLists.txt|required"
+          )
+
+          PATCH_LIST=()
+          for spec in "${COMPAT_SPECS[@]}"; do
+            IFS='|' read -r sha file mode <<< "$spec"
+            pfile="${PATCH_DIR}/compat_${sha:0:10}_${file//\//_}.patch"
+            if git cat-file -e "${sha}~1^{commit}" 2>/dev/null; then
+              git diff --output="$pfile" "${sha}^..${sha}" -- "$file"
+              if [ -s "$pfile" ]; then
+                PATCH_LIST+=("${file}|${pfile}|${mode}")
+              fi
+            fi
+          done
+          for file in "${REQUIRED_FILES[@]}"; do
+            pfile="${PATCH_DIR}/${file//\//_}.patch"
+            git diff --output="$pfile" "${BASE_SHA}..HEAD" -- "$file"
+            if [ -s "$pfile" ]; then
+              PATCH_LIST+=("${file}|${pfile}|required")
+            fi
+          done
+
+          TAG_ROWS=()
+          for tag in "${TARGET_TAGS[@]}"; do
+            if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+              git fetch nc-upstream "refs/tags/${tag}:refs/tags/${tag}" --depth=1 || continue
+            fi
+            WORKTREE_DIR=$(mktemp -d)
+            git worktree add --detach "$WORKTREE_DIR" "refs/tags/${tag}" >/dev/null 2>&1
+
+            TAG_OK="pass"
+            if [ ! -f "${WORKTREE_DIR}/admin/win/msi/qt.conf" ] && [ ! -f "${WORKTREE_DIR}/admin/win/nsi/qt.conf" ]; then
+              TAG_OK="missing qt.conf"
+              DRIFT="true"
+              NOTES+=("${tag}: qt.conf missing")
+            fi
+
+            for entry in "${PATCH_LIST[@]}"; do
+              IFS='|' read -r file pfile mode <<< "$entry"
+              if [ ! -f "${WORKTREE_DIR}/${file}" ]; then
+                if [ "$mode" = "required" ]; then
+                  TAG_OK="missing ${file}"
+                  DRIFT="true"
+                  NOTES+=("${tag}: required patch target ${file} missing")
+                fi
+                continue
+              fi
+              if git -C "$WORKTREE_DIR" apply --check --reverse --ignore-whitespace "$pfile" 2>/dev/null; then
+                continue
+              fi
+              if ! git -C "$WORKTREE_DIR" apply --3way --ignore-whitespace --whitespace=nowarn "$pfile" >/dev/null 2>&1; then
+                TAG_OK="conflict in ${file}"
+                DRIFT="true"
+                NOTES+=("${tag}: patch conflict in ${file}")
+                echo "::error::ARM64 patch conflict on ${tag} in ${file}"
+              fi
+            done
+
+            git worktree remove --force "$WORKTREE_DIR" >/dev/null 2>&1 || true
+            WORKTREE_DIR=""
+            TAG_ROWS+=("| \`${tag}\` | \`${TAG_OK}\` |")
+          done
+
+          echo "drift_detected=$DRIFT" >> "$GITHUB_OUTPUT"
+
+          {
+            echo ""
+            echo "### Pre-flight Compatibility Checks"
+            echo "- **Qt version:** upstream \`craftmaster.ini\` = \`${CRAFT_QT:-unknown}\`, ARM64 workflow = \`${ARM64_QT:-unknown}\`"
+            if [ "${#TAG_ROWS[@]}" -gt 0 ]; then
+              echo ""
+              echo "| Upstream Tag | Patch Dry-Run |"
+              echo "| --- | --- |"
+              for row in "${TAG_ROWS[@]}"; do
+                echo "$row"
+              done
+            fi
+            if [ "${#NOTES[@]}" -gt 0 ]; then
+              echo ""
+              echo "#### Detected Drift / Issues"
+              for n in "${NOTES[@]}"; do
+                echo "- ${n}"
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   check-upstream:
     name: Check upstream nextcloud/desktop latest release
+    needs: sync-upstream
     runs-on: ubuntu-latest
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
@@ -90,7 +366,7 @@ jobs:
 
   build-and-publish:
     name: Build & Publish Windows ARM64 Release
-    needs: check-upstream
+    needs: [sync-upstream, check-upstream]
     if: needs.check-upstream.outputs.should_build == 'true'
     permissions:
       contents: write
@@ -98,7 +374,41 @@ jobs:
     with:
       upstream_tag: ${{ needs.check-upstream.outputs.upstream_tag }}
       release_tag: ${{ needs.check-upstream.outputs.release_tag }}
+      source_ref: ${{ needs.sync-upstream.outputs.synced_sha }}
       update_url: https://github.com/${{ github.repository }}/releases/latest/download/updateinfo.xml
       run_tests: ${{ github.event_name == 'schedule' || inputs.run_tests == true || inputs.run_tests == 'true' }}
       publish_release: true
     secrets: inherit
+
+  verify-sync-health:
+    name: Verify upstream sync & compatibility health
+    needs: [sync-upstream, build-and-publish]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if upstream sync conflicted or drift was detected
+        env:
+          SYNC_STATUS: ${{ needs.sync-upstream.outputs.sync_status }}
+          DRIFT_DETECTED: ${{ needs.sync-upstream.outputs.drift_detected }}
+          SYNC_RESULT: ${{ needs.sync-upstream.result }}
+          BUILD_RESULT: ${{ needs.build-and-publish.result }}
+        run: |
+          set -euo pipefail
+          echo "sync_result=${SYNC_RESULT} sync_status=${SYNC_STATUS} drift_detected=${DRIFT_DETECTED} build_result=${BUILD_RESULT}"
+          if [ "$SYNC_RESULT" != "success" ]; then
+            echo "::error::sync-upstream job failed (${SYNC_RESULT})."
+            exit 1
+          fi
+          if [ "$BUILD_RESULT" != "success" ] && [ "$BUILD_RESULT" != "skipped" ]; then
+            echo "::error::build-and-publish job failed (${BUILD_RESULT})."
+            exit 1
+          fi
+          if [ "$SYNC_STATUS" = "conflict" ]; then
+            echo "::error::arm64-windows could not be merged cleanly with upstream/master. Resolve the conflict listed in the job summary."
+            exit 1
+          fi
+          if [ "$DRIFT_DETECTED" = "true" ]; then
+            echo "::error::Upstream compatibility drift was detected (see sync-upstream job summary)."
+            exit 1
+          fi
+          echo "Upstream sync and compatibility checks are healthy."
