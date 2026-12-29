@@ -124,8 +124,6 @@ set(client_SRCS
     ignorelisttablewidget.cpp
     lockwatcher.h
     lockwatcher.cpp
-    logbrowser.h
-    logbrowser.cpp
     networkinformation.h
     networkinformation.cpp
     networksettings.h
@@ -243,6 +241,9 @@ set(client_SRCS
     activity/activitydata.cpp
     activity/activitylistmodel.h
     activity/activitylistmodel.cpp
+    activity/folderreportingstate.h
+    activity/syncconflicttracker.cpp
+    activity/syncconflicttracker.h
     tray/asyncimageresponse.cpp
     tray/trayimageprovider.cpp
     tray/trayaccountmenupolicy.h
